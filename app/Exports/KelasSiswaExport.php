@@ -3,23 +3,22 @@
 namespace App\Exports;
 
 use App\Models\KelasSiswa;
-use App\Models\Siswa;
-use App\Models\Kelas;
-use App\Models\tahun;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class KelasSiswaExport implements FromQuery,WithHeadings, WithMapping, ShouldAutoSize
+class KelasSiswaExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
 {
     use Exportable;
+
     /**
-    * @return \Illuminate\Support\Collection
-    */
+     * @return \Illuminate\Support\Collection
+     */
     protected $ids;
+
     protected $activeYearId;
 
     public function __construct($ids = null, $activeYearId = null)
@@ -29,41 +28,42 @@ class KelasSiswaExport implements FromQuery,WithHeadings, WithMapping, ShouldAut
     }
 
     /**
-    * @return \Illuminate\Support\Collection
-    */
-    public function query()
+     * @return \Illuminate\Support\Collection
+     */
+    public function query(): Builder
     {
-       $query = KelasSiswa::query()->with(['siswa', 'kelas', 'tahun']);
+        $query = KelasSiswa::query()->with(['siswa', 'kelas', 'tahun']);
 
-       if (!empty($this->ids)) {
-           $query->whereIn('id', $this->ids);
-       } elseif ($this->activeYearId) {
-           $query->where('tahun_id', $this->activeYearId);
-       }
+        if (! empty($this->ids)) {
+            $query->whereIn('id', $this->ids);
+        } elseif ($this->activeYearId) {
+            $query->where('tahun_id', $this->activeYearId);
+        }
 
-       return $query;
+        return $query;
     }
 
-    public function map($KelasSiswa):array
+    public function map(mixed $KelasSiswa): array
     {
-        return[
+        return [
             $KelasSiswa->tahun->tahun,
             $KelasSiswa->tahun->semester,
             $KelasSiswa->kelas->kelas,
             $KelasSiswa->siswa->nipd,
             $KelasSiswa->siswa->nama,
-            $KelasSiswa->ket
+            $KelasSiswa->ket,
         ];
     }
-    public function headings():array
+
+    public function headings(): array
     {
-        return[
+        return [
             'tahun',
             'semester',
             'kelas',
             'nipd',
             'nama',
-            'ket'
+            'ket',
         ];
     }
 }

@@ -108,7 +108,7 @@ it('never grants duty attendance to a treasurer linked to an employee', function
     expect($actor->isPiketOn('2026-10-02'))->toBeFalse();
     expect(Gate::forUser($actor)->allows('input-presensi', [new Jadwal(['pegawai_id' => 12]), 'mapel']))->toBeFalse();
 });
-it('refuses an existing livewire master data page after the account becomes a treasurer', function () {
+it('allows authorized livewire updates and refuses the open page after the account becomes a treasurer', function () {
     $this->artisan('migrate', ['--no-interaction' => true])->assertExitCode(0);
     $this->withoutVite();
     View::share('sekolah', new Sekolah);
@@ -117,6 +117,16 @@ it('refuses an existing livewire master data page after the account becomes a tr
     preg_match('/wire:snapshot="([^"]+)"/', $page->getContent(), $matches);
     expect($matches)->toHaveKey(1);
     $snapshot = html_entity_decode($matches[1], ENT_QUOTES, 'UTF-8');
+    Livewire::flushState();
+    $update = $this->postJson(Livewire::getUpdateUri(), [
+        'components' => [[
+            'snapshot' => $snapshot,
+            'updates' => [],
+            'calls' => [['path' => '', 'method' => '$refresh', 'params' => []]],
+        ]],
+    ], ['X-Livewire' => 'true'])->assertOk();
+    $snapshot = $update->json('components.0.snapshot');
+    Livewire::flushState();
     $actor->update(['role' => 'bendahara']);
     $this->actingAs($actor->fresh())->postJson(Livewire::getUpdateUri(), [
         'components' => [[

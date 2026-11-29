@@ -11,7 +11,9 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 class RekapTahunanExport implements FromView, ShouldAutoSize, WithStyles
 {
     protected $data;
+
     protected $year;
+
     protected $kelasName;
 
     public function __construct($data, $year, $kelasName)
@@ -26,16 +28,16 @@ class RekapTahunanExport implements FromView, ShouldAutoSize, WithStyles
         return view('absensi.export_rekap_tahunan', [
             'rekapData' => $this->data,
             'year' => $this->year,
-            'kelas' => $this->kelasName
+            'kelas' => $this->kelasName,
         ]);
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): array
     {
         return [
             1 => ['font' => ['bold' => true, 'size' => 14]],
-            3 => ['font' => ['bold' => true]], 
-            4 => ['font' => ['bold' => true]], 
+            3 => ['font' => ['bold' => true]],
+            4 => ['font' => ['bold' => true]],
         ];
     }
 }

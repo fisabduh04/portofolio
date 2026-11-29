@@ -11,8 +11,11 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 class RekapHarianExport implements FromView, ShouldAutoSize, WithStyles
 {
     protected $data;
+
     protected $date;
+
     protected $kelasName;
+
     protected $typeGuru;
 
     public function __construct($data, $date, $kelasName, $typeGuru = 'mapel')
@@ -29,11 +32,11 @@ class RekapHarianExport implements FromView, ShouldAutoSize, WithStyles
             'rekapData' => $this->data,
             'date' => $this->date,
             'kelas' => $this->kelasName,
-            'typeGuru' => $this->typeGuru
+            'typeGuru' => $this->typeGuru,
         ]);
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): array
     {
         return [
             1 => ['font' => ['bold' => true, 'size' => 14]], // Header Title

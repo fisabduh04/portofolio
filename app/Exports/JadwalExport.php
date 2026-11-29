@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Jadwal;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -25,7 +26,7 @@ class JadwalExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMappi
         }
     }
 
-    public function query()
+    public function query(): Builder
     {
         $query = Jadwal::query()->with(['tahun', 'kelas', 'mapel', 'pegawai']);
 
@@ -36,7 +37,7 @@ class JadwalExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMappi
         return $query;
     }
 
-    public function map($jadwal): array
+    public function map(mixed $jadwal): array
     {
         return [
             $jadwal->id,

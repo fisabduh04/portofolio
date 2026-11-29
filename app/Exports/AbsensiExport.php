@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use App\Models\Absensi;
 use App\Services\DutyAttendanceRecap;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 
 class AbsensiExport implements FromCollection
@@ -18,10 +19,7 @@ class AbsensiExport implements FromCollection
         $this->type = $type;
     }
 
-    /**
-     * @return \Illuminate\Support\Collection
-     */
-    public function collection()
+    public function collection(): Collection
     {
         $query = Absensi::with(['siswa.kelas', 'logbook.kelas', 'logbook.jadwal.mapel', 'logbook.jadwal.pegawai']);
 

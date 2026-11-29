@@ -2,14 +2,14 @@
 
 namespace App\Imports;
 
-use App\Models\KelasSiswa;
-use App\Models\Tahun;
 use App\Models\Kelas;
+use App\Models\KelasSiswa;
 use App\Models\Siswa;
+use App\Models\Tahun;
+use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Illuminate\Support\Facades\Log;
 
 class KelasSiswaImport implements ToModel, WithHeadingRow
 {
@@ -19,35 +19,35 @@ class KelasSiswaImport implements ToModel, WithHeadingRow
     public array $skippedRows = [];
 
     /**
-     * @param array $row
-     *
      * @return \Illuminate\Database\Eloquent\Model|null
      */
-    public function model(array $row)
+    public function model(array $row): ?KelasSiswa
     {
         // Skip baris yang NIPD atau Kelas-nya kosong (kolom wajib)
         if (empty($row['nipd']) || empty($row['kelas'])) {
             $this->skippedRows[] = [
-                'data'   => $row['nipd'] ?? '-',
+                'data' => $row['nipd'] ?? '-',
                 'alasan' => 'Kolom "nipd" atau "kelas" kosong',
             ];
             Log::info('Import KelasSiswa: Baris dilewati', $row);
+
             return null;
         }
 
         $siswaId = Siswa::where('nipd', $row['nipd'])->pluck('id')->first();
         $kelasId = Kelas::where('kelas', $row['kelas'])->pluck('id')->first();
         $tahunId = Tahun::where('tahun', $row['tahun'] ?? null)
-                        ->where('semester', $row['semester'] ?? null)
-                        ->pluck('id')->first();
+            ->where('semester', $row['semester'] ?? null)
+            ->pluck('id')->first();
 
         // Skip jika siswa tidak ditemukan di database
-        if (!$siswaId) {
+        if (! $siswaId) {
             $this->skippedRows[] = [
-                'data'   => $row['nipd'],
+                'data' => $row['nipd'],
                 'alasan' => "NIPD '{$row['nipd']}' tidak ditemukan di database",
             ];
             Log::info("Import KelasSiswa: NIPD {$row['nipd']} tidak ditemukan", $row);
+
             return null;
         }
 
@@ -58,7 +58,7 @@ class KelasSiswaImport implements ToModel, WithHeadingRow
             ],
             [
                 'kelas_id' => $kelasId,
-                'ket'      => $row['ket'] ?? null,
+                'ket' => $row['ket'] ?? null,
             ]
         );
     }

@@ -11,9 +11,13 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 class RekapBulananExport implements FromView, ShouldAutoSize, WithStyles
 {
     protected $data;
+
     protected $dates;
+
     protected $month;
+
     protected $year;
+
     protected $kelasName;
 
     public function __construct($data, $dates, $month, $year, $kelasName)
@@ -32,11 +36,11 @@ class RekapBulananExport implements FromView, ShouldAutoSize, WithStyles
             'dates' => $this->dates,
             'month' => $this->month,
             'year' => $this->year,
-            'kelas' => $this->kelasName
+            'kelas' => $this->kelasName,
         ]);
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): array
     {
         return [
             1 => ['font' => ['bold' => true, 'size' => 14]],

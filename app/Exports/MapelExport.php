@@ -3,19 +3,20 @@
 namespace App\Exports;
 
 use App\Models\Mapel;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class MapelExport implements FromQuery,WithMapping, ShouldAutoSize, WithHeadings
+class MapelExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
 {
     use Exportable;
+
     /**
-    * @return \Illuminate\Support\Collection
-    */
+     * @return \Illuminate\Support\Collection
+     */
     protected $ids;
 
     public function __construct($ids = null)
@@ -24,34 +25,36 @@ class MapelExport implements FromQuery,WithMapping, ShouldAutoSize, WithHeadings
     }
 
     /**
-    * @return \Illuminate\Support\Collection
-    */
-    public function query()
+     * @return \Illuminate\Support\Collection
+     */
+    public function query(): Builder
     {
         $query = mapel::query()->with('jurusan');
 
-        if (!empty($this->ids)) {
+        if (! empty($this->ids)) {
             $query->whereIn('id', $this->ids);
         }
 
         return $query;
     }
-    public function map($mapel):array
+
+    public function map(mixed $mapel): array
     {
-        return[
+        return [
             $mapel->kode,
             $mapel->mapel,
-            $mapel->jurusan->jurusan??'',
-            $mapel->ket??''
+            $mapel->jurusan->jurusan ?? '',
+            $mapel->ket ?? '',
         ];
     }
-    public function headings():array
+
+    public function headings(): array
     {
-        return[
+        return [
             'Kode',
             'mata_pelajaran',
             'jurusan',
-            'keterangan'
+            'keterangan',
         ];
     }
 }

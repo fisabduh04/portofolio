@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Siswa;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -38,9 +39,9 @@ class SiswaExport extends DefaultValueBinder implements FromQuery, ShouldAutoSiz
     }
 
     /**
-     * @return \Illuminate\Support\Collection
+     * @return Builder<Siswa>
      */
-    public function query()
+    public function query(): Builder
     {
         $query = Siswa::query();
 
@@ -51,7 +52,7 @@ class SiswaExport extends DefaultValueBinder implements FromQuery, ShouldAutoSiz
         return $query;
     }
 
-    public function map($siswa): array
+    public function map(mixed $siswa): array
     {
         return [
             $siswa->nama,

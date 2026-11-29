@@ -11,11 +11,17 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 class AbsensiPegawaiExport implements FromView, ShouldAutoSize, WithStyles
 {
     protected $attendanceData;
+
     protected $pegawai;
+
     protected $dates;
+
     protected $month;
+
     protected $year;
+
     protected $sekolah;
+
     protected $months;
 
     public function __construct($attendanceData, $pegawai, $dates, $month, $year, $sekolah, $months)
@@ -38,11 +44,11 @@ class AbsensiPegawaiExport implements FromView, ShouldAutoSize, WithStyles
             'month' => $this->month,
             'year' => $this->year,
             'sekolah' => $this->sekolah,
-            'months' => $this->months
+            'months' => $this->months,
         ]);
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): array
     {
         return [
             1 => ['font' => ['bold' => true, 'size' => 14]], // Nama Sekolah

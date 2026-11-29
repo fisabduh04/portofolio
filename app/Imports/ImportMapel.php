@@ -19,7 +19,7 @@ class ImportMapel implements ToModel, WithHeadingRow
     /**
      * @return \Illuminate\Database\Eloquent\Model|null
      */
-    public function model(array $row)
+    public function model(array $row): ?Mapel
     {
         // Skip baris yang kode atau mata_pelajaran-nya kosong
         // Ini mencegah error "Column 'mapel' cannot be null"

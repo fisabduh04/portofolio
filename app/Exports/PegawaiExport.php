@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Pegawai;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -31,14 +32,14 @@ class PegawaiExport extends DefaultValueBinder implements FromQuery, ShouldAutoS
     }
 
     /**
-     * @return \Illuminate\Support\Collection
+     * @return Builder<Pegawai>
      */
-    public function query()
+    public function query(): Builder
     {
         return pegawai::query();
     }
 
-    public function map($pegawai): array
+    public function map(mixed $pegawai): array
     {
         return [
             $pegawai->name,

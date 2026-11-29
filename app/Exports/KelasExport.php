@@ -3,39 +3,42 @@
 namespace App\Exports;
 
 use App\Models\Kelas;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class KelasExport implements FromQuery,WithMapping, ShouldAutoSize, WithHeadings
+class KelasExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
 {
     use Exportable;
+
     /**
-    * @return \Illuminate\Support\Collection
-    */
-    public function query()
+     * @return Builder<Kelas>
+     */
+    public function query(): Builder
     {
         return kelas::query();
     }
-    public function map($kelas):array
+
+    public function map(mixed $kelas): array
     {
-        return[
+        return [
             $kelas->id,
             $kelas->kelas,
             $kelas->jurusan->jurusan,
-            $kelas->ket
+            $kelas->ket,
         ];
     }
-    public function headings():array
+
+    public function headings(): array
     {
-        return[
+        return [
             'id',
             'kelas',
             'jurusan',
-            'keterangan'
+            'keterangan',
         ];
     }
 }
