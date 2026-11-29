@@ -1,0 +1,291 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+class GoogleDriveClient
+{
+    public const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+    private const API = 'https://www.googleapis.com/drive/v3/';
+
+    private const CONNECTION = 'google-drive.enc';
+
+    public function redirectUri(): string
+    {
+        return (string) (config('services.google_drive.redirect_uri') ?: rtrim(config('app.url'), '/').'/integrations/google-drive/callback');
+    }
+
+    public function configured(): bool
+    {
+        return filled(config('services.google_drive.client_id')) && filled(config('services.google_drive.client_secret'))
+            && filter_var(config('services.google_drive.account_email'), FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    public function connected(): bool
+    {
+        $connection = $this->connection();
+
+        return $this->configured()
+            && ($connection['client_hash'] ?? null) === hash('sha256', (string) config('services.google_drive.client_id'))
+            && ($connection['account_email'] ?? null) === strtolower(trim(config('services.google_drive.account_email')))
+            && filled($connection['refresh_token'] ?? null);
+    }
+
+    public function authorizationUrl(string $state, string $verifier): string
+    {
+        if (! $this->configured()) {
+            throw new RuntimeException('Kredensial Google Drive belum diatur oleh administrator server.');
+        }
+        $uri = $this->redirectUri();
+        if (parse_url($uri, PHP_URL_SCHEME) !== 'https' && ! in_array(parse_url($uri, PHP_URL_HOST), ['localhost', '127.0.0.1'], true)) {
+            throw new RuntimeException('Alamat callback Google harus memakai HTTPS.');
+        }
+
+        return 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query([
+            'client_id' => config('services.google_drive.client_id'),
+            'redirect_uri' => $uri,
+            'response_type' => 'code',
+            'scope' => self::SCOPE,
+            'access_type' => 'offline',
+            'prompt' => 'consent select_account',
+            'login_hint' => config('services.google_drive.account_email'),
+            'state' => $state,
+            'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='),
+            'code_challenge_method' => 'S256',
+        ], '', '&', PHP_QUERY_RFC3986);
+    }
+
+    public function connect(string $code, string $verifier): void
+    {
+        Cache::lock('documents-google-connection', 120)->block(5, function () use ($code, $verifier): void {
+            $old = $this->connection();
+            $tokens = $this->token([
+                'code' => $code, 'code_verifier' => $verifier,
+                'redirect_uri' => $this->redirectUri(), 'grant_type' => 'authorization_code',
+            ]);
+            $scopes = explode(' ', (string) ($tokens['scope'] ?? ''));
+            if (! in_array(self::SCOPE, $scopes, true) || empty($tokens['refresh_token'])) {
+                throw new RuntimeException('Izin berkas atau izin akses berkelanjutan belum diberikan. Hubungkan ulang Google Drive.');
+            }
+            $about = $this->request('GET', 'about', ['fields' => 'user(permissionId,emailAddress)'], token: $tokens['access_token'])->json();
+            $accountEmail = $about['user']['emailAddress'] ?? null;
+            if (! is_string($accountEmail) || strtolower(trim($accountEmail)) !== strtolower(trim(config('services.google_drive.account_email')))) {
+                throw new RuntimeException('Akun Google berbeda dari akun sekolah yang ditetapkan.');
+            }
+            $accountId = $about['user']['permissionId'] ?? null;
+            if (! is_string($accountId) || $accountId === '') {
+                throw new RuntimeException('Identitas pemilik Drive tidak dapat diverifikasi.');
+            }
+            if (isset($old['account_id']) && $old['account_id'] !== $accountId) {
+                throw new RuntimeException('Gunakan akun Google yang sama dengan koneksi sebelumnya agar arsip tetap dapat diakses.');
+            }
+
+            $folderId = $old['folder_id'] ?? null;
+            if (! $folderId) {
+                $folder = $this->request('POST', 'files', [
+                    'name' => 'Arsip Dokumen Sekolah',
+                    'mimeType' => 'application/vnd.google-apps.folder',
+                ], token: $tokens['access_token'])->json();
+                $folderId = $folder['id'] ?? null;
+            }
+            if (! is_string($folderId)) {
+                throw new RuntimeException('Folder privat Google Drive belum dapat dibuat.');
+            }
+            $this->verifyPrivate($folderId, $accountId, $tokens['access_token'], true);
+            $this->save([
+                'client_hash' => hash('sha256', (string) config('services.google_drive.client_id')),
+                'account_id' => $accountId, 'folder_id' => $folderId,
+                'account_email' => strtolower(trim($accountEmail)),
+                'refresh_token' => $tokens['refresh_token'], 'access_token' => $tokens['access_token'],
+                'expires_at' => now()->timestamp + (int) ($tokens['expires_in'] ?? 3600),
+            ]);
+        });
+    }
+
+    public function generateId(): string
+    {
+        $id = $this->request('GET', 'files/generateIds', ['count' => 1, 'space' => 'drive', 'type' => 'files'])->json('ids.0');
+        if (! is_string($id) || ! preg_match('/^[A-Za-z0-9_-]{1,255}$/', $id)) {
+            throw new RuntimeException('Identitas berkas Google Drive tidak tersedia.');
+        }
+
+        return $id;
+    }
+
+    public function upload(string $id, string $name, string $mime, string $contents): void
+    {
+        if (! $this->connected()) {
+            throw new RuntimeException('Hubungkan akun Google Drive dahulu.');
+        }
+        $connection = $this->connection();
+        $this->verifyPrivate($connection['folder_id'], $connection['account_id'], folder: true);
+        $boundary = 'document_'.Str::random(32);
+        $metadata = json_encode([
+            'id' => $id, 'name' => $name, 'parents' => [$connection['folder_id']],
+            'mimeType' => $mime,
+        ], JSON_THROW_ON_ERROR);
+        $body = '--'.$boundary."\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".$metadata
+            ."\r\n--".$boundary."\r\nContent-Type: ".$mime."\r\n\r\n".$contents."\r\n--".$boundary."--\r\n";
+        $response = $this->request('POST', 'upload', ['uploadType' => 'multipart', 'fields' => 'id'], $body, 'multipart/related; boundary='.$boundary);
+        if ($response->json('id') !== $id) {
+            throw new RuntimeException('Hasil unggahan Google Drive tidak sesuai.');
+        }
+        $this->verifyPrivate($id, $connection['account_id']);
+    }
+
+    public function download(string $id, int $size, string $checksum): string
+    {
+        if (! $this->connected()) {
+            throw new RuntimeException('Hubungkan akun Google Drive dahulu.');
+        }
+        $connection = $this->connection();
+        $this->verifyPrivate($connection['folder_id'], $connection['account_id'], folder: true);
+        $this->verifyPrivate($id, $connection['account_id']);
+        $response = $this->request('GET', 'files/'.$this->safeId($id), ['alt' => 'media'], stream: true);
+        $stream = $response->toPsrResponse()->getBody();
+        $contents = '';
+        try {
+            while (! $stream->eof()) {
+                $contents .= $stream->read(8192);
+                if (strlen($contents) > 5 * 1024 * 1024) {
+                    throw new RuntimeException('Ukuran berkas di Drive berbeda dari arsip aplikasi.');
+                }
+            }
+        } finally {
+            $stream->close();
+        }
+        if (strlen($contents) !== $size || ! hash_equals($checksum, hash('sha256', $contents))) {
+            throw new RuntimeException('Isi berkas di Google Drive telah berubah. Unduhan dibatalkan.');
+        }
+
+        return $contents;
+    }
+
+    private function verifyPrivate(string $id, string $accountId, ?string $token = null, bool $folder = false): void
+    {
+        $meta = $this->request('GET', 'files/'.$this->safeId($id), [
+            'fields' => 'id,shared,trashed,mimeType,owners(permissionId)',
+        ], token: $token)->json();
+        if (($meta['id'] ?? null) !== $id || ($meta['shared'] ?? false) || ($meta['trashed'] ?? false)
+            || ($meta['owners'][0]['permissionId'] ?? null) !== $accountId
+            || ($folder && ($meta['mimeType'] ?? null) !== 'application/vnd.google-apps.folder')) {
+            throw new RuntimeException('Berkas dan folder arsip harus privat, tetap dimiliki akun terhubung, dan tidak berada di sampah Google Drive.');
+        }
+    }
+
+    private function safeId(string $id): string
+    {
+        if (! preg_match('/^[A-Za-z0-9_-]{1,255}$/', $id)) {
+            throw new RuntimeException('Identitas berkas tidak valid.');
+        }
+
+        return $id;
+    }
+
+    /** @param array<string, mixed> $data */
+    private function request(string $method, string $path, array $data = [], ?string $body = null, ?string $contentType = null, ?string $token = null, bool $stream = false): Response
+    {
+        try {
+            $client = Http::withToken($token ?? $this->accessToken())->acceptJson()->connectTimeout(5)->timeout(35)
+                ->withOptions(['allow_redirects' => false, 'stream' => $stream]);
+            $url = $path === 'upload' ? 'https://www.googleapis.com/upload/drive/v3/files' : self::API.$path;
+            if ($body !== null) {
+                $response = $client->withBody($body, $contentType)->send($method, $url, ['query' => $data]);
+            } elseif ($method === 'GET') {
+                $response = $client->get($url, $data);
+            } else {
+                $response = $client->post($url, $data);
+            }
+        } catch (ConnectionException) {
+            throw new RuntimeException('Google Drive tidak dapat dihubungi. Coba lagi setelah koneksi tersedia.');
+        }
+        if (! $response->successful()) {
+            $response->toPsrResponse()->getBody()->close();
+            throw new RuntimeException('Google Drive menolak permintaan. Periksa koneksi akun, izin, dan kapasitas penyimpanan.');
+        }
+
+        return $response;
+    }
+
+    private function accessToken(): string
+    {
+        if (! $this->connected()) {
+            throw new RuntimeException('Hubungkan akun Google Drive sebelum menggunakan arsip.');
+        }
+
+        return Cache::lock('documents-google-connection', 120)->block(5, function (): string {
+            $connection = $this->connection();
+            if (($connection['expires_at'] ?? 0) <= now()->timestamp + 60) {
+                $tokens = $this->token(['grant_type' => 'refresh_token', 'refresh_token' => $connection['refresh_token']]);
+                $connection['access_token'] = $tokens['access_token'];
+                $connection['expires_at'] = now()->timestamp + (int) ($tokens['expires_in'] ?? 3600);
+                $this->save($connection);
+            }
+
+            return $connection['access_token'];
+        });
+    }
+
+    /** @param array<string, string> $data
+     * @return array<string, mixed>
+     */
+    private function token(array $data): array
+    {
+        try {
+            $response = Http::asForm()->connectTimeout(5)->timeout(20)->withOptions(['allow_redirects' => false])
+                ->post('https://oauth2.googleapis.com/token', [
+                    ...$data,
+                    'client_id' => config('services.google_drive.client_id'),
+                    'client_secret' => config('services.google_drive.client_secret'),
+                ]);
+        } catch (ConnectionException) {
+            throw new RuntimeException('Layanan izin Google tidak dapat dihubungi.');
+        }
+        // Jangan meneruskan respons atau exception Google yang dapat berisi token ke log.
+        if (! $response->successful() || ! is_string($response->json('access_token'))) {
+            throw new RuntimeException('Izin Google tidak berlaku. Hubungkan ulang akun Google Drive.');
+        }
+
+        return $response->json();
+    }
+
+    /** @return array<string, mixed> */
+    private function connection(): array
+    {
+        $disk = Storage::disk('document_credentials');
+        if (! $disk->exists(self::CONNECTION)) {
+            return [];
+        }
+        try {
+            $data = json_decode(Crypt::decryptString($disk->get(self::CONNECTION)), true, 512, JSON_THROW_ON_ERROR);
+        } catch (\Throwable) {
+            throw new RuntimeException('Koneksi Google tidak dapat dibaca. Hubungi administrator server.');
+        }
+
+        return is_array($data) ? $data : [];
+    }
+
+    /** @param array<string, mixed> $data */
+    private function save(array $data): void
+    {
+        $disk = Storage::disk('document_credentials');
+        $temporary = Str::uuid().'.tmp';
+        try {
+            if (! $disk->put($temporary, Crypt::encryptString(json_encode($data, JSON_THROW_ON_ERROR)))
+                || ! $disk->move($temporary, self::CONNECTION)) {
+                throw new RuntimeException('Koneksi Google gagal disimpan secara aman.');
+            }
+        } finally {
+            $disk->delete($temporary);
+        }
+    }
+}

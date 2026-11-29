@@ -7,8 +7,10 @@ use App\Http\Controllers\AbsensiReportController;
 use App\Http\Controllers\AttendanceRuleController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\FaceAttendanceController;
 use App\Http\Controllers\FingerprintMachineController;
+use App\Http\Controllers\GoogleDriveConnectionController;
 use App\Http\Controllers\GuruAbsensiController;
 use App\Http\Controllers\HariLiburController;
 use App\Http\Controllers\JadwalController;
@@ -42,6 +44,17 @@ Route::get('/', function () {
 
 // Grup Keamanan
 Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
+
+    Route::middleware('can:viewAny,App\Models\Dokumen')->group(function () {
+        Route::post('integrations/google-drive/connect', [GoogleDriveConnectionController::class, 'store'])->middleware('throttle:5,1')->name('google-drive.connect');
+        Route::get('integrations/google-drive/callback', [GoogleDriveConnectionController::class, 'callback'])->name('google-drive.callback');
+        Route::get('dokumen/owners', [DokumenController::class, 'owners'])->middleware('throttle:30,1')->name('dokumen.owners');
+        Route::get('dokumen/{dokumen}/download', [DokumenController::class, 'download'])->middleware('throttle:30,1')->name('dokumen.download');
+        Route::post('dokumen/{dokumen}/restore', [DokumenController::class, 'restore'])->withTrashed()->name('dokumen.restore');
+        Route::post('dokumen/{dokumen}/recover', [DokumenController::class, 'recover'])->middleware('throttle:5,1')->name('dokumen.recover');
+        Route::post('dokumen', [DokumenController::class, 'store'])->middleware('throttle:10,1')->name('dokumen.store');
+        Route::resource('dokumen', DokumenController::class)->parameters(['dokumen' => 'dokumen'])->except(['show', 'store']);
+    });
 
     Route::resource('tahun', TahunController::class);
     Route::resource('dashboard', DashboardController::class);

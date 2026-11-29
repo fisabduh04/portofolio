@@ -8,6 +8,9 @@
 .env
 .env.backup
 .env.production
+/storage/app/private/
+client_secret*.json
+client_secret*.json
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml

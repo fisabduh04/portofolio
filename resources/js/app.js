@@ -1,4 +1,11 @@
 import './bootstrap';
+import { initializeDokumenForms } from './dokumen';
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeDokumenForms, { once: true });
+} else {
+    initializeDokumenForms();
+}
 import { initializeFaceEnrollment } from './siswa-face-enrollment';
 import { initializeFaceAttendance } from './face-attendance';
 import { initializeAttendanceLiveRecap } from './attendance-live-recap';
