@@ -52,9 +52,20 @@ class Pegawai extends Model
 
         static::updated(function (Pegawai $pegawai): void {
             if ($pegawai->wasChanged('email')) {
-                $pegawai->user()->update(['email_verified_at' => null]);
+                $pegawai->user()->update(['email' => $pegawai->email, 'email_verified_at' => null]);
             }
         });
+    }
+
+    /** @param array<string, mixed> $options */
+    public function save(array $options = []): bool
+    {
+        if (! $this->exists || ! $this->isDirty('email')) {
+            return parent::save($options);
+        }
+
+        // Perubahan email pegawai dan akun harus berhasil atau dibatalkan bersama.
+        return $this->getConnection()->transaction(fn (): bool => parent::save($options));
     }
 
     public function scopeGuru(Builder $query): Builder

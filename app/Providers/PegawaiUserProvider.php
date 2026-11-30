@@ -22,6 +22,7 @@ class PegawaiUserProvider extends EloquentUserProvider
         }
 
         $accounts = $this->newModelQuery()->with('pegawai')
+            ->where('is_active', true)
             ->forLoginEmail($credentials['email'])->limit(2)->get();
 
         if ($accounts->count() !== 1) {

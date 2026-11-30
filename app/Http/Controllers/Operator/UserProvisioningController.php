@@ -84,7 +84,7 @@ class UserProvisioningController extends Controller
         $user = User::create([
             'pegawai_id' => $pegawai->id,
             'name' => $pegawai->name ?? 'Pegawai',
-            'email' => null,
+            'email' => $pegawai->email,
             'password' => bcrypt(Str::random(40)),
             'role' => $data['role'],
             'is_active' => 0,

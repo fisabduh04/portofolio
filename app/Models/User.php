@@ -5,15 +5,38 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
+
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            if ($user->pegawai_id === null) {
+                return;
+            }
+
+            $pegawai = Pegawai::findOrFail($user->pegawai_id);
+            $email = is_string($pegawai->email) ? strtolower(trim($pegawai->email)) : null;
+            Validator::make(['email' => $email], [
+                'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->getKey())],
+            ])->validate();
+
+            if ($user->exists && $user->isDirty('email') && $user->email !== $email) {
+                throw ValidationException::withMessages(['email' => 'Ubah email login melalui data pegawai yang terhubung.']);
+            }
+
+            $user->email = $email;
+        });
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -88,22 +111,11 @@ class User extends Authenticatable
         return $this->belongsTo(Pegawai::class);
     }
 
-    protected function email(): Attribute
-    {
-        return Attribute::make(
-            get: fn (?string $value): ?string => $this->pegawai_id !== null
-                ? $this->pegawai?->email
-                : $value,
-        );
-    }
-
     public function scopeForLoginEmail(Builder $query, string $email): Builder
     {
         $email = strtolower(trim($email));
 
-        return $query->where(fn (Builder $accounts): Builder => $accounts
-            ->whereHas('pegawai', fn (Builder $employees): Builder => $employees->where('email', $email))
-            ->orWhere(fn (Builder $unlinked): Builder => $unlinked->whereNull('pegawai_id')->where('email', $email)));
+        return $query->where('email', $email);
     }
 
     public function isPiketToday(): bool

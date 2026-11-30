@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\View;
 use Laravel\Fortify\Fortify;
 
-uses(Tests\TestCase::class);
+uses(Tests\AccountDatabaseTestCase::class);
 
 beforeEach(function () {
     $this->withoutVite();
@@ -24,7 +24,7 @@ beforeEach(function () {
     ], '--no-interaction' => true])->assertExitCode(0);
 });
 
-it('uses the employee relation for login and reset delivery without copying its email', function () {
+it('synchronizes the stored employee and account emails for login and recovery', function () {
     $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
     $pegawai = Pegawai::factory()->create(['email' => 'old@example.com', 'nuptk' => '12345']);
     $user = User::factory()->create(['pegawai_id' => $pegawai->id, 'email' => 'old@example.com', 'password' => 'password']);
@@ -37,7 +37,7 @@ it('uses the employee relation for login and reset delivery without copying its 
 
     expect($pegawai->fresh()->email)->toBe('new@example.com');
     expect($user->fresh()->email)->toBe('new@example.com');
-    expect($user->fresh()->getRawOriginal('email'))->toBe('old@example.com');
+    expect($user->fresh()->getRawOriginal('email'))->toBe('new@example.com');
     expect($user->fresh()->password)->toBe($password);
     expect($user->fresh()->email_verified_at)->toBeNull();
     $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'old@example.com']);
@@ -60,7 +60,7 @@ it('creates an account from its employee without accepting a second email', func
 
     $account = $pegawai->fresh()->user;
     expect($account->email)->toBe('employee@example.com');
-    expect($account->getRawOriginal('email'))->toBeNull();
+    expect($account->getRawOriginal('email'))->toBe('employee@example.com');
     expect((bool) $account->is_active)->toBeFalse();
     $this->artisan('migrate', ['--path' => [
         'database/migrations/2024_05_04_110200_create_jurusans_table.php',
@@ -83,7 +83,7 @@ it('creates an account without submitting an email field', function () {
     ])->assertSessionHasNoErrors()->assertSessionHas('success');
 
     expect($pegawai->fresh()->user->email)->toBe('employee@example.com');
-    $this->assertDatabaseHas('users', ['pegawai_id' => $pegawai->id, 'email' => null]);
+    $this->assertDatabaseHas('users', ['pegawai_id' => $pegawai->id, 'email' => 'employee@example.com']);
 });
 
 it('refuses to create an account with a missing invalid or occupied employee email', function (?string $email) {
@@ -125,7 +125,7 @@ it('follows employee email changes made by import and invalidates old reset toke
     ])->assertSessionHasNoErrors()->assertRedirect(route('pegawai.index'));
 
     expect($account->fresh()->email)->toBe('new@example.com');
-    expect($account->fresh()->getRawOriginal('email'))->toBe('legacy@example.com');
+    expect($account->fresh()->getRawOriginal('email'))->toBe('new@example.com');
     expect($account->fresh()->password)->toBe($password);
     expect($account->fresh()->email_verified_at)->toBeNull();
     $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'old@example.com']);
@@ -135,18 +135,17 @@ it('follows employee email changes made by import and invalidates old reset toke
     expect($provider->retrieveByCredentials(['email' => 'legacy@example.com']))->toBeNull();
 });
 
-it('refuses ambiguous employee login emails and retains unlinked account login', function () {
-    foreach (['first@example.com', 'second@example.com'] as $legacyEmail) {
-        $pegawai = Pegawai::factory()->create(['email' => 'duplicate@example.com']);
-        User::factory()->create(['pegawai_id' => $pegawai->id, 'email' => $legacyEmail]);
-    }
-    $unlinked = User::factory()->create(['pegawai_id' => null, 'email' => 'admin@example.com']);
+it('rejects duplicate login email at account creation and retains unlinked account login', function () {
+    $first = Pegawai::factory()->create(['email' => 'duplicate@example.com']);
+    $account = User::factory()->create(['pegawai_id' => $first->id, 'is_active' => true]);
+    $second = Pegawai::factory()->create(['email' => 'duplicate@example.com']);
+    expect(fn () => User::factory()->create(['pegawai_id' => $second->id]))
+        ->toThrow(\Illuminate\Validation\ValidationException::class);
+    $unlinked = User::factory()->create(['pegawai_id' => null, 'email' => 'admin@example.com', 'is_active' => true]);
     $provider = Auth::createUserProvider('users');
-
-    expect($provider->retrieveByCredentials(['email' => 'duplicate@example.com']))->toBeNull();
+    expect($provider->retrieveByCredentials(['email' => 'duplicate@example.com'])?->id)->toBe($account->id);
     expect($provider->retrieveByCredentials(['email' => 'admin@example.com'])?->id)->toBe($unlinked->id);
 });
-
 it('sends password recovery to the employee email instead of the legacy account email', function () {
     Notification::fake();
     $pegawai = Pegawai::factory()->create(['email' => 'employee@example.com']);

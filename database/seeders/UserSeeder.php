@@ -2,10 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 
 class UserSeeder extends Seeder
 {
@@ -14,7 +13,11 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
+        if (! app()->environment(['local', 'testing'])) {
+            throw new \LogicException('Seeder akun contoh hanya boleh dijalankan di lokal atau pengujian.');
+        }
+
+        User::firstOrCreate(
             ['email' => 'admin@local.test'],
             [
                 'name' => 'Administrator',
@@ -24,7 +27,7 @@ class UserSeeder extends Seeder
             ]
         );
 
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => 'operator@gmail.com'],
             [
                 'name' => 'Operator',
