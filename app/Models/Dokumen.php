@@ -23,6 +23,17 @@ class Dokumen extends Model
         'lainnya' => 'Dokumen lainnya',
     ];
 
+    public const STUDENT_NAMES = [
+        'kartu_keluarga' => ['label' => 'Kartu Keluarga', 'category' => 'identitas'],
+        'akta_kelahiran' => ['label' => 'Akta Kelahiran', 'category' => 'identitas'],
+        'ijazah_smp' => ['label' => 'Ijazah SMP / MTs', 'category' => 'ijazah'],
+        'skl' => ['label' => 'Surat Keterangan Lulus', 'category' => 'ijazah'],
+        'kip' => ['label' => 'Kartu Indonesia Pintar (KIP)', 'category' => 'identitas'],
+        'pas_foto' => ['label' => 'Pas Foto', 'category' => 'foto'],
+        'sertifikat' => ['label' => 'Sertifikat', 'category' => 'sertifikat'],
+        'lainnya' => ['label' => 'Lainnya', 'category' => 'lainnya'],
+    ];
+
     protected $fillable = ['judul', 'kategori'];
 
     protected $hidden = ['path', 'storage_file_id', 'sha256'];

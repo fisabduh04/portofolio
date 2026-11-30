@@ -16,12 +16,12 @@
     "src": "node_modules/@vladmandic/face-api/model/tiny_face_detector_model.bin"
   },
   "resources/css/app.css": {
-    "file": "assets/app-Bb0KeRHs.css",
+    "file": "assets/app-CFqqGwtz.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CxJKgyG-.js",
+    "file": "assets/app-Bk2AX_6j.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -38,7 +38,7 @@
     "isDynamicEntry": true
   },
   "resources/js/siswa-face-models.js": {
-    "file": "assets/siswa-face-models-PNscwJzU.js",
+    "file": "assets/siswa-face-models-BvW2_xSN.js",
     "name": "siswa-face-models",
     "src": "resources/js/siswa-face-models.js",
     "isDynamicEntry": true,

@@ -27,6 +27,7 @@ use App\Http\Controllers\PegawaiIzinController;
 use App\Http\Controllers\PegawaiWajibHadirController;
 use App\Http\Controllers\SekolahController;
 use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\SiswaDokumenController;
 use App\Http\Controllers\SiswaFaceController;
 use App\Http\Controllers\SpecialEventController;
 use App\Http\Controllers\TahunController;
@@ -46,6 +47,15 @@ Route::get('/', function () {
 Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
 
     Route::middleware('can:viewAny,App\Models\Dokumen')->group(function () {
+        Route::prefix('siswa/{siswa}/dokumen')->name('siswa.dokumen.')->scopeBindings()->group(function () {
+            Route::get('/', [SiswaDokumenController::class, 'index'])->name('index');
+            Route::post('/', [SiswaDokumenController::class, 'store'])->middleware('throttle:10,1')->name('store');
+            Route::put('{document:public_id}', [SiswaDokumenController::class, 'update'])->name('update');
+            Route::delete('{document:public_id}', [SiswaDokumenController::class, 'destroy'])->name('destroy');
+            Route::post('{document:public_id}/restore', [SiswaDokumenController::class, 'restore'])->withTrashed()->name('restore');
+            Route::post('{document:public_id}/recover', [SiswaDokumenController::class, 'recover'])->middleware('throttle:5,1')->name('recover');
+            Route::get('{document:public_id}/download', [SiswaDokumenController::class, 'download'])->name('download');
+        });
         Route::post('integrations/google-drive/connect', [GoogleDriveConnectionController::class, 'store'])->middleware('throttle:5,1')->name('google-drive.connect');
         Route::get('integrations/google-drive/callback', [GoogleDriveConnectionController::class, 'callback'])->name('google-drive.callback');
         Route::get('dokumen/owners', [DokumenController::class, 'owners'])->middleware('throttle:30,1')->name('dokumen.owners');

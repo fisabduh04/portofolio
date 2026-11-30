@@ -1,4 +1,11 @@
 import './bootstrap';
+import { initializeStudentDocuments } from './student-documents';
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeStudentDocuments, { once: true });
+} else {
+    initializeStudentDocuments();
+}
 import { initializeDokumenForms } from './dokumen';
 
 if (document.readyState === 'loading') {
