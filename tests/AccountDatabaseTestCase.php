@@ -11,6 +11,8 @@ abstract class AccountDatabaseTestCase extends BaseTestCase
 {
     private static bool $schemaPrepared = false;
 
+    protected bool $useAccountTransactions = true;
+
     protected function setUpTraits(): array
     {
         $database = 'portofolio_testing';
@@ -54,11 +56,23 @@ abstract class AccountDatabaseTestCase extends BaseTestCase
                 });
                 self::$schemaPrepared = true;
             }
-            $testing->beginTransaction();
-            $this->beforeApplicationDestroyed(function () use ($testing, $release): void {
+            if ($this->useAccountTransactions) {
+                $testing->beginTransaction();
+            }
+            $this->beforeApplicationDestroyed(function () use ($testing, $release, $database): void {
                 try {
                     while ($testing->transactionLevel() > 0) {
                         $testing->rollBack();
+                    }
+                    if (! $this->useAccountTransactions) {
+                        $schema = $testing->getSchemaBuilder();
+                        $schema->withoutForeignKeyConstraints(function () use ($schema, $testing, $database): void {
+                            foreach ($schema->getTableListing($database, false) as $table) {
+                                if (! in_array($table, ['migrations', '_account_testing_guard'], true)) {
+                                    $testing->table($table)->delete();
+                                }
+                            }
+                        });
                     }
                 } finally {
                     $release();

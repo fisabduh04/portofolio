@@ -346,7 +346,20 @@
                             <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Email</label>
                             <input type="email" name="email" value="{{ old('email', $pegawai->email ?? '') }}"
                                 class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-base focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                            @if(isset($pegawai) && $pegawai->relationLoaded('user') && $pegawai->user)
+                                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Email login tetap {{ $pegawai->email }} sampai pemilik mengonfirmasi alamat baru.</p>
+                            @endif
                         </div>
+                        @if(isset($pegawai) && $pegawai->relationLoaded('user') && $pegawai->user)
+                            <div>
+                                <label for="email-current-password" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Password pengelola</label>
+                                <input id="email-current-password" type="password" name="current_password" autocomplete="current-password" maxlength="4096" class="block w-full rounded-base border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Isi hanya jika mengajukan perubahan email login. Gunakan password akun Anda sendiri.</p>
+                            </div>
+                        @endif
+                        @if($pendingEmail ?? null)
+                            <p role="status" class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-gray-900 dark:text-amber-200 md:col-span-2">Menunggu konfirmasi pemilik untuk {{ $pendingEmail->new_email }}. Email login belum berubah.</p>
+                        @endif
                     </div>
                 </div>
 

@@ -17,6 +17,8 @@ class Pegawai extends Model
 {
     use HasFactory;
 
+    protected bool $applyingConfirmedEmail = false;
+
     protected static function booted(): void
     {
         static::saving(function (Pegawai $pegawai): void {
@@ -35,8 +37,9 @@ class Pegawai extends Model
                 return;
             }
 
-            if (Auth::check()) {
+            if (Auth::check() && ! $pegawai->applyingConfirmedEmail) {
                 Gate::authorize('manage', $account);
+                throw ValidationException::withMessages(['email' => 'Perubahan email login harus dikonfirmasi melalui email baru.']);
             }
 
             Validator::make(['email' => $pegawai->email], [
@@ -57,6 +60,16 @@ class Pegawai extends Model
         });
     }
 
+    public function applyConfirmedLoginEmail(string $email): void
+    {
+        $this->applyingConfirmedEmail = true;
+        try {
+            $this->update(['email' => $email]);
+        } finally {
+            $this->applyingConfirmedEmail = false;
+        }
+    }
+
     /** @param array<string, mixed> $options */
     public function save(array $options = []): bool
     {
@@ -65,7 +78,14 @@ class Pegawai extends Model
         }
 
         // Perubahan email pegawai dan akun harus berhasil atau dibatalkan bersama.
-        return $this->getConnection()->transaction(fn (): bool => parent::save($options));
+        return $this->getConnection()->transaction(function () use ($options): bool {
+            $current = static::whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+            if ($current->email !== $this->getRawOriginal('email')) {
+                throw ValidationException::withMessages(['email' => 'Email pegawai sudah berubah. Muat ulang data sebelum menyimpan.']);
+            }
+
+            return parent::save($options);
+        });
     }
 
     public function scopeGuru(Builder $query): Builder

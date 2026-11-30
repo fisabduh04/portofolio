@@ -3,45 +3,28 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\StorePasswordRecoveryRequest;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class PasswordResetLinkController extends Controller
 {
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StorePasswordRecoveryRequest $request): JsonResponse|RedirectResponse
     {
-        $request->validate([
-            'email' => 'required|email',
-        ]);
-
-        // 1. Custom Check: User Active?
-        $user = Auth::createUserProvider(config('auth.guards.'.config('fortify.guard').'.provider'))
-            ->retrieveByCredentials($request->only('email'));
-
-        // If user exists AND is inactive (0)
-        if ($user && (int) $user->is_active === 0) {
-            throw ValidationException::withMessages([
-                'email' => ['Akun Anda belum aktif. Tidak dapat mereset kata sandi.'],
-            ]);
+        try {
+            Password::broker(config('fortify.passwords'))->sendResetLink($request->safe()->only('email'));
+        } catch (Throwable $exception) {
+            Log::warning('Pengiriman petunjuk pemulihan akun gagal', ['exception_type' => $exception::class]);
         }
 
-        // 2. Standard Fortify Logic (Send Reset Link)
-        // We use the Password Broker to send the link
-        $status = Password::broker(config('fortify.passwords'))->sendResetLink(
-            $request->only('email')
-        );
+        // Respons tidak mengungkap apakah akun ada, aktif, atau sedang terkena jeda pengiriman.
+        $message = 'Jika akun memenuhi syarat, petunjuk pemulihan akan dikirim ke email tersebut.';
 
-        if ($status == Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status));
-        }
-
-        throw ValidationException::withMessages([
-            'email' => [__($status)],
-        ]);
+        return $request->wantsJson()
+            ? response()->json(['message' => $message])
+            : back()->with('status', $message);
     }
 }

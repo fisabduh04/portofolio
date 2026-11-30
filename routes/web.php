@@ -5,6 +5,7 @@ use App\Http\Controllers\AbsensiExportController;
 use App\Http\Controllers\AbsensiPegawaiReportController;
 use App\Http\Controllers\AbsensiReportController;
 use App\Http\Controllers\AttendanceRuleController;
+use App\Http\Controllers\Auth\AccountEmailChangeController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenController;
@@ -33,10 +34,15 @@ use App\Http\Controllers\SpecialEventController;
 use App\Http\Controllers\TahunController;
 use Illuminate\Support\Facades\Route;
 
-// Override Fortify Password Reset to Block Inactive Users
+// Pemulihan password memakai respons umum dan pembatasan per alamat IP.
 Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
-    ->middleware(['guest:'.config('fortify.guard')])
+    ->middleware(['guest:'.config('fortify.guard'), 'throttle:password-recovery'])
     ->name('password.email');
+
+Route::get('/account-email/confirm/{change}/{token}', [AccountEmailChangeController::class, 'show'])
+    ->whereUuid('change')->where('token', '[a-f0-9]{64}')->middleware('throttle:10,1')->name('account-email.confirm');
+Route::post('/account-email/confirm/{change}/{token}', [AccountEmailChangeController::class, 'store'])
+    ->whereUuid('change')->where('token', '[a-f0-9]{64}')->middleware('throttle:10,1')->name('account-email.update');
 
 // Rute Publik (Redirect ke Login jika belum auth)
 Route::get('/', function () {

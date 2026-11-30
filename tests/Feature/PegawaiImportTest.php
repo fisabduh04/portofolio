@@ -9,7 +9,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-uses(Tests\TestCase::class);
+uses(Tests\AccountDatabaseTestCase::class);
 
 beforeEach(function () {
     $this->artisan('migrate', ['--path' => [

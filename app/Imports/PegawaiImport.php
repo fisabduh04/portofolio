@@ -3,6 +3,8 @@
 namespace App\Imports;
 
 use App\Models\Pegawai;
+use App\Services\AccountEmailChangeService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -21,6 +23,10 @@ class PegawaiImport implements ToModel, WithHeadingRow
 
     public int $unchangedCount = 0;
 
+    public int $pendingEmailCount = 0;
+
+    public function __construct(#[\SensitiveParameter] private readonly ?string $currentPassword = null) {}
+
     /**
      * @return \Illuminate\Database\Eloquent\Model|null
      */
@@ -37,6 +43,16 @@ class PegawaiImport implements ToModel, WithHeadingRow
             Log::info('Import Pegawai: Baris dilewati karena NUPTK atau nama kosong.');
 
             return null;
+        }
+
+        $existing = Pegawai::with('user')->where('nuptk', $row['nuptk'])->first();
+        if ($existing?->user && Auth::check()) {
+            $newEmail = array_key_exists('email', $row) ? strtolower(trim((string) $row['email'])) : $existing->email;
+            if ($newEmail !== $existing->email) {
+                app(AccountEmailChangeService::class)->request(Auth::user(), $existing, $newEmail, $this->currentPassword);
+                $this->pendingEmailCount++;
+            }
+            $row['email'] = $existing->email;
         }
 
         $pegawai = Pegawai::updateOrCreate(

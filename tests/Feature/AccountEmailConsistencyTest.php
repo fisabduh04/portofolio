@@ -30,21 +30,22 @@ it('creates an account from the employee email and ignores a submitted second em
     expect((bool) $account->is_active)->toBeFalse();
 });
 
-it('changes both emails through the employee form without changing credentials or access', function () {
+it('keeps credentials and the old email until a form email change is confirmed', function () {
     $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
     $employee = Pegawai::factory()->create(['email' => 'old@example.com', 'nuptk' => '12345']);
     $account = User::factory()->create(['pegawai_id' => $employee->id, 'role' => 'guru', 'is_active' => true]);
     $password = $account->password;
     Password::createToken($account);
     $this->actingAs($admin)->put(route('pegawai.update', $employee), [
-        'name' => $employee->name, 'nuptk' => $employee->nuptk, 'email' => ' New@Example.com ',
+        'name' => $employee->name, 'nuptk' => $employee->nuptk, 'email' => ' New@Example.com ', 'current_password' => 'password',
     ])->assertSessionHasNoErrors();
-    expect($employee->fresh()->email)->toBe('new@example.com');
-    expect($account->fresh()->getRawOriginal('email'))->toBe('new@example.com');
+    expect($employee->fresh()->email)->toBe('old@example.com');
+    expect($account->fresh()->getRawOriginal('email'))->toBe('old@example.com');
     expect($account->fresh()->password)->toBe($password);
     expect($account->fresh()->role->value)->toBe('guru');
     expect((bool) $account->fresh()->is_active)->toBeTrue();
-    $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'old@example.com']);
+    $this->assertDatabaseHas('password_reset_tokens', ['email' => 'old@example.com']);
+    $this->assertDatabaseHas('account_email_changes', ['user_id' => $account->id, 'new_email' => 'new@example.com', 'confirmed_at' => null]);
 });
 
 it('rolls back the employee email when account synchronization fails', function () {

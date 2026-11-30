@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->authenticateSessions();
+
         $middleware->alias([
             'treasurer-access' => \App\Http\Middleware\RestrictTreasurerAccess::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,

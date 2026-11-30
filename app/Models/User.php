@@ -24,7 +24,10 @@ class User extends Authenticatable
                 return;
             }
 
-            $pegawai = Pegawai::findOrFail($user->pegawai_id);
+            $pegawai = Pegawai::on($user->getConnectionName())->whereKey($user->pegawai_id)->lockForUpdate()->firstOrFail();
+            if (static::on($user->getConnectionName())->where('pegawai_id', $pegawai->id)->when($user->exists, fn (Builder $query): Builder => $query->whereKeyNot($user->id))->exists()) {
+                throw ValidationException::withMessages(['pegawai_id' => 'Pegawai ini sudah memiliki akun user.']);
+            }
             $email = is_string($pegawai->email) ? strtolower(trim($pegawai->email)) : null;
             Validator::make(['email' => $email], [
                 'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->getKey())],
@@ -36,6 +39,17 @@ class User extends Authenticatable
 
             $user->email = $email;
         });
+    }
+
+    /** @param array<string, mixed> $options */
+    public function save(array $options = []): bool
+    {
+        if ($this->pegawai_id === null) {
+            return parent::save($options);
+        }
+
+        // Kunci pegawai pada event saving harus tetap dipegang sampai akun selesai disimpan.
+        return $this->getConnection()->transaction(fn (): bool => parent::save($options));
     }
 
     /**
