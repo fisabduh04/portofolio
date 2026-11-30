@@ -31,8 +31,9 @@ it('synchronizes the stored employee and account emails for login and recovery',
     $password = $user->password;
     Password::createToken($user);
 
-    $this->actingAs($admin);
-    $pegawai->applyConfirmedLoginEmail('new@example.com');
+    $this->actingAs($admin)->put(route('pegawai.update', $pegawai), [
+        'name' => $pegawai->name, 'nuptk' => $pegawai->nuptk, 'email' => ' New@Example.com ',
+    ])->assertRedirect(route('pegawai.index'))->assertSessionHasNoErrors();
 
     expect($pegawai->fresh()->email)->toBe('new@example.com');
     expect($user->fresh()->email)->toBe('new@example.com');
@@ -112,25 +113,28 @@ it('logs in and resets a password using only the related employee email', functi
     $this->assertAuthenticatedAs($account);
 });
 
-it('keeps imported account emails and old reset tokens until owner verification', function () {
+it('follows employee email changes made by import and invalidates old reset tokens', function () {
     $pegawai = Pegawai::factory()->create(['email' => 'old@example.com', 'nuptk' => '12345']);
-    $account = User::factory()->create(['pegawai_id' => $pegawai->id]);
+    $account = User::factory()->create(['pegawai_id' => $pegawai->id, 'email' => 'legacy@example.com']);
     $password = $account->password;
     Password::createToken($account);
     $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
     $this->actingAs($admin)->post(route('importpegawai'), [
         'file' => UploadedFile::fake()->createWithContent('pegawai.csv', "nuptk,name,email\n12345,Nama Pegawai,new@example.com\n"),
-        'current_password' => 'password',
     ])->assertSessionHasNoErrors()->assertRedirect(route('pegawai.index'));
-    expect($account->fresh()->email)->toBe('old@example.com');
-    expect($account->fresh()->getRawOriginal('email'))->toBe('old@example.com');
+
+    expect($account->fresh()->email)->toBe('new@example.com');
+    expect($account->fresh()->getRawOriginal('email'))->toBe('new@example.com');
     expect($account->fresh()->password)->toBe($password);
-    $this->assertDatabaseHas('password_reset_tokens', ['email' => 'old@example.com']);
-    $this->assertDatabaseHas('account_email_changes', ['user_id' => $account->id, 'new_email' => 'new@example.com', 'confirmed_at' => null]);
+    expect($account->fresh()->email_verified_at)->toBeNull();
+    $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'old@example.com']);
     $provider = Auth::createUserProvider('users');
-    expect($provider->retrieveByCredentials(['email' => 'old@example.com'])?->id)->toBe($account->id);
-    expect($provider->retrieveByCredentials(['email' => 'new@example.com']))->toBeNull();
+    expect($provider->retrieveByCredentials(['email' => 'new@example.com'])?->id)->toBe($account->id);
+    expect($provider->retrieveByCredentials(['email' => 'old@example.com']))->toBeNull();
+    expect($provider->retrieveByCredentials(['email' => 'legacy@example.com']))->toBeNull();
 });
+
 it('rejects duplicate login email at account creation and retains unlinked account login', function () {
     $first = Pegawai::factory()->create(['email' => 'duplicate@example.com']);
     $account = User::factory()->create(['pegawai_id' => $first->id, 'is_active' => true]);

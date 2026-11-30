@@ -17,8 +17,6 @@ class Pegawai extends Model
 {
     use HasFactory;
 
-    protected bool $applyingConfirmedEmail = false;
-
     protected static function booted(): void
     {
         static::saving(function (Pegawai $pegawai): void {
@@ -37,9 +35,8 @@ class Pegawai extends Model
                 return;
             }
 
-            if (Auth::check() && ! $pegawai->applyingConfirmedEmail) {
+            if (Auth::check()) {
                 Gate::authorize('manage', $account);
-                throw ValidationException::withMessages(['email' => 'Perubahan email login harus dikonfirmasi melalui email baru.']);
             }
 
             Validator::make(['email' => $pegawai->email], [
@@ -58,16 +55,6 @@ class Pegawai extends Model
                 $pegawai->user()->update(['email' => $pegawai->email, 'email_verified_at' => null]);
             }
         });
-    }
-
-    public function applyConfirmedLoginEmail(string $email): void
-    {
-        $this->applyingConfirmedEmail = true;
-        try {
-            $this->update(['email' => $email]);
-        } finally {
-            $this->applyingConfirmedEmail = false;
-        }
     }
 
     /** @param array<string, mixed> $options */

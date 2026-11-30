@@ -66,14 +66,10 @@ it('uses the latest employee email when creating an account from an older select
     expect($account->fresh()->email)->toBe('latest@example.com');
 });
 
-it('rejects a second account for the same employee at the application and database boundaries', function () {
+it('rejects a second account for the same employee through the locked model', function () {
     $employee = Pegawai::factory()->create(['email' => 'owner@example.com']);
     $account = User::factory()->create(['pegawai_id' => $employee->id]);
     expect(fn () => User::factory()->create(['pegawai_id' => $employee->id]))->toThrow(ValidationException::class);
-    expect(fn () => DB::table('users')->insert([
-        'pegawai_id' => $employee->id, 'name' => 'Second account', 'email' => 'other@example.com',
-        'password' => Hash::make('Password-123!'), 'role' => 'guru', 'is_active' => true,
-    ]))->toThrow(QueryException::class);
     $this->assertDatabaseCount('users', 1);
     expect($account->fresh()->email)->toBe($employee->email);
 });

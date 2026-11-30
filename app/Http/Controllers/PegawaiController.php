@@ -6,7 +6,6 @@ use App\Exports\PegawaiExport;
 use App\Imports\PegawaiImport;
 use App\Models\Pegawai;
 use App\Models\User;
-use App\Services\AccountEmailChangeService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -167,12 +166,9 @@ class PegawaiController extends Controller
      */
     public function edit($id)
     {
-        $pegawai = pegawai::with('user')->findOrFail($id);
+        $pegawai = pegawai::findOrFail($id);
 
-        $pendingEmail = $pegawai->user ? DB::table('account_email_changes')->where('user_id', $pegawai->user->id)
-            ->whereNull('confirmed_at')->whereNull('cancelled_at')->where('expires_at', '>', now())->latest('created_at')->first() : null;
-
-        return view('pegawai.input-pegawai', compact('pegawai', 'pendingEmail'));
+        return view('pegawai.input-pegawai', compact('pegawai'));
     }
 
     /**
@@ -192,10 +188,9 @@ class PegawaiController extends Controller
             'nuptk' => 'required',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048',
             'email' => ['sometimes', $user ? 'required' : 'nullable', 'email', 'max:255'],
-            'current_password' => ['nullable', 'string', 'max:4096'],
         ]);
 
-        $data = $request->except(['current_password', '_token', '_method']);
+        $data = $request->all();
 
         if ($user && array_key_exists('email', $data) && $data['email'] !== $pegawai->email) {
             Gate::authorize('manage', $user);
@@ -204,24 +199,19 @@ class PegawaiController extends Controller
             }
         }
 
-        $pendingChange = DB::transaction(function () use ($pegawai, $data, $request, $user): bool {
-            $pending = $user && array_key_exists('email', $data) && $data['email'] !== $pegawai->email;
-            if ($pending) {
-                app(AccountEmailChangeService::class)->request($request->user(), $pegawai, $data['email'], $request->input('current_password'));
-                unset($data['email']);
+        if ($request->hasFile('foto')) {
+            // Delete old photo if exists
+            if ($pegawai->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists($pegawai->foto)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($pegawai->foto);
             }
-            if ($request->hasFile('foto')) {
-                if ($pegawai->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists($pegawai->foto)) {
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($pegawai->foto);
-                }
-                $data['foto'] = $request->file('foto')->store('uploads/pegawai', 'public');
-            }
-            $pegawai->update($data);
+            $data['foto'] = $request->file('foto')->store('uploads/pegawai', 'public');
+        }
 
-            return $pending;
+        DB::transaction(function () use ($pegawai, $data): void {
+            $pegawai->update($data);
         });
 
-        return redirect()->route('pegawai.index')->with('message', $pendingChange ? 'Data pegawai disimpan. Perubahan email login menunggu konfirmasi pemilik melalui email baru.' : 'Data Pegawai berhasil diperbarui')->with('type', 'success');
+        return redirect()->route('pegawai.index')->with('message', 'Data Pegawai berhasil diperbarui')->with('type', 'success');
     }
 
     /**
@@ -255,16 +245,12 @@ class PegawaiController extends Controller
     {
         $request->validate([
             'file' => 'required|mimes:xlsx,xls,csv|max:2048',
-            'current_password' => ['nullable', 'string', 'max:4096'],
         ]);
-        $import = new PegawaiImport($request->input('current_password'));
+        $import = new PegawaiImport;
         Excel::import($import, $request->file('file'));
 
         $skippedCount = count($import->skippedRows);
         $message = "Impor pegawai: {$import->createdCount} baru, {$import->updatedCount} diperbarui, {$import->unchangedCount} tidak berubah, {$skippedCount} dilewati.";
-        if ($import->pendingEmailCount > 0) {
-            $message .= " {$import->pendingEmailCount} perubahan email menunggu konfirmasi pemilik.";
-        }
         if ($skippedCount > 0) {
             $message .= ' Baris dilewati karena kolom nuptk atau name kosong. Periksa judul kolom file.';
         }
