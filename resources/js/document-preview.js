@@ -7,7 +7,7 @@ export function localPreviewUrl(value, location = window.location) {
 }
 
 export class DocumentPreview {
-    constructor(element, { Modal = window.Modal, fetchFile = fetch, urls = URL } = {}) {
+    constructor(element, { Modal = window.Modal, fetchFile = (...args) => window.fetch(...args), urls = URL } = {}) {
         this.element = element;
         this.fetchFile = fetchFile;
         this.urls = urls;

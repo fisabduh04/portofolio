@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DocumentPreview, localPreviewUrl } from '../../resources/js/document-preview.js';
 
-function fixture(t, fetchFile) {
+function fixture(t, fetchFile, useBrowserFetch = false) {
     const previous = { window: globalThis.window, document: globalThis.document };
     t.after(() => {
         for (const key of Object.keys(previous)) {
@@ -30,9 +30,9 @@ function fixture(t, fetchFile) {
         show() { this.visible = true; this.options.onShow(); }
         hide() { this.visible = false; this.options.onHide(); }
     };
-    globalThis.window = { location: new URL('http://localhost:8000/dokumen') };
+    globalThis.window = { location: new URL('http://localhost:8000/dokumen'), fetch: fetchFile };
     globalThis.document = {};
-    const controller = new DocumentPreview(element, { Modal, fetchFile, urls });
+    const controller = new DocumentPreview(element, { Modal, urls, ...(useBrowserFetch ? {} : { fetchFile }) });
     const trigger = { ...node(), dataset: {
         documentPreviewUrl: '/dokumen/uuid/preview', previewDownload: '/dokumen/uuid/download',
         previewTitle: 'Akta <script>bad</script>', previewOwner: 'Nama pemilik',
@@ -43,6 +43,22 @@ function fixture(t, fetchFile) {
 function response(type = 'application/pdf', status = 200) {
     return { ok: status === 200, status, headers: { get: () => type }, blob: async () => new Blob(['test'], { type }) };
 }
+
+test('calls the default browser fetch with window as its receiver', async (t) => {
+    let called = false;
+    const { controller, trigger, get } = fixture(t, async function () {
+        assert.equal(this, globalThis.window);
+        called = true;
+        return response();
+    }, true);
+
+    await controller.open(trigger);
+
+    assert.equal(called, true);
+    assert.equal(get('pdf').hidden, false);
+    assert.equal(get('error').hidden, true);
+    controller.close();
+});
 
 test('rejects foreign preview URLs instead of sending an authenticated request elsewhere', () => {
     const location = new URL('http://localhost:8000/dokumen');
