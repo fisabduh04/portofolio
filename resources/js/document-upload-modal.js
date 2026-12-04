@@ -40,6 +40,8 @@ export class DocumentUploadModal {
         this.busy = false;
         this.form = element.querySelector('[data-document-upload-form]');
         this.input = element.querySelector('[data-document-upload-file]');
+        this.dropzone = element.querySelector('[data-document-upload-dropzone]');
+        this.dragDepth = 0;
         this.fields = element.querySelector('[data-document-upload-fields]');
         this.submit = element.querySelector('[data-document-upload-submit]');
         this.submitLabel = this.submit.textContent;
@@ -47,6 +49,8 @@ export class DocumentUploadModal {
         this.error = element.querySelector('[data-document-upload-error]');
         this.status = element.querySelector('[data-document-upload-status]');
         this.progress = element.querySelector('[data-document-upload-progress]');
+        this.processing = element.querySelector('[data-document-upload-processing]');
+        this.processingStarted = false;
         this.meter = element.querySelector('[data-document-upload-meter]');
         this.bar = element.querySelector('[data-document-upload-bar]');
         this.percentage = element.querySelector('[data-document-upload-percentage]');
@@ -67,6 +71,24 @@ export class DocumentUploadModal {
 
         this.form.addEventListener('submit', (event) => { event.preventDefault(); this.upload(); });
         this.input.addEventListener('change', () => this.selectFiles());
+        this.dropzone.addEventListener('dragenter', (event) => {
+            if (this.busy || ![...(event.dataTransfer?.types ?? [])].includes('Files')) return;
+            event.preventDefault();
+            this.dragDepth++;
+            this.dropzone.dataset.dragging = 'true';
+        });
+        this.dropzone.addEventListener('dragleave', () => {
+            this.dragDepth = Math.max(0, this.dragDepth - 1);
+            if (!this.dragDepth) this.dropzone.dataset.dragging = 'false';
+        });
+        this.dropzone.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            if (event.dataTransfer) event.dataTransfer.dropEffect = this.busy ? 'none' : 'copy';
+        });
+        this.dropzone.addEventListener('drop', (event) => this.dropFiles(event));
+        // Mencegah browser membuka berkas jika berkas dijatuhkan di luar dropzone, tetapi masih di dalam modal.
+        element.addEventListener('dragover', (event) => event.preventDefault());
+        element.addEventListener('drop', (event) => event.preventDefault());
         element.querySelector('[data-document-upload-clear]').addEventListener('click', () => {
             if (this.busy) return;
             this.input.value = '';
@@ -79,6 +101,8 @@ export class DocumentUploadModal {
 
     open(opener) {
         if (this.busy) return;
+        this.dragDepth = 0;
+        this.dropzone.dataset.dragging = 'false';
         this.opener = opener;
         this.modal.show();
     }
@@ -107,6 +131,34 @@ export class DocumentUploadModal {
         this.error.focus();
     }
 
+    dropFiles(event) {
+        event.preventDefault();
+        this.dragDepth = 0;
+        this.dropzone.dataset.dragging = 'false';
+        if (this.busy) return;
+        const transfer = event.dataTransfer;
+        if ([...(transfer?.items ?? [])].some((item) => item.webkitGetAsEntry?.()?.isDirectory)) {
+            this.showError('Pilih berkas, bukan folder.');
+            return;
+        }
+        const files = [...(transfer?.files ?? [])];
+        if (!this.input.multiple && files.length > 1) {
+            this.showError('Formulir ini menerima satu berkas. Jatuhkan satu berkas saja.');
+            return;
+        }
+        const error = validateUploadFiles(files, this.input.accept, Number(this.element.dataset.maxSizeBytes));
+        if (error) { this.showError(error); return; }
+        try {
+            // Salin ke FileList input agar pemilih berkas dan drag-and-drop memakai alur validasi serta FormData yang sama.
+            const selection = new DataTransfer();
+            files.forEach((file) => selection.items.add(file));
+            this.input.files = selection.files;
+            this.input.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch {
+            this.showError('Browser belum mendukung pemilihan melalui drag-and-drop. Klik area berkas untuk memilihnya.');
+        }
+    }
+
     selectFiles() {
         this.error.hidden = true;
         this.feedback.hidden = true;
@@ -129,6 +181,9 @@ export class DocumentUploadModal {
 
     setBusy(busy) {
         this.busy = busy;
+        this.dragDepth = 0;
+        this.dropzone.dataset.dragging = 'false';
+        this.dropzone.setAttribute('aria-disabled', String(busy));
         this.fields.disabled = busy;
         this.submit.disabled = busy;
         this.closeButtons.forEach((button) => { button.disabled = busy; });
@@ -139,21 +194,27 @@ export class DocumentUploadModal {
     }
 
     updateProgress({ loaded, total }) {
-        if (!this.busy) return;
+        if (!this.busy || this.processingStarted) return;
         if (!Number.isFinite(total) || total <= 0) {
             this.meter.removeAttribute('aria-valuenow');
             this.percentage.textContent = 'Mengirim…';
             return;
         }
         const percent = Math.min(100, Math.max(0, Math.floor(loaded * 100 / total)));
+        if (percent === 100) {
+            // Angka pengiriman selesai tidak boleh disajikan sebagai progres penyimpanan Google Drive.
+            this.processingStarted = true;
+            this.meter.hidden = true;
+            this.meter.removeAttribute('aria-valuenow');
+            this.percentage.textContent = 'Selesai';
+            this.processing.hidden = false;
+            this.submit.textContent = 'Menyimpan…';
+            this.status.textContent = 'Pengiriman ke server selesai. Pemeriksaan dan penyimpanan masih berlangsung; tunggu konfirmasi.';
+            return;
+        }
         this.meter.setAttribute('aria-valuenow', String(percent));
         this.percentage.textContent = `${percent}%`;
         this.bar.style.width = `${percent}%`;
-        if (percent === 100) {
-            // 100% mengukur pengiriman ke server, bukan penyimpanan akhir di Google Drive.
-            this.phase.textContent = 'Memproses dokumen';
-            this.status.textContent = 'Berkas terkirim. Menunggu konfirmasi penyimpanan dari server…';
-        }
     }
 
     async upload() {
@@ -169,7 +230,10 @@ export class DocumentUploadModal {
         this.error.hidden = true;
         this.feedback.hidden = false;
         this.progress.hidden = false;
-        this.phase.textContent = 'Mengirim berkas';
+        this.processingStarted = false;
+        this.processing.hidden = true;
+        this.meter.hidden = false;
+        this.phase.textContent = '1. Pengiriman ke server';
         this.status.textContent = 'Tunggu hingga proses selesai. Jangan tutup halaman ini.';
         this.updateProgress({ loaded: 0, total: 1 });
 

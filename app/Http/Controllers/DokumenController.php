@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -116,6 +117,32 @@ class DokumenController extends Controller
         $dokumen->update($request->safe()->only(['judul', 'kategori']));
 
         return to_route('dokumen.index')->with('success', 'Informasi dokumen berhasil diperbarui.');
+    }
+
+    public function preview(Dokumen $dokumen, DokumenStorage $storage): Response|JsonResponse
+    {
+        Gate::authorize('view', $dokumen);
+        $types = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        abort_unless(isset($types[$dokumen->mime_type]), 415);
+        try {
+            $contents = $storage->download($dokumen);
+        } catch (Throwable $exception) {
+            Log::warning('Pratinjau dokumen gagal', ['document_id' => $dokumen->id, 'exception_type' => $exception::class]);
+
+            return response()->json(['message' => 'Pratinjau belum tersedia. Periksa kembali koneksi dan keutuhan berkas.'], 503);
+        }
+        abort_unless((new \finfo(FILEINFO_MIME_TYPE))->buffer($contents) === $dokumen->mime_type, 415);
+        $name = (Str::slug($dokumen->judul) ?: 'dokumen').'.'.$types[$dokumen->mime_type];
+
+        return response($contents, 200, [
+            'Content-Type' => $dokumen->mime_type,
+            'Content-Disposition' => 'inline; filename="'.$name.'"',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Frame-Options' => 'SAMEORIGIN',
+            'Referrer-Policy' => 'no-referrer',
+            'Cache-Control' => 'private, no-store',
+            'Content-Security-Policy' => "default-src 'none'; frame-ancestors 'self'; form-action 'none'; base-uri 'none'",
+        ]);
     }
 
     public function download(Dokumen $dokumen, DokumenStorage $storage): StreamedResponse|RedirectResponse

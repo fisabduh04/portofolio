@@ -22,8 +22,17 @@ it('renders an accessible multipart upload form with a csrf token and real progr
     expect($xpath->query('//form[@method="POST"][@enctype="multipart/form-data"][@action="/siswa/593/dokumen"]'))->toHaveCount(1);
     expect($xpath->query('//input[@name="_token"]'))->toHaveCount(1);
     expect($xpath->query('//input[@id="student-upload-file"][@name="file"][@required]'))->toHaveCount(1);
+    expect($xpath->query('//label[@data-document-upload-dropzone][@for="student-upload-file"]//input[@type="file"]'))->toHaveCount(1);
+    expect($xpath->query('//input[@id="student-upload-file"][@aria-label]'))->toHaveCount(1);
+    expect($html)->toContain('Seret satu berkas ke sini', 'atau klik untuk memilih berkas');
     expect($xpath->query('//*[@id="student-upload"][@aria-labelledby="student-upload-title"][@aria-hidden="true"]'))->toHaveCount(1);
     expect($xpath->query('//*[@role="progressbar"][@aria-valuenow="0"][@aria-valuemax="100"]'))->toHaveCount(1);
+    expect($xpath->query('//*[@data-document-upload-processing][@hidden]'))->toHaveCount(1);
+    expect($xpath->query('//*[@data-document-upload-processing]//*[@role="progressbar"][@aria-label][not(@aria-valuenow)]'))->toHaveCount(1);
+    expect($xpath->query('//*[@data-document-upload-processing]//svg'))->toHaveCount(0);
+    expect($xpath->query('//button[@data-document-upload-clear][@aria-label="Hapus pilihan berkas"][@title="Hapus pilihan berkas"]/svg[@aria-hidden="true"]'))->toHaveCount(1);
+    expect($xpath->query('//button[@data-document-upload-clear]/span[@class="sr-only"]'))->toHaveCount(1);
+    expect($html)->toContain('1. Pengiriman ke server', '2. Memeriksa dan menyimpan dokumen', 'Penyimpanan belum dikonfirmasi selesai.');
     expect($html)->toContain('data-document-upload-open="student-upload"', 'Maksimal 5 MB', 'Unggah dokumen', 'Batal');
 });
 

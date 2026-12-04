@@ -1,55 +1,121 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[['name' => 'Home', 'href' => route('dashboard.index')], ['name' => 'Arsip Dokumen', 'href' => route('dokumen.index')]]" />
-    <div class="space-y-5 text-gray-900 dark:text-white">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div><h1 class="text-2xl font-bold">Arsip Dokumen</h1><p class="mt-1 text-sm text-gray-600 dark:text-gray-300">Berkas siswa dan pegawai dalam satu arsip privat.</p></div>
-            <a href="{{ route('dokumen.create') }}" class="rounded-lg bg-blue-700 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-800">Unggah dokumen</a>
-        </div>
+    @php
+        $trash = request()->boolean('trash');
+        $queryFilters = array_intersect_key($filters, array_flip(['search', 'owner_type', 'kategori']));
+        $hasFilters = filled($filters['search'] ?? null) || filled($filters['owner_type'] ?? null) || filled($filters['kategori'] ?? null);
+    @endphp
+    <x-breadcrumb :hideTitle="true" :breadcrumbs="[['name' => 'Home', 'href' => route('dashboard.index')], ['name' => 'Arsip Dokumen', 'href' => route('dokumen.index')]]" />
 
-        <section class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800" aria-label="Koneksi Google Drive">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div><p class="font-semibold">Google Drive: {{ $connected ? 'Terhubung' : 'Belum terhubung' }}</p><p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{{ $configured ? 'Gunakan akun sekolah yang sama. Jika izin berakhir, hubungkan ulang.' : 'Pengaturan koneksi perlu diisi oleh administrator server sebelum digunakan.' }}</p></div>
+    <div class="space-y-5 text-heading">
+        <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-xl font-semibold sm:text-2xl">Arsip Dokumen</h1>
+                <p class="mt-1 text-sm text-body">Kelola dan temukan dokumen siswa serta pegawai.</p>
+            </div>
+            @can('create', \App\Models\Dokumen::class)
+                <x-btn :href="route('dokumen.create')" icon="plus" text="Unggah dokumen" />
+            @endcan
+        </header>
+
+        @if(session('success'))
+            <div role="status" class="rounded-base border border-green-200 bg-green-50 p-3 text-sm text-green-800 dark:border-green-800 dark:bg-gray-900 dark:text-green-300">{{ session('success') }}</div>
+        @endif
+        @if(session('error') || $errors->any())
+            <div role="alert" class="rounded-base border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-gray-900 dark:text-red-300">
+                @if(session('error'))<p>{{ session('error') }}</p>@endif
+                @foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+            </div>
+        @endif
+
+        <section class="min-w-0 overflow-hidden rounded-base border border-default bg-neutral-primary-soft shadow-xs" aria-label="Daftar arsip dokumen">
+            <div class="flex flex-col gap-3 border-b border-default p-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Koneksi penyimpanan">
+                <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <svg class="h-4 w-4 text-body" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10V7a4 4 0 0 1 8 0v3M6 10h12v10H6V10Z" /></svg>
+                    <span class="font-medium">Google Drive</span>
+                    <span class="rounded px-2 py-0.5 text-xs font-medium {{ $connected ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' }}">{{ $connected ? 'Terhubung' : ($configured ? 'Belum terhubung' : 'Belum disiapkan') }}</span>
+                    <span class="text-xs text-body">Penyimpanan privat</span>
+                </div>
                 @if($configured)
-                    <form method="POST" action="{{ route('google-drive.connect') }}">@csrf<button type="submit" class="rounded-lg border border-blue-700 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-300 dark:hover:bg-gray-700">{{ $connected ? 'Hubungkan ulang' : 'Hubungkan Google Drive' }}</button></form>
+                    <form method="POST" action="{{ route('google-drive.connect') }}" class="shrink-0">
+                        @csrf
+                        <x-btn type="submit" color="light" size="sm" :text="$connected ? 'Hubungkan ulang' : 'Hubungkan Google Drive'" />
+                    </form>
                 @endif
             </div>
-            <p class="mt-3 text-sm text-gray-600 dark:text-gray-300">Folder arsip harus tetap privat di Google Drive. Jangan aktifkan berbagi melalui tautan. Unduhan diperiksa izinnya oleh aplikasi.</p>
+            @if(!$connected)
+                <p role="status" class="border-b border-default bg-neutral-secondary-soft px-4 py-3 text-sm text-body">{{ $configured ? 'Hubungkan Google Drive sebelum mengunggah dokumen.' : 'Penyimpanan belum disiapkan. Hubungi administrator untuk mengaktifkan unggahan.' }}</p>
+            @endif
+
+            <nav class="flex gap-5 border-b border-default px-4 pt-4 text-sm font-medium" aria-label="Status arsip">
+                <a href="{{ route('dokumen.index', $queryFilters) }}" @if(!$trash) aria-current="page" @endif class="border-b-2 pb-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {{ !$trash ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-body hover:border-gray-300 hover:text-heading' }}">Dokumen aktif</a>
+                <a href="{{ route('dokumen.index', [...$queryFilters, 'trash' => 1]) }}" @if($trash) aria-current="page" @endif class="border-b-2 pb-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {{ $trash ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-body hover:border-gray-300 hover:text-heading' }}">Sampah</a>
+            </nav>
+
+            <form method="GET" action="{{ route('dokumen.index') }}" class="grid grid-cols-1 items-end gap-4 p-4 sm:grid-cols-2 xl:grid-cols-12" aria-label="Filter dokumen">
+                @if($trash)<input type="hidden" name="trash" value="1">@endif
+                <div class="min-w-0 sm:col-span-2 xl:col-span-5">
+                    <label for="document-search" class="mb-2 block text-sm font-medium">Cari dokumen atau pemilik</label>
+                    <input id="document-search" name="search" type="search" maxlength="150" value="{{ $filters['search'] ?? '' }}" placeholder="Nama dokumen, siswa, atau pegawai" class="searchable-select-control">
+                </div>
+                <div class="min-w-0 xl:col-span-3">
+                    <x-form.select id="owner-filter" name="owner_type" label="Jenis pemilik" :options="['' => 'Semua pemilik', 'siswa' => 'Siswa', 'pegawai' => 'Pegawai']" :selected="$filters['owner_type'] ?? ''" />
+                </div>
+                <div class="min-w-0 xl:col-span-4">
+                    <x-form.select id="category-filter" name="kategori" label="Kategori" :options="['' => 'Semua kategori', ...$categories]" :selected="$filters['kategori'] ?? ''" />
+                </div>
+                <div class="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-12">
+                    <x-btn type="submit" icon="search" text="Cari" size="sm" />
+                    @if($hasFilters)<x-btn :href="route('dokumen.index', $trash ? ['trash' => 1] : [])" color="light" text="Reset filter" size="sm" />@endif
+                </div>
+            </form>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 border-y border-default bg-neutral-secondary-soft px-4 py-3 text-xs text-body">
+                <p><span class="font-semibold text-heading">{{ number_format($dokumens->total()) }}</span> dokumen {{ $trash ? 'di sampah' : 'ditemukan' }}</p>
+                @if($dokumens->total())<p>Menampilkan {{ $dokumens->firstItem() }}–{{ $dokumens->lastItem() }}</p>@endif
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-body rtl:text-right">
+                    <caption class="sr-only">{{ $trash ? 'Dokumen di sampah' : 'Dokumen aktif' }}</caption>
+                    <thead class="border-b border-default bg-neutral-secondary-soft text-xs uppercase text-heading">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">Dokumen</th>
+                            <th scope="col" class="px-4 py-3">Pemilik</th>
+                            <th scope="col" class="px-4 py-3">Status</th>
+                            <th scope="col" class="px-4 py-3">Pengunggah</th>
+                            <th scope="col" class="px-4 py-3">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($dokumens as $item)
+                            <tr class="border-b border-default last:border-b-0 hover:bg-neutral-secondary-soft">
+                                <th scope="row" class="min-w-48 px-4 py-4 font-normal">
+                                    <p class="font-medium text-heading">@if($item->status === 'ready' && !$item->trashed())<button type="button" data-document-preview-name class="text-left hover:text-blue-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{{ $item->judul }}</button>@else{{ $item->judul }}@endif</p>
+                                    <p class="mt-1 text-xs">{{ $categories[$item->kategori] ?? $item->kategori }} · {{ strtoupper($item->extension) }} · {{ number_format($item->size_bytes / 1024, 1) }} KB</p>
+                                    <p class="mt-1 max-w-64 break-words text-xs">{{ $item->original_name }}</p>
+                                </th>
+                                <td class="min-w-40 px-4 py-4"><p class="font-medium text-heading">{{ $item->siswa?->nama ?? $item->pegawai?->name }}</p><p class="mt-1 text-xs">{{ $item->siswa_id ? 'Siswa' : 'Pegawai' }} · {{ $item->siswa?->nipd ?? $item->pegawai?->nuptk }}</p></td>
+                                <td class="px-4 py-4">
+                                    <x-document-status :document="$item" :trash="$item->trashed()" />
+                                    @if($item->trashed())<p class="mt-2 text-xs">Dihapus oleh {{ $item->deleter?->name ?? '—' }}</p>@endif
+                                </td>
+                                <td class="px-4 py-4"><p>{{ $item->uploader?->name }}</p><p class="mt-1 whitespace-nowrap text-xs">{{ $item->created_at->format('d/m/Y H:i') }}</p></td>
+                                <td class="px-4 py-4">
+                                    <x-document-actions :document="$item" :trash="$item->trashed()" />
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="px-4 py-12 text-center">
+                                <svg class="mx-auto mb-3 h-8 w-8 text-gray-400" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10L13 3Zm0 0v7h7" /></svg>
+                                <p class="font-medium text-heading">{{ $hasFilters ? 'Dokumen tidak ditemukan' : ($trash ? 'Sampah dokumen kosong' : 'Belum ada dokumen') }}</p>
+                                <p class="mt-1 text-sm">{{ $hasFilters ? 'Ubah kata pencarian atau reset filter untuk melihat dokumen lainnya.' : ($trash ? 'Dokumen yang dipindahkan ke sampah akan ditampilkan di sini.' : 'Dokumen yang diunggah akan ditampilkan di sini sesuai pemiliknya.') }}</p>
+                            </td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            @if($dokumens->hasPages())<div class="border-t border-default p-4">{{ $dokumens->links() }}</div>@endif
         </section>
-
-        <div class="flex gap-3 text-sm"><a href="{{ route('dokumen.index') }}" @if(!request()->boolean('trash')) aria-current="page" @endif class="rounded-lg border px-4 py-2 {{ !request()->boolean('trash') ? 'border-blue-700 text-blue-700 dark:text-blue-300' : 'border-gray-300 dark:border-gray-600' }}">Dokumen aktif</a><a href="{{ route('dokumen.index', ['trash' => 1]) }}" @if(request()->boolean('trash')) aria-current="page" @endif class="rounded-lg border px-4 py-2 {{ request()->boolean('trash') ? 'border-blue-700 text-blue-700 dark:text-blue-300' : 'border-gray-300 dark:border-gray-600' }}">Sampah</a></div>
-
-        <form method="GET" action="{{ route('dokumen.index') }}" class="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 md:flex-row md:items-end dark:border-gray-700 dark:bg-gray-800">
-            @if(request()->boolean('trash'))<input type="hidden" name="trash" value="1">@endif
-            <div class="flex-1"><label for="document-search" class="mb-1 block text-sm">Cari judul atau pemilik</label><input id="document-search" name="search" maxlength="150" value="{{ $filters['search'] ?? '' }}" class="w-full rounded-lg border border-gray-300 bg-gray-50 p-2 text-sm dark:border-gray-600 dark:bg-gray-700"></div>
-            <div><label for="owner-filter" class="mb-1 block text-sm">Pemilik</label><select id="owner-filter" name="owner_type" class="w-full rounded-lg border border-gray-300 bg-gray-50 p-2 text-sm dark:border-gray-600 dark:bg-gray-700"><option value="">Semua pemilik</option value="siswa" @selected(($filters['owner_type'] ?? '') === 'siswa')>Siswa</option><option value="pegawai" @selected(($filters['owner_type'] ?? '') === 'pegawai')>Pegawai</option></select></div>
-            <div><label for="category-filter" class="mb-1 block text-sm">Kategori</label><select id="category-filter" name="kategori" class="w-full rounded-lg border border-gray-300 bg-gray-50 p-2 text-sm dark:border-gray-600 dark:bg-gray-700"><option value="">Semua kategori</option>@foreach($categories as $value => $label)<option value="{{ $value }}" @selected(($filters['kategori'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></div>
-            <button type="submit" class="rounded-lg bg-gray-800 px-4 py-2 text-sm text-white hover:bg-gray-900 dark:bg-gray-600">Cari</button>
-        </form>
-        @if($errors->any())<div role="alert" class="rounded-lg bg-red-50 p-4 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
-
-        <section class="overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-            <div class="border-b border-gray-200 p-4 text-sm dark:border-gray-700">{{ $dokumens->total() }} dokumen {{ request()->boolean('trash') ? 'di sampah' : 'ditemukan' }}</div>
-            <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 dark:bg-gray-700"><tr><th class="p-4">Dokumen</th><th class="p-4">Pemilik</th><th class="p-4">Status</th><th class="p-4">Pengunggah</th><th class="p-4">Tindakan</th></tr></thead><tbody>
-                @forelse($dokumens as $item)
-                    <tr class="border-t border-gray-200 align-top dark:border-gray-700">
-                        <td class="p-4"><p class="font-medium">{{ $item->judul }}</p><p class="mt-1 text-gray-600 dark:text-gray-300">{{ $categories[$item->kategori] ?? $item->kategori }} · {{ strtoupper($item->extension) }} · {{ number_format($item->size_bytes / 1024, 1) }} KB</p><p class="mt-1 break-all text-xs text-gray-500 dark:text-gray-400">{{ $item->original_name }}</p></td>
-                        <td class="p-4">{{ $item->siswa?->nama ?? $item->pegawai?->name }}<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $item->siswa_id ? 'Siswa' : 'Pegawai' }} · {{ $item->siswa?->nipd ?? $item->pegawai?->nuptk }}</p></td>
-                        <td class="p-4">{{ $item->trashed() ? 'Di sampah' : match($item->status) { 'ready' => 'Siap diunduh', 'failed' => 'Perlu diperiksa', default => 'Belum selesai' } }}@if($item->trashed())<p class="mt-1 text-xs">Dihapus oleh {{ $item->deleter?->name ?? '—' }}</p>@endif</td>
-                        <td class="p-4">{{ $item->uploader?->name }}<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $item->created_at->format('d/m/Y H:i') }}</p></td>
-                        <td class="p-4"><div class="flex flex-wrap gap-3">
-                            @if($item->trashed())
-                                <form method="POST" action="{{ route('dokumen.restore', $item) }}" data-document-confirm="Pulihkan dokumen ini ke daftar aktif?">@csrf<button type="submit" class="font-medium text-blue-700 underline dark:text-blue-300">Pulihkan</button></form>
-                            @else
-                                @if($item->status === 'ready')<a href="{{ route('dokumen.download', $item) }}" class="font-medium text-blue-700 underline dark:text-blue-300">Unduh</a><a href="{{ route('dokumen.edit', $item) }}" class="font-medium text-blue-700 underline dark:text-blue-300">Ubah informasi</a>
-                                @else<form method="POST" action="{{ route('dokumen.recover', $item) }}">@csrf<button type="submit" class="font-medium text-blue-700 underline dark:text-blue-300">Periksa ulang</button></form>@endif
-                                <form method="POST" action="{{ route('dokumen.destroy', $item) }}" data-document-confirm="Pindahkan dokumen ini ke sampah? Akses unduhan akan ditutup. Berkas tetap tersimpan privat dan dapat dipulihkan.">@csrf @method('DELETE')<button type="submit" class="font-medium text-red-700 underline dark:text-red-300">Ke sampah</button></form>
-                            @endif
-                        </div></td>
-                    </tr>
-                @empty<tr><td colspan="5" class="p-8 text-center text-gray-600 dark:text-gray-300">Belum ada dokumen yang sesuai.</td></tr>@endforelse
-            </tbody></table></div>
-            <div class="p-4">{{ $dokumens->links() }}</div>
-        </section>
-        @if(request()->boolean('trash'))<p class="text-sm text-gray-600 dark:text-gray-300">Dokumen di sampah tetap menggunakan ruang penyimpanan Google Drive. Belum ada penghapusan permanen otomatis.</p>@endif
+        <p class="text-xs text-body">{{ $trash ? 'Dokumen di sampah belum dihapus permanen dan masih dapat dipulihkan.' : 'Dokumen tersimpan privat. Akses berkas mengikuti izin akun di aplikasi.' }}</p>
     </div>
+    <x-modal.document-preview />
 </x-layout.layout>

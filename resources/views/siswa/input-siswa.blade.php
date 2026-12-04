@@ -107,6 +107,7 @@
                             <div data-student-documents-retry hidden class="mt-3"><x-btn color="light" text="Coba lagi" /></div>
                         </div>
                         @include('dokumen.student-upload-modal', ['siswa' => $siswa])
+                        <x-modal.document-preview />
                         @endif
                     </section>
                     @endcan

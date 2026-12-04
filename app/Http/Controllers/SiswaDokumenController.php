@@ -87,6 +87,13 @@ class SiswaDokumenController extends Controller
         return $this->listing($siswa, $drive, message: 'Dokumen telah diverifikasi dan siap diunduh.');
     }
 
+    public function preview(Siswa $siswa, Dokumen $document): RedirectResponse
+    {
+        Gate::authorize('view', $document);
+
+        return to_route('dokumen.preview', $document);
+    }
+
     public function download(Siswa $siswa, Dokumen $document): RedirectResponse
     {
         Gate::authorize('view', $document);

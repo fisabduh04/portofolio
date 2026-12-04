@@ -55,11 +55,13 @@ Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
             Route::post('{document:public_id}/restore', [SiswaDokumenController::class, 'restore'])->withTrashed()->name('restore');
             Route::post('{document:public_id}/recover', [SiswaDokumenController::class, 'recover'])->middleware('throttle:5,1')->name('recover');
             Route::get('{document:public_id}/download', [SiswaDokumenController::class, 'download'])->name('download');
+            Route::get('{document:public_id}/preview', [SiswaDokumenController::class, 'preview'])->middleware('throttle:30,1')->name('preview');
         });
         Route::post('integrations/google-drive/connect', [GoogleDriveConnectionController::class, 'store'])->middleware('throttle:5,1')->name('google-drive.connect');
         Route::get('integrations/google-drive/callback', [GoogleDriveConnectionController::class, 'callback'])->name('google-drive.callback');
         Route::get('dokumen/owners', [DokumenController::class, 'owners'])->middleware('throttle:30,1')->name('dokumen.owners');
         Route::get('dokumen/{dokumen}/download', [DokumenController::class, 'download'])->middleware('throttle:30,1')->name('dokumen.download');
+        Route::get('dokumen/{dokumen}/preview', [DokumenController::class, 'preview'])->middleware('throttle:30,1')->name('dokumen.preview');
         Route::post('dokumen/{dokumen}/restore', [DokumenController::class, 'restore'])->withTrashed()->name('dokumen.restore');
         Route::post('dokumen/{dokumen}/recover', [DokumenController::class, 'recover'])->middleware('throttle:5,1')->name('dokumen.recover');
         Route::post('dokumen', [DokumenController::class, 'store'])->middleware('throttle:10,1')->name('dokumen.store');

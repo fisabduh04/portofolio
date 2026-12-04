@@ -61,38 +61,17 @@
             <tbody>
                 @forelse($documents as $item)
                     <tr class="border-b border-default last:border-b-0 hover:bg-neutral-secondary-soft">
-                        <th scope="row" class="min-w-40 px-4 py-4 font-medium text-heading">{{ $item->judul }}</th>
+                        <th scope="row" class="min-w-32 px-4 py-4 font-medium text-heading">@if($item->status === 'ready' && !$trash)<button type="button" data-document-preview-name class="text-left hover:text-blue-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{{ $item->judul }}</button>@else{{ $item->judul }}@endif</th>
                         <td class="px-4 py-4">
                             <p class="whitespace-nowrap">{{ strtoupper($item->extension) }} · {{ number_format($item->size_bytes / 1024, 1) }} KB</p>
                             <p class="mt-1 max-w-48 break-words text-xs">{{ $item->original_name }}</p>
                         </td>
                         <td class="whitespace-nowrap px-4 py-4"><p>{{ $item->created_at->format('d/m/Y') }}</p><p class="mt-1 text-xs">{{ $item->uploader?->name }}</p></td>
                         <td class="px-4 py-4">
-                            <span class="inline-flex whitespace-nowrap rounded px-2 py-1 text-xs font-medium {{ $item->status === 'ready' && !$trash ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200' }}">{{ $trash ? 'Di sampah' : match($item->status) { 'ready' => 'Siap', 'failed' => 'Perlu diperiksa', default => 'Belum selesai' } }}</span>
+                            <x-document-status :document="$item" :trash="$trash" />
                         </td>
                         <td class="px-4 py-4">
-                            <div class="flex flex-nowrap items-center gap-1">
-                                @if($trash)
-                                    <form method="POST" action="{{ route('siswa.dokumen.restore', ['siswa' => $siswa, 'document' => $item]) }}" data-student-document-action data-confirm="Pulihkan dokumen ini ke daftar aktif?">
-                                        @csrf
-                                        <x-btn type="submit" text="Pulihkan" variant="ghost" size="sm" />
-                                    </form>
-                                @else
-                                    @if($item->status === 'ready')
-                                        <x-btn :href="route('siswa.dokumen.download', ['siswa' => $siswa, 'document' => $item])" text="Unduh" variant="ghost" size="sm" />
-                                        <x-btn text="Ubah" variant="ghost" size="sm" data-student-document-edit data-document-title="{{ $item->judul }}" data-update-url="{{ route('siswa.dokumen.update', ['siswa' => $siswa, 'document' => $item]) }}" aria-controls="student-document-editor" aria-expanded="false" />
-                                    @else
-                                        <form method="POST" action="{{ route('siswa.dokumen.recover', ['siswa' => $siswa, 'document' => $item]) }}" data-student-document-action>
-                                            @csrf
-                                            <x-btn type="submit" text="Periksa ulang" variant="ghost" size="sm" />
-                                        </form>
-                                    @endif
-                                    <form method="POST" action="{{ route('siswa.dokumen.destroy', ['siswa' => $siswa, 'document' => $item]) }}" data-student-document-action data-confirm="Pindahkan dokumen ini ke sampah? Dokumen masih dapat dipulihkan.">
-                                        @csrf @method('DELETE')
-                                        <x-btn type="submit" text="Hapus" color="red" variant="ghost" size="sm" />
-                                    </form>
-                                @endif
-                            </div>
+                            <x-document-actions :document="$item" :student="$siswa" :trash="$trash" />
                         </td>
                     </tr>
                 @empty

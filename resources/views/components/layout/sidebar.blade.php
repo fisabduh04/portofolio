@@ -37,80 +37,90 @@
                 </a>
             </li>
 
-            @can('manage-data-master')
-            <li>
-                <button type="button"
-                    class="flex items-center w-full px-2 py-1.5 transition duration-75 rounded-base group {{ request()->routeIs('sekolah.*', 'operator.users.*', 'tahun.*', 'jurusan.*', 'pegawai.*', 'kelas.*', 'mapel.*', 'siswa.*', 'kelassiswa.*', 'walikelas.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}"
-                    aria-controls="dropdown-akademik" data-collapse-toggle="dropdown-akademik"
-                    aria-expanded="{{ request()->routeIs('sekolah.*', 'operator.users.*', 'tahun.*', 'jurusan.*', 'pegawai.*', 'kelas.*', 'mapel.*', 'siswa.*', 'kelassiswa.*', 'walikelas.*') ? 'true' : 'false' }}">
-                    <svg class="w-5 h-5 transition duration-75 {{ request()->routeIs('sekolah.*', 'operator.users.*', 'tahun.*', 'jurusan.*', 'pegawai.*', 'kelas.*', 'mapel.*', 'siswa.*', 'kelassiswa.*', 'walikelas.*') ? 'text-fg-brand' : 'group-hover:text-fg-brand' }}" aria-hidden="true"
-                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                        <path d="M6 12v5c3.333 3 8.667 3 12 0v-5" />
-                    </svg>
-                    <span class="flex-1 text-left ms-3 rtl:text-right whitespace-nowrap">Data Master</span>
-                    <svg class="w-3 h-3 {{ request()->routeIs('sekolah.*', 'operator.users.*', 'tahun.*', 'jurusan.*', 'pegawai.*', 'kelas.*', 'mapel.*', 'siswa.*', 'kelassiswa.*', 'walikelas.*') ? 'text-fg-brand' : 'group-hover:text-fg-brand' }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-                        fill="none" viewBox="0 0 10 6">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="m1 1 4 4 4-4" />
-                    </svg>
-                </button>
-                    <ul id="dropdown-akademik" class="{{ request()->routeIs('sekolah.*', 'operator.users.*', 'tahun.*', 'jurusan.*', 'pegawai.*', 'kelas.*', 'mapel.*', 'siswa.*', 'kelassiswa.*', 'walikelas.*') ? '' : 'hidden' }} py-2 space-y-2">
-                        <li>
-                            <a href="{{ route('sekolah.index') }}"
-                                class="flex items-center w-full pl-11 px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">Data
-                                Sekolah</a>
-                        </li>
+                @can('manage-data-master')
+                    @php($masterMenuActive = request()->routeIs('sekolah.*', 'operator.users.*', 'tahun.*', 'jurusan.*', 'pegawai.*', 'kelas.*', 'mapel.*', 'siswa.*', 'kelassiswa.*', 'walikelas.*', 'dokumen.*', 'google-drive.*'))
+                    <li>
+                        <button type="button"
+                            class="flex items-center w-full px-2 py-1.5 transition duration-75 rounded-base group {{ $masterMenuActive ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}"
+                            aria-controls="dropdown-akademik" data-collapse-toggle="dropdown-akademik"
+                            aria-expanded="{{ $masterMenuActive ? 'true' : 'false' }}">
+                            <svg class="w-5 h-5 transition duration-75 {{ $masterMenuActive ? 'text-fg-brand' : 'group-hover:text-fg-brand' }}"
+                                aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                                <path d="M6 12v5c3.333 3 8.667 3 12 0v-5" />
+                            </svg>
+                            <span class="flex-1 text-left ms-3 rtl:text-right whitespace-nowrap">Data Master</span>
+                            <svg class="w-3 h-3 {{ $masterMenuActive ? 'text-fg-brand' : 'group-hover:text-fg-brand' }}"
+                                aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="m1 1 4 4 4-4" />
+                            </svg>
+                        </button>
+                        <ul id="dropdown-akademik" class="{{ $masterMenuActive ? '' : 'hidden' }} py-2 space-y-2">
+                            <li>
+                                <a href="{{ route('sekolah.index') }}"
+                                    class="flex items-center w-full pl-11 px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">Data
+                                    Sekolah</a>
+                            </li>
 
-                        <li>
-                            <a href="{{ route('operator.users.index') }}"
-                                class="flex items-center w-full pl-11 px-2 py-1.5 text-body transition duration-75 rounded-base group hover:bg-neutral-tertiary hover:text-fg-brand">Manajemen
-                                Akun</a>
-                        </li>
+                            <li>
+                                <a href="{{ route('operator.users.index') }}"
+                                    class="flex items-center w-full pl-11 px-2 py-1.5 text-body transition duration-75 rounded-base group hover:bg-neutral-tertiary hover:text-fg-brand">Manajemen
+                                    Akun</a>
+                            </li>
 
-                        <li>
-                            <a href="{{ route('tahun.index') }}"
-                                class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Tahun
-                                Akademik</a>
-                        </li>
+                            <li>
+                                <a href="{{ route('tahun.index') }}"
+                                    class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Tahun
+                                    Akademik</a>
+                            </li>
 
-                        <li>
-                            <a href="{{ route('jurusan.index') }}"
-                                class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Jurusan</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('pegawai.index') }}"
-                                class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Data
-                                Pegawai</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('kelas.index') }}"
-                                class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Kelas</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('mapel.index') }}"
-                                class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Mata
-                                Pelajaran</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('siswa.index') }}"
-                                class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Siswa</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('kelassiswa.index') }}"
-                                class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Rombongan
-                                Belajar</a>
-                        </li>
+                            <li>
+                                <a href="{{ route('jurusan.index') }}"
+                                    class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Jurusan</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('pegawai.index') }}"
+                                    class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Data
+                                    Pegawai</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('kelas.index') }}"
+                                    class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Kelas</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('mapel.index') }}"
+                                    class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Mata
+                                    Pelajaran</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('siswa.index') }}"
+                                    class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Siswa</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('kelassiswa.index') }}"
+                                    class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Rombongan
+                                    Belajar</a>
+                            </li>
 
-                        <li>
-                            <a href="{{ route('walikelas.index') }}"
-                                class="flex items-center w-full px-2 py-1.5 transition duration-75 rounded-base pl-11 group {{ request()->routeIs('walikelas.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">Wali Kelas</a>
-                        </li>
-                    </ul>
-            </li>
-            @endcan
+                            <li>
+                                <a href="{{ route('walikelas.index') }}"
+                                    class="flex items-center w-full px-2 py-1.5 transition duration-75 rounded-base pl-11 group {{ request()->routeIs('walikelas.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">Wali
+                                    Kelas</a>
+                            </li>
+                            @can('viewAny', \App\Models\Dokumen::class)
+                                <li>
+                                    <a href="{{ route('dokumen.index') }}"
+                                        @if (request()->routeIs('dokumen.*', 'google-drive.*')) aria-current="page" @endif
+                                        class="flex items-center w-full px-2 py-1.5 transition duration-75 rounded-base pl-11 group {{ request()->routeIs('dokumen.*', 'google-drive.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">Arsip
+                                        Dokumen</a>
+                                </li>
+                            @endcan
+                        </ul>
+                    </li>
+                @endcan
 
 
 

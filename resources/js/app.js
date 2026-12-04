@@ -22,6 +22,19 @@ document.addEventListener('document-upload:init', (event) => {
     loadDocumentUploadModals(event.target).catch(() => { documentUploadModule = undefined; });
 });
 
+let previewModule;
+document.addEventListener('click', async (event) => {
+    if (!event.target.closest('[data-document-preview-url], [data-document-preview-name]')) return;
+    event.preventDefault();
+    try {
+        const preview = await (previewModule ??= import('./document-preview'));
+        preview.openDocumentPreview(event);
+    } catch {
+        previewModule = undefined;
+        window.notif?.('Pratinjau belum dapat dibuka. Silakan coba lagi.', 'error');
+    }
+});
+
 import { initializeStudentDocuments } from './student-documents';
 
 if (document.readyState === 'loading') {
