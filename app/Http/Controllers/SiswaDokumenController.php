@@ -12,9 +12,11 @@ use App\Services\GoogleDriveClient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -94,22 +96,32 @@ class SiswaDokumenController extends Controller
 
     private function listing(Siswa $siswa, GoogleDriveClient $drive, bool $trash = false, ?string $message = null): JsonResponse
     {
-        $query = $siswa->documents()->with(['uploader:id,name', 'deleter:id,name'])->latest('id');
-        if ($trash) {
-            $query->onlyTrashed();
+        $available = Schema::hasTable('dokumens');
+        $connected = false;
+        if ($available) {
+            $query = $siswa->documents()->with(['uploader:id,name', 'deleter:id,name'])->latest('id');
+            if ($trash) {
+                $query->onlyTrashed();
+            }
+            $documents = $query->paginate(10);
+            try {
+                $connected = $drive->connected();
+            } catch (Throwable) {
+                $connected = false;
+            }
+        } else {
+            // Tabel belum disiapkan: tampilkan keadaan belum tersedia, bukan daftar kosong yang menyesatkan.
+            $documents = new LengthAwarePaginator([], 0, 10);
         }
-        try {
-            $connected = $drive->connected();
-        } catch (Throwable) {
-            $connected = false;
-        }
-        $documents = $query->paginate(10)->withPath(route('siswa.dokumen.index', $siswa))->appends(['trash' => $trash ? 1 : 0]);
+        $documents->withPath(route('siswa.dokumen.index', $siswa))->appends(['trash' => $trash ? 1 : 0]);
 
         return response()->json([
             'message' => $message,
+            'available' => $available,
+            'connected' => $connected,
             'html' => view('dokumen.student-list', [
                 'siswa' => $siswa, 'documents' => $documents, 'trash' => $trash,
-                'names' => Dokumen::STUDENT_NAMES, 'connected' => $connected,
+                'names' => Dokumen::STUDENT_NAMES, 'connected' => $connected, 'available' => $available,
             ])->render(),
         ])->header('Cache-Control', 'private, no-store');
     }

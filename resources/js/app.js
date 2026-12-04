@@ -1,4 +1,27 @@
 import './bootstrap';
+let documentUploadModule;
+async function loadDocumentUploadModals(root = document) {
+    const component = await (documentUploadModule ??= import('./document-upload-modal'));
+    component.initializeDocumentUploadModals(root);
+    return component;
+}
+
+document.addEventListener('click', async (event) => {
+    const trigger = event.target.closest('[data-document-upload-open]');
+    if (!trigger || trigger.matches(':disabled')) return;
+    event.preventDefault();
+    try {
+        const component = await loadDocumentUploadModals();
+        if (trigger.isConnected) component.openDocumentUploadModal(event);
+    } catch {
+        documentUploadModule = undefined;
+        window.notif?.('Formulir unggah belum dapat dibuka. Silakan coba lagi.', 'error');
+    }
+});
+document.addEventListener('document-upload:init', (event) => {
+    loadDocumentUploadModals(event.target).catch(() => { documentUploadModule = undefined; });
+});
+
 import { initializeStudentDocuments } from './student-documents';
 
 if (document.readyState === 'loading') {

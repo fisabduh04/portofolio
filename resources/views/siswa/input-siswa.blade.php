@@ -102,10 +102,11 @@
                     <section id="student-documents" class="hidden" role="tabpanel" aria-labelledby="student-documents-tab" tabindex="0">
                         @if(isset($siswa->id))
                         <div data-student-documents data-index-url="{{ route('siswa.dokumen.index', $siswa) }}" class="rounded-base border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                            <p data-student-documents-status role="status" aria-live="polite" class="text-sm text-gray-600 dark:text-gray-300">Daftar dokumen akan dimuat saat tab dibuka.</p>
+                            <p data-student-documents-status role="status" aria-live="polite" class="mb-4 rounded-base border border-default bg-neutral-secondary-soft p-3 text-sm text-body">Daftar dokumen akan dimuat saat tab dibuka.</p>
                             <div data-student-documents-content></div>
-                            <button type="button" data-student-documents-retry class="mt-3 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 dark:border-gray-600 dark:text-gray-200" hidden>Coba lagi</button>
+                            <div data-student-documents-retry hidden class="mt-3"><x-btn color="light" text="Coba lagi" /></div>
                         </div>
+                        @include('dokumen.student-upload-modal', ['siswa' => $siswa])
                         @endif
                     </section>
                     @endcan
