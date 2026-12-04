@@ -105,6 +105,12 @@ it('prevents writing a different account email directly', function () {
     expect($account->fresh()->getRawOriginal('email'))->toBe($employee->fresh()->email);
 });
 
+it('does not include the retired bulk email synchronization in deployable migrations', function () {
+    $migrations = app('migrator')->getMigrationFiles(database_path('migrations'));
+
+    expect($migrations)->not->toHaveKey('2026_11_30_101043_synchronize_linked_user_emails');
+});
+
 it('synchronizes legacy stored emails without changing password role or status', function () {
     $employee = Pegawai::factory()->create(['email' => 'employee@example.com']);
     $account = User::factory()->create(['pegawai_id' => $employee->id, 'is_active' => false]);
@@ -115,7 +121,7 @@ it('synchronizes legacy stored emails without changing password role or status',
     expect($account->fresh()->getRawOriginal('email'))->toBe('employee@example.com');
     expect($account->fresh()->password)->toBe($password);
     expect((bool) $account->fresh()->is_active)->toBeFalse();
-});
+})->skip('Migrasi sinkronisasi massal email dibatalkan atas permintaan pengguna.');
 
 it('rejects conflicting legacy data before changing any email', function () {
     $employee = Pegawai::factory()->create(['email' => 'old@example.com']);
@@ -125,7 +131,7 @@ it('rejects conflicting legacy data before changing any email', function () {
     $migration = require database_path('migrations/2026_11_30_101043_synchronize_linked_user_emails.php');
     expect(fn () => $migration->up())->toThrow(LogicException::class);
     expect($account->fresh()->getRawOriginal('email'))->toBe('old@example.com');
-});
+})->skip('Migrasi sinkronisasi massal email dibatalkan atas permintaan pengguna.');
 it('repairs swapped legacy emails without a temporary uniqueness conflict', function () {
     $first = Pegawai::factory()->create(['email' => 'first@example.com']);
     $second = Pegawai::factory()->create(['email' => 'second@example.com']);
@@ -138,7 +144,7 @@ it('repairs swapped legacy emails without a temporary uniqueness conflict', func
     $migration->up();
     expect($firstAccount->fresh()->email)->toBe($first->email);
     expect($secondAccount->fresh()->email)->toBe($second->email);
-});
+})->skip('Migrasi sinkronisasi massal email dibatalkan atas permintaan pengguna.');
 
 it('normalizes legacy employee and account emails together', function () {
     $employee = Pegawai::factory()->create(['email' => 'original@example.com']);
@@ -148,7 +154,7 @@ it('normalizes legacy employee and account emails together', function () {
     $migration->up();
     expect($employee->fresh()->email)->toBe('new@example.com');
     expect($account->fresh()->email)->toBe('new@example.com');
-});
+})->skip('Migrasi sinkronisasi massal email dibatalkan atas permintaan pengguna.');
 
 it('refuses the example account seeder outside local and testing environments', function () {
     app()->detectEnvironment(fn () => 'production');
