@@ -5,6 +5,7 @@ use App\Models\Pegawai;
 use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\DokumenStorage;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\UploadedFile;
@@ -106,7 +107,7 @@ it('uploads and downloads a private PDF with exactly one owner and trusted metad
     documentTables();
     documentDriveConnection();
     documentDriveFake();
-    $owner = $type === 'siswa' ? Siswa::factory()->create() : Pegawai::factory()->create();
+    $owner = $type === 'siswa' ? Siswa::factory()->create(['nama' => 'Pemilik Uji']) : Pegawai::factory()->create(['name' => 'Pemilik Uji']);
     $actor = User::factory()->create(['role' => 'admin', 'is_active' => 1]);
     $this->actingAs($actor)->post(route('dokumen.store'), documentUploadData($owner))
         ->assertSessionHasNoErrors()->assertRedirect(route('dokumen.index'))->assertSessionHas('success');
@@ -124,7 +125,7 @@ it('uploads and downloads a private PDF with exactly one owner and trusted metad
         && str_contains($request->body(), '"parents":["owner_folder"]')
         && ! str_contains($request->body(), '"role":"reader"'));
     Storage::disk('document_credentials')->assertExists('google-drive.enc');
-    $this->get(route('dokumen.download', $document))->assertDownload('ijazah-uji.pdf')
+    $this->get(route('dokumen.download', $document))->assertDownload('ijazah-uji_pemilik-uji.pdf')
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('Content-Type', 'application/octet-stream')
         ->assertStreamedContent(documentPdf());
@@ -299,3 +300,28 @@ it('redirects unauthenticated users to login before any document access', functi
     $this->post(route('google-drive.connect'))->assertRedirect(route('login'));
     Http::assertNothingSent();
 });
+
+it('names downloaded files with the document title and the correct owners name', function (string $type, string $title, string $ownerName, string $expected) {
+    $owner = $type === 'siswa' ? Siswa::factory()->create(['nama' => $ownerName]) : Pegawai::factory()->create(['name' => $ownerName]);
+    $document = Dokumen::factory()->create([
+        'siswa_id' => $type === 'siswa' ? $owner->id : null,
+        'pegawai_id' => $type === 'pegawai' ? $owner->id : null,
+        'judul' => $title,
+    ]);
+    $this->mock(DokumenStorage::class)->shouldReceive('download')->once()
+        ->withArgs(fn (Dokumen $item): bool => $item->is($document))->andReturn(documentPdf());
+
+    $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]))
+        ->get(route('dokumen.download', $document))
+        ->assertDownload($expected)->assertStreamedContent(documentPdf())
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+    expect($document->fresh()->original_name)->toBe('dokumen.pdf');
+    Http::assertNothingSent();
+})->with([
+    ['siswa', 'Kartu Keluarga', 'Muhammad Arya Syuhenta', 'kartu-keluarga_muhammad-arya-syuhenta.pdf'],
+    ['pegawai', 'Ijazah', 'Nur Azizah', 'ijazah_nur-azizah.pdf'],
+    ['pegawai', 'Sertifikat', 'Élodie André', 'sertifikat_elodie-andre.pdf'],
+    ['siswa', '///', '***', 'dokumen_pemilik.pdf'],
+    ['pegawai', str_repeat('a', 150), str_repeat('b', 220), str_repeat('a', 90).'_'.str_repeat('b', 100).'.pdf'],
+]);

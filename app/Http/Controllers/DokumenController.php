@@ -155,7 +155,10 @@ class DokumenController extends Controller
 
             return to_route('dokumen.index')->with('error', 'Dokumen belum dapat diunduh. Periksa koneksi, akses privat, dan keutuhan berkas di Google Drive.');
         }
-        $name = (Str::slug($dokumen->judul) ?: 'dokumen').'.'.$dokumen->extension;
+        $ownerName = $dokumen->siswa?->nama ?? $dokumen->pegawai?->name ?? 'pemilik';
+        $title = Str::limit(Str::slug($dokumen->judul) ?: 'dokumen', 90, '');
+        $owner = Str::limit(Str::slug($ownerName) ?: 'pemilik', 100, '');
+        $name = $title.'_'.$owner.'.'.$dokumen->extension;
 
         return response()->streamDownload(static function () use ($contents): void {
             echo $contents;
