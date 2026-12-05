@@ -17,6 +17,11 @@ class Pegawai extends Model
 {
     use HasFactory;
 
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Dokumen::class);
+    }
+
     protected static function booted(): void
     {
         static::saving(function (Pegawai $pegawai): void {
@@ -36,7 +41,7 @@ class Pegawai extends Model
             }
 
             if (Auth::check()) {
-                Gate::authorize('manage', $account);
+                Gate::authorize('updateEmail', $pegawai);
             }
 
             Validator::make(['email' => $pegawai->email], [

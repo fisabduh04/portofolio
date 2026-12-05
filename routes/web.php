@@ -23,6 +23,7 @@ use App\Http\Controllers\Operator\UserProvisioningController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PegawaiAttendanceController;
 use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\PegawaiDokumenController;
 use App\Http\Controllers\PegawaiIzinController;
 use App\Http\Controllers\PegawaiWajibHadirController;
 use App\Http\Controllers\SekolahController;
@@ -46,7 +47,21 @@ Route::get('/', function () {
 // Grup Keamanan
 Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
 
+    Route::prefix('pegawai/{pegawai}/dokumen')->name('pegawai.dokumen.')->middleware('can:manageDocuments,pegawai')->scopeBindings()->group(function () {
+        Route::get('/', [PegawaiDokumenController::class, 'index'])->name('index');
+        Route::post('/', [PegawaiDokumenController::class, 'store'])->middleware('throttle:10,1')->name('store');
+        Route::put('{document:public_id}', [PegawaiDokumenController::class, 'update'])->name('update');
+        Route::delete('{document:public_id}', [PegawaiDokumenController::class, 'destroy'])->name('destroy');
+        Route::post('{document:public_id}/restore', [PegawaiDokumenController::class, 'restore'])->withTrashed()->name('restore');
+        Route::post('{document:public_id}/recover', [PegawaiDokumenController::class, 'recover'])->middleware('throttle:5,1')->name('recover');
+        Route::get('{document:public_id}/download', [PegawaiDokumenController::class, 'download'])->name('download');
+        Route::get('{document:public_id}/preview', [PegawaiDokumenController::class, 'preview'])->middleware('throttle:30,1')->name('preview');
+    });
+
+    Route::get('dokumen/{dokumen}/download', [DokumenController::class, 'download'])->middleware('throttle:30,1')->name('dokumen.download');
+    Route::get('dokumen/{dokumen}/preview', [DokumenController::class, 'preview'])->middleware('throttle:30,1')->name('dokumen.preview');
     Route::middleware('can:viewAny,App\Models\Dokumen')->group(function () {
+
         Route::prefix('siswa/{siswa}/dokumen')->name('siswa.dokumen.')->scopeBindings()->group(function () {
             Route::get('/', [SiswaDokumenController::class, 'index'])->name('index');
             Route::post('/', [SiswaDokumenController::class, 'store'])->middleware('throttle:10,1')->name('store');
@@ -60,8 +75,6 @@ Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
         Route::post('integrations/google-drive/connect', [GoogleDriveConnectionController::class, 'store'])->middleware('throttle:5,1')->name('google-drive.connect');
         Route::get('integrations/google-drive/callback', [GoogleDriveConnectionController::class, 'callback'])->name('google-drive.callback');
         Route::get('dokumen/owners', [DokumenController::class, 'owners'])->middleware('throttle:30,1')->name('dokumen.owners');
-        Route::get('dokumen/{dokumen}/download', [DokumenController::class, 'download'])->middleware('throttle:30,1')->name('dokumen.download');
-        Route::get('dokumen/{dokumen}/preview', [DokumenController::class, 'preview'])->middleware('throttle:30,1')->name('dokumen.preview');
         Route::post('dokumen/{dokumen}/restore', [DokumenController::class, 'restore'])->withTrashed()->name('dokumen.restore');
         Route::post('dokumen/{dokumen}/recover', [DokumenController::class, 'recover'])->middleware('throttle:5,1')->name('dokumen.recover');
         Route::post('dokumen', [DokumenController::class, 'store'])->middleware('throttle:10,1')->name('dokumen.store');
@@ -192,7 +205,6 @@ Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
             ->only(['index', 'store', 'update', 'destroy']);
         Route::resource('tahun', TahunController::class);
         Route::resource('jurusan', JurusanController::class);
-        Route::resource('pegawai', PegawaiController::class);
         Route::resource('kelas', KelasController::class);
         Route::resource('mapel', MapelController::class);
         // Siswa Specific Routes (Must be before resource)
@@ -233,8 +245,6 @@ Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
         Route::post('importmapel', [MapelController::class, 'import'])->name('importmapel');
         Route::get('exporttmapel', [MapelController::class, 'export'])->name('mapel.export');
         // Pegawai
-        Route::post('importpegawai', [PegawaiController::class, 'import'])->name('importpegawai');
-        Route::get('exportpegawai', [PegawaiController::class, 'export'])->name('exportpegawai');
         // Kelas Siswa
         Route::get('/kelas-siswa-export', [KelasSiswaController::class, 'export'])->name('kelas-siswa-export');
         Route::post('kelas-siswa-import', [KelasSiswaController::class, 'import'])->name('kelas-siswa-import');

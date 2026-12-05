@@ -21,7 +21,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CTvILbHW.js",
+    "file": "assets/app-CjQPlDEq.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -40,7 +40,7 @@
     "isDynamicEntry": true
   },
   "resources/js/document-upload-modal.js": {
-    "file": "assets/document-upload-modal-Bq1i_N_i.js",
+    "file": "assets/document-upload-modal-DHpXEIWv.js",
     "name": "document-upload-modal",
     "src": "resources/js/document-upload-modal.js",
     "isDynamicEntry": true,
@@ -55,7 +55,7 @@
     "isDynamicEntry": true
   },
   "resources/js/siswa-face-models.js": {
-    "file": "assets/siswa-face-models-B_0zA173.js",
+    "file": "assets/siswa-face-models-DJgT3sHC.js",
     "name": "siswa-face-models",
     "src": "resources/js/siswa-face-models.js",
     "isDynamicEntry": true,

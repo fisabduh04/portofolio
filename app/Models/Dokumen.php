@@ -34,6 +34,19 @@ class Dokumen extends Model
         'lainnya' => ['label' => 'Lainnya', 'category' => 'lainnya'],
     ];
 
+    public const EMPLOYEE_NAMES = [
+        'ktp' => ['label' => 'Kartu Tanda Penduduk', 'category' => 'identitas'],
+        'kartu_keluarga' => ['label' => 'Kartu Keluarga', 'category' => 'identitas'],
+        'ijazah' => ['label' => 'Ijazah', 'category' => 'ijazah'],
+        'transkrip_nilai' => ['label' => 'Transkrip Nilai', 'category' => 'ijazah'],
+        'sertifikat_pendidik' => ['label' => 'Sertifikat Pendidik', 'category' => 'sertifikat'],
+        'sertifikat_pelatihan' => ['label' => 'Sertifikat Pelatihan', 'category' => 'sertifikat'],
+        'sk_pengangkatan' => ['label' => 'SK Pengangkatan', 'category' => 'lainnya'],
+        'surat_tugas' => ['label' => 'Surat Tugas', 'category' => 'lainnya'],
+        'pas_foto' => ['label' => 'Pas Foto', 'category' => 'foto'],
+        'lainnya' => ['label' => 'Lainnya', 'category' => 'lainnya'],
+    ];
+
     protected $fillable = ['judul', 'kategori'];
 
     protected $hidden = ['path', 'storage_file_id', 'sha256'];

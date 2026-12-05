@@ -35,12 +35,13 @@ document.addEventListener('click', async (event) => {
     }
 });
 
-import { initializeStudentDocuments } from './student-documents';
+import { initializeStudentDocuments, initializeEmployeeDocuments } from './student-documents';
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeStudentDocuments, { once: true });
+    document.addEventListener('DOMContentLoaded', () => { initializeStudentDocuments(); initializeEmployeeDocuments(); }, { once: true });
 } else {
     initializeStudentDocuments();
+    initializeEmployeeDocuments();
 }
 import { initializeDokumenForms } from './dokumen';
 

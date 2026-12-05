@@ -1,13 +1,13 @@
-@props(['document', 'student' => null, 'trash' => false])
+@props(['document', 'student' => null, 'employee' => null, 'trash' => false])
 @php
-    $parameters = $student ? ['siswa' => $student, 'document' => $document] : $document;
-    $prefix = $student ? 'siswa.dokumen.' : 'dokumen.';
-    $ownerName = $student ? $student->nama : ($document->siswa?->nama ?? $document->pegawai?->name);
-    $ownerId = $student ? $student->nipd : ($document->siswa?->nipd ?? $document->pegawai?->nuptk);
+    $parameters = $student ? ['siswa' => $student, 'document' => $document] : ($employee ? ['pegawai' => $employee, 'document' => $document] : $document);
+    $prefix = $student ? 'siswa.dokumen.' : ($employee ? 'pegawai.dokumen.' : 'dokumen.');
+    $ownerName = $student ? $student->nama : ($employee ? $employee->name : ($document->siswa?->nama ?? $document->pegawai?->name));
+    $ownerId = $student ? $student->nipd : ($employee ? $employee->nuptk : ($document->siswa?->nipd ?? $document->pegawai?->nuptk));
 @endphp
 <div class="flex flex-nowrap items-center gap-1">
     @if($trash)
-        <form method="POST" action="{{ route($prefix.'restore', $parameters) }}" @if($student) data-student-document-action data-confirm="Pulihkan dokumen ini?" @else data-document-confirm="Pulihkan dokumen ini?" @endif>
+        <form method="POST" action="{{ route($prefix.'restore', $parameters) }}" @if($student) data-student-document-action data-confirm="Pulihkan dokumen ini?" @elseif($employee) data-employee-document-action data-confirm="Pulihkan dokumen ini?" @else data-document-confirm="Pulihkan dokumen ini?" @endif>
             @csrf
             <x-btn type="submit" icon="export" variant="ghost" size="sm" aria-label="Pulihkan dokumen" title="Pulihkan dokumen"><span class="sr-only">Pulihkan</span></x-btn>
         </form>
@@ -21,16 +21,18 @@
             <x-btn :href="route($prefix.'download', $parameters)" icon="import" variant="ghost" size="sm" aria-label="Unduh dokumen" title="Unduh dokumen"><span class="sr-only">Unduh</span></x-btn>
             @if($student)
                 <x-btn icon="pencil" variant="ghost" size="sm" data-student-document-edit data-document-title="{{ $document->judul }}" data-update-url="{{ route($prefix.'update', $parameters) }}" aria-controls="student-document-editor" aria-expanded="false" aria-label="Ubah nama dokumen" title="Ubah nama dokumen"><span class="sr-only">Ubah</span></x-btn>
+            @elseif($employee)
+                <x-btn icon="pencil" variant="ghost" size="sm" data-employee-document-edit data-document-title="{{ $document->judul }}" data-update-url="{{ route($prefix.'update', $parameters) }}" aria-controls="employee-document-editor" aria-expanded="false" aria-label="Ubah nama dokumen" title="Ubah nama dokumen"><span class="sr-only">Ubah</span></x-btn>
             @else
                 <x-btn :href="route('dokumen.edit', $document)" icon="pencil" variant="ghost" size="sm" aria-label="Ubah informasi dokumen" title="Ubah informasi dokumen"><span class="sr-only">Ubah</span></x-btn>
             @endif
         @else
-            <form method="POST" action="{{ route($prefix.'recover', $parameters) }}" @if($student) data-student-document-action @endif>
+            <form method="POST" action="{{ route($prefix.'recover', $parameters) }}" @if($student) data-student-document-action @elseif($employee) data-employee-document-action @endif>
                 @csrf
                 <x-btn type="submit" icon="eye" variant="ghost" size="sm" aria-label="Periksa ulang dokumen" title="Periksa ulang dokumen"><span class="sr-only">Periksa ulang</span></x-btn>
             </form>
         @endif
-        <form method="POST" action="{{ route($prefix.'destroy', $parameters) }}" @if($student) data-student-document-action data-confirm="Pindahkan dokumen ini ke sampah? Dokumen masih dapat dipulihkan." @else data-document-confirm="Pindahkan dokumen ini ke sampah? Dokumen masih dapat dipulihkan." @endif>
+        <form method="POST" action="{{ route($prefix.'destroy', $parameters) }}" @if($student) data-student-document-action data-confirm="Pindahkan dokumen ini ke sampah? Dokumen masih dapat dipulihkan." @elseif($employee) data-employee-document-action data-confirm="Pindahkan dokumen ini ke sampah? Dokumen masih dapat dipulihkan." @else data-document-confirm="Pindahkan dokumen ini ke sampah? Dokumen masih dapat dipulihkan." @endif>
             @csrf @method('DELETE')
             <x-btn type="submit" icon="trash" color="red" variant="ghost" size="sm" aria-label="Hapus dokumen" title="Pindahkan ke sampah"><span class="sr-only">Hapus</span></x-btn>
         </form>

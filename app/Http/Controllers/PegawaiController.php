@@ -22,6 +22,7 @@ class PegawaiController extends Controller
      */
     public function index(Request $request)
     {
+        Gate::authorize('viewAny', Pegawai::class);
         $perPage = $request->input('perPage', 10);
         $search = $request->input('search');
 
@@ -56,6 +57,8 @@ class PegawaiController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', Pegawai::class);
+
         return view('pegawai.input-pegawai');
     }
 
@@ -64,6 +67,7 @@ class PegawaiController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('create', Pegawai::class);
         $request->validate([
             'name' => 'required',
             'nuptk' => 'required',
@@ -89,6 +93,7 @@ class PegawaiController extends Controller
      */
     public function show(pegawai $pegawai)
     {
+        Gate::authorize('view', $pegawai);
         $year = now()->year;
 
         // 1. Statistik Tahunan (Summary - Tahun Ini)
@@ -168,6 +173,8 @@ class PegawaiController extends Controller
     {
         $pegawai = pegawai::findOrFail($id);
 
+        Gate::authorize('update', $pegawai);
+
         return view('pegawai.input-pegawai', compact('pegawai'));
     }
 
@@ -177,6 +184,7 @@ class PegawaiController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $pegawai = pegawai::findOrFail($id); // Ensure model is loaded
+        Gate::authorize('update', $pegawai);
         $user = $pegawai->user;
 
         if (is_string($request->input('email'))) {
@@ -193,7 +201,7 @@ class PegawaiController extends Controller
         $data = $request->all();
 
         if ($user && array_key_exists('email', $data) && $data['email'] !== $pegawai->email) {
-            Gate::authorize('manage', $user);
+            Gate::authorize('updateEmail', $pegawai);
             if (User::forLoginEmail($data['email'])->whereKeyNot($user->id)->exists()) {
                 throw ValidationException::withMessages(['email' => 'Email sudah digunakan oleh akun lain.']);
             }
@@ -211,7 +219,9 @@ class PegawaiController extends Controller
             $pegawai->update($data);
         });
 
-        return redirect()->route('pegawai.index')->with('message', 'Data Pegawai berhasil diperbarui')->with('type', 'success');
+        $target = $request->user()->can('viewAny', Pegawai::class) ? route('pegawai.index') : route('pegawai.edit', $pegawai);
+
+        return redirect($target)->with('message', 'Data Pegawai berhasil diperbarui')->with('type', 'success');
     }
 
     /**
@@ -220,6 +230,7 @@ class PegawaiController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $pegawai = Pegawai::findOrFail($id);
+        Gate::authorize('delete', $pegawai);
 
         try {
             DB::transaction(fn () => $pegawai->delete());
@@ -238,11 +249,14 @@ class PegawaiController extends Controller
 
     public function Addpegawai()
     {
+        Gate::authorize('create', Pegawai::class);
+
         return view('pegawai.Addpegawai');
     }
 
     public function import(Request $request)
     {
+        Gate::authorize('create', Pegawai::class);
         $request->validate([
             'file' => 'required|mimes:xlsx,xls,csv|max:2048',
         ]);
@@ -261,6 +275,8 @@ class PegawaiController extends Controller
 
     public function export()
     {
+        Gate::authorize('viewAny', Pegawai::class);
+
         return Excel::download(new PegawaiExport, 'pegawai.xlsx');
 
     }

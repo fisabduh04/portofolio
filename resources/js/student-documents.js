@@ -3,7 +3,7 @@ const initializedLayouts = new WeakSet();
 export async function studentDocumentResponse(response) {
     if (response.status >= 500) throw new Error('Dokumen belum dapat dimuat. Silakan coba lagi atau hubungi administrator.');
     if (response.status === 401 || response.status === 419) throw new Error('Sesi Anda berakhir. Masuk kembali untuk melanjutkan.');
-    if (response.status === 403) throw new Error('Anda tidak memiliki izin untuk mengelola dokumen siswa ini.');
+    if (response.status === 403) throw new Error('Anda tidak memiliki izin untuk mengelola dokumen ini.');
     if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error('Sesi atau koneksi terputus. Periksa login Anda sebelum mencoba lagi.');
     const data = await response.json();
     if (!response.ok) {
@@ -14,21 +14,30 @@ export async function studentDocumentResponse(response) {
     return data;
 }
 
-export function syncStudentDocumentName(form) {
+export function syncStudentDocumentName(form, context = 'student') {
     const other = form.elements.jenis_dokumen.value === 'lainnya';
-    form.querySelector('[data-student-document-other]').hidden = !other;
+    form.querySelector(`[data-${context}-document-other]`).hidden = !other;
     form.elements.judul_lainnya.disabled = !other;
     form.elements.judul_lainnya.required = other;
 }
 
 export function initializeStudentDocuments() {
-    const layout = document.querySelector('[data-student-profile-layout]');
+    initializeOwnerDocuments();
+}
+
+export function initializeEmployeeDocuments() {
+    initializeOwnerDocuments({ context: 'employee', tabListId: 'pegawaiTab', defaultPanel: 'profil' });
+}
+
+// Kedua halaman memakai alur dokumen yang sama, dengan selector terpisah agar tidak saling memengaruhi.
+function initializeOwnerDocuments({ context = 'student', tabListId = 'myTab', defaultPanel = 'profile' } = {}) {
+    const layout = document.querySelector(`[data-${context}-profile-layout]`);
     if (!layout || initializedLayouts.has(layout)) return;
-    const tabs = [...layout.querySelectorAll('#myTab [role="tab"]:not(:disabled)')];
+    const tabs = [...layout.querySelectorAll(`#${tabListId} [role="tab"]:not(:disabled)`)];
     if (!tabs.length) return;
     initializedLayouts.add(layout);
     const panels = [...layout.querySelectorAll('#myTabContent > [role="tabpanel"]')];
-    const root = layout.querySelector('[data-student-documents]');
+    const root = layout.querySelector(`[data-${context}-documents]`);
     let loaded = false;
     let busy = false;
     let currentUrl = root?.dataset.indexUrl;
@@ -42,18 +51,18 @@ export function initializeStudentDocuments() {
             item.classList.toggle('border-transparent', !active);
         });
         panels.forEach((panel) => panel.classList.toggle('hidden', `#${panel.id}` !== tab.dataset.tabsTarget));
-        layout.querySelectorAll('[data-student-profile-actions]').forEach((actions) => {
-            actions.style.display = tab.id === 'student-documents-tab' ? 'none' : '';
+        layout.querySelectorAll(`[data-${context}-profile-actions]`).forEach((actions) => {
+            actions.style.display = tab.id === `${context}-documents-tab` ? 'none' : '';
         });
         if (remember) {
             const url = new URL(window.location.href);
-            const name = tab.id === 'student-documents-tab' ? 'dokumen' : tab.dataset.tabsTarget.slice(1);
-            if (name === 'profile') url.searchParams.delete('tab');
+            const name = tab.id === `${context}-documents-tab` ? 'dokumen' : tab.dataset.tabsTarget.slice(1);
+            if (name === defaultPanel) url.searchParams.delete('tab');
             else url.searchParams.set('tab', name);
             if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
         }
         if (focus) tab.focus();
-        if (tab.id === 'student-documents-tab' && root && !loaded) load(currentUrl);
+        if (tab.id === `${context}-documents-tab` && root && !loaded) load(currentUrl);
     }
 
     tabs.forEach((tab, index) => {
@@ -68,11 +77,11 @@ export function initializeStudentDocuments() {
         });
     });
     if (!root) { activate(tabs[0]); return; }
-    const status = root.querySelector('[data-student-documents-status]');
-    const content = root.querySelector('[data-student-documents-content]');
-    const retry = root.querySelector('[data-student-documents-retry]');
+    const status = root.querySelector(`[data-${context}-documents-status]`);
+    const content = root.querySelector(`[data-${context}-documents-content]`);
+    const retry = root.querySelector(`[data-${context}-documents-retry]`);
 
-    const uploadModal = layout.querySelector('[data-student-document-upload]');
+    const uploadModal = layout.querySelector(`[data-${context}-document-upload]`);
     const uploadForm = uploadModal?.querySelector('[data-document-upload-form]');
     let editorTrigger = null;
 
@@ -89,12 +98,12 @@ export function initializeStudentDocuments() {
     }
 
     if (uploadForm) {
-        syncStudentDocumentName(uploadForm);
+        syncStudentDocumentName(uploadForm, context);
         uploadForm.addEventListener('change', (event) => {
-            if (event.target.matches('[data-student-document-name]')) syncStudentDocumentName(uploadForm);
+            if (event.target.matches(`[data-${context}-document-name]`)) syncStudentDocumentName(uploadForm, context);
         });
         uploadModal.addEventListener('document-upload:success', (event) => {
-            syncStudentDocumentName(uploadForm);
+            syncStudentDocumentName(uploadForm, context);
             currentUrl = root.dataset.indexUrl;
             if (typeof event.detail.html === 'string') renderListing(event.detail);
             else load(currentUrl);
@@ -124,15 +133,15 @@ export function initializeStudentDocuments() {
     retry.addEventListener('click', () => load(currentUrl));
 
     function openEditor(button) {
-        const panel = content.querySelector('[data-student-document-editor]');
+        const panel = content.querySelector(`[data-${context}-document-editor]`);
         const form = panel.querySelector('form');
         form.reset();
         form.action = button.dataset.updateUrl;
-        form.querySelector('[data-student-document-errors]').hidden = true;
+        form.querySelector(`[data-${context}-document-errors]`).hidden = true;
         const option = [...form.elements.jenis_dokumen.options].find((item) => item.value !== 'lainnya' && item.textContent.trim() === button.dataset.documentTitle);
         form.elements.jenis_dokumen.value = option?.value ?? 'lainnya';
         if (!option) form.elements.judul_lainnya.value = button.dataset.documentTitle;
-        syncStudentDocumentName(form);
+        syncStudentDocumentName(form, context);
         panel.hidden = false;
         editorTrigger?.setAttribute('aria-expanded', 'false');
         editorTrigger = button;
@@ -143,7 +152,7 @@ export function initializeStudentDocuments() {
 
     function closeEditor() {
         if (busy) return;
-        content.querySelector('[data-student-document-editor]').hidden = true;
+        content.querySelector(`[data-${context}-document-editor]`).hidden = true;
         editorTrigger?.setAttribute('aria-expanded', 'false');
         editorTrigger?.focus();
         setStatus();
@@ -151,31 +160,31 @@ export function initializeStudentDocuments() {
 
     root.addEventListener('click', (event) => {
         if (busy) { event.preventDefault(); event.stopPropagation(); return; }
-        const navigation = event.target.closest('[data-document-upload-open], [data-student-document-reload], [data-student-document-list], [data-student-document-pagination] a[href]');
-        if (navigation && content.querySelector('[data-student-document-editor]:not([hidden])')) {
+        const navigation = event.target.closest(`[data-document-upload-open], [data-${context}-document-reload], [data-${context}-document-list], [data-${context}-document-pagination] a[href]`);
+        if (navigation && content.querySelector(`[data-${context}-document-editor]:not([hidden])`)) {
             event.preventDefault();
             event.stopPropagation();
             setStatus('Simpan atau batalkan perubahan nama dokumen terlebih dahulu.');
             return;
         }
-        const edit = event.target.closest('[data-student-document-edit]');
+        const edit = event.target.closest(`[data-${context}-document-edit]`);
         if (edit) openEditor(edit);
-        if (event.target.closest('[data-student-document-cancel]')) closeEditor();
-        if (event.target.closest('[data-student-document-reload]')) load(currentUrl);
-        const listing = event.target.closest('[data-student-document-list]');
+        if (event.target.closest(`[data-${context}-document-cancel]`)) closeEditor();
+        if (event.target.closest(`[data-${context}-document-reload]`)) load(currentUrl);
+        const listing = event.target.closest(`[data-${context}-document-list]`);
         if (listing) {
             const url = new URL(root.dataset.indexUrl, window.location.origin);
-            url.searchParams.set('trash', listing.dataset.studentDocumentList);
+            url.searchParams.set('trash', listing.dataset[context + 'DocumentList']);
             load(url);
         }
-        const page = event.target.closest('[data-student-document-pagination] a[href]');
+        const page = event.target.closest(`[data-${context}-document-pagination] a[href]`);
         if (page) { event.preventDefault(); load(page.href); }
     });
     root.addEventListener('change', (event) => {
-        if (event.target.matches('[data-student-document-name]')) syncStudentDocumentName(event.target.form);
+        if (event.target.matches(`[data-${context}-document-name]`)) syncStudentDocumentName(event.target.form, context);
     });
     root.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && content.querySelector('[data-student-document-editor]:not([hidden])')) closeEditor();
+        if (event.key === 'Escape' && content.querySelector(`[data-${context}-document-editor]:not([hidden])`)) closeEditor();
     });
 
     async function save(form) {
@@ -187,7 +196,7 @@ export function initializeStudentDocuments() {
         submit.disabled = true;
         submit.textContent = 'Menyimpan…';
         setStatus(submit.textContent);
-        const errors = form.querySelector('[data-student-document-errors]');
+        const errors = form.querySelector(`[data-${context}-document-errors]`);
         if (errors) errors.hidden = true;
         try {
             const data = await studentDocumentResponse(await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, credentials: 'same-origin' }));
@@ -207,7 +216,7 @@ export function initializeStudentDocuments() {
 
     root.addEventListener('submit', (event) => {
         const form = event.target;
-        if (!form.matches('[data-student-document-form], [data-student-document-action]')) return;
+        if (!form.matches(`[data-${context}-document-form], [data-${context}-document-action]`)) return;
         event.preventDefault();
         if (busy) return;
         if (form.dataset.confirm) window.showConfirmModal(form.dataset.confirm, () => save(form));
@@ -215,5 +224,5 @@ export function initializeStudentDocuments() {
     });
 
     const requested = new URLSearchParams(window.location.search).get('tab');
-    activate(tabs.find((tab) => requested === (tab.id === 'student-documents-tab' ? 'dokumen' : tab.dataset.tabsTarget.slice(1))) ?? tabs[0]);
+    activate(tabs.find((tab) => requested === (tab.id === `${context}-documents-tab` ? 'dokumen' : tab.dataset.tabsTarget.slice(1))) ?? tabs[0]);
 }

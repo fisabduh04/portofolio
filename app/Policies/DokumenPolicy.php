@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Enums\UserRole;
 use App\Models\Dokumen;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 class DokumenPolicy
 {
@@ -20,7 +21,7 @@ class DokumenPolicy
 
     public function view(User $user, Dokumen $dokumen): bool
     {
-        return $this->viewAny($user) && ! $dokumen->trashed() && $dokumen->status === 'ready';
+        return ($this->viewAny($user) || $this->employeeAccess($user, $dokumen)) && ! $dokumen->trashed() && $dokumen->status === 'ready';
     }
 
     public function update(User $user, Dokumen $dokumen): bool
@@ -30,16 +31,22 @@ class DokumenPolicy
 
     public function delete(User $user, Dokumen $dokumen): bool
     {
-        return $this->viewAny($user) && ! $dokumen->trashed();
+        return ($this->viewAny($user) || $this->employeeAccess($user, $dokumen)) && ! $dokumen->trashed();
     }
 
     public function restore(User $user, Dokumen $dokumen): bool
     {
-        return $this->viewAny($user) && $dokumen->trashed();
+        return ($this->viewAny($user) || $this->employeeAccess($user, $dokumen)) && $dokumen->trashed();
     }
 
     public function forceDelete(User $user, Dokumen $dokumen): bool
     {
         return false;
+    }
+
+    private function employeeAccess(User $user, Dokumen $dokumen): bool
+    {
+        return $dokumen->pegawai_id !== null && $dokumen->pegawai !== null
+            && Gate::forUser($user)->allows('manageDocuments', $dokumen->pegawai);
     }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initializeStudentDocuments, studentDocumentResponse, syncStudentDocumentName } from '../../resources/js/student-documents.js';
+import { initializeStudentDocuments, initializeEmployeeDocuments, studentDocumentResponse, syncStudentDocumentName } from '../../resources/js/student-documents.js';
 
 function jsonResponse(status, body, contentType = 'application/json') {
     return { status, ok: status >= 200 && status < 300, headers: { get: () => contentType }, json: async () => body };
@@ -35,7 +35,7 @@ test('requires a custom name only for Lainnya and disables it again after a form
     assert.equal(customName.value, 'Surat Pindah');
 });
 
-function page(t, response, { search = '?tab=dokumen', hash = '' } = {}) {
+function page(t, response, { search = '?tab=dokumen', hash = '', context = 'student' } = {}) {
     const keys = ['window', 'document', 'fetch'];
     const original = Object.fromEntries(keys.map((key) => [key, globalThis[key]]));
     t.after(() => keys.forEach((key) => { if (original[key] === undefined) delete globalThis[key]; else globalThis[key] = original[key]; }));
@@ -43,19 +43,19 @@ function page(t, response, { search = '?tab=dokumen', hash = '' } = {}) {
     const status = node();
     const content = { ...node(), innerHTML: '', querySelector: () => null };
     const retry = node();
-    const root = { ...node(), dataset: { indexUrl: '/siswa/593/dokumen' }, querySelector: (selector) => ({ '[data-student-documents-status]': status, '[data-student-documents-content]': content, '[data-student-documents-retry]': retry })[selector] };
-    const tab = { ...node(), id: 'student-documents-tab', dataset: { tabsTarget: '#student-documents' } };
-    const profileTab = { ...node(), id: 'profile-tab', dataset: { tabsTarget: '#profile' } };
+    const root = { ...node(), dataset: { indexUrl: context === 'student' ? '/siswa/593/dokumen' : '/pegawai/118/dokumen' }, querySelector: (selector) => ({ [`[data-${context}-documents-status]`]: status, [`[data-${context}-documents-content]`]: content, [`[data-${context}-documents-retry]`]: retry })[selector] };
+    const tab = { ...node(), id: `${context}-documents-tab`, dataset: { tabsTarget: `#${context}-documents` } };
+    const profileTab = { ...node(), id: 'profile-tab', dataset: { tabsTarget: context === 'student' ? '#profile' : '#profil' } };
     const panel = { ...node(), id: 'student-documents' };
     const layout = {
-        querySelector: (selector) => selector === '[data-student-documents]' ? root : null,
-        querySelectorAll: (selector) => selector.startsWith('#myTab ') ? [profileTab, tab] : selector.startsWith('#myTabContent') ? [panel] : [],
+        querySelector: (selector) => selector === `[data-${context}-documents]` ? root : null,
+        querySelectorAll: (selector) => selector.startsWith(context === 'student' ? '#myTab ' : '#pegawaiTab ') ? [profileTab, tab] : selector.startsWith('#myTabContent') ? [panel] : [],
     };
     globalThis.document = { querySelector: () => layout };
     const historyCalls = [];
     const requests = [];
     globalThis.window = {
-        location: new URL(`http://portofolio.test/siswa/593/edit${search}${hash}`),
+        location: new URL(`http://portofolio.test/${context === 'student' ? 'siswa/593' : 'pegawai/118'}/edit${search}${hash}`),
         history: {
             state: { retained: true },
             replaceState(state, title, url) {
@@ -124,4 +124,34 @@ test('initializes the same student layout only once instead of duplicating loads
     await new Promise(setImmediate);
     assert.equal(requests.length, 1);
     assert.equal(tab.listeners.click, click);
+});
+
+
+test('keeps the employee document tab selected after refresh and loads only its scoped endpoint', async (t) => {
+    const { tab, profileTab, requests, content } = page(t, jsonResponse(200, { html: '<table>Dokumen pegawai</table>' }), { context: 'employee' });
+    initializeEmployeeDocuments();
+    await new Promise(setImmediate);
+    assert.equal(tab.attributes['aria-selected'], 'true');
+    assert.deepEqual(requests, ['/pegawai/118/dokumen']);
+    assert.equal(content.innerHTML, '<table>Dokumen pegawai</table>');
+    profileTab.listeners.click();
+    assert.equal(window.location.search, '');
+    tab.listeners.click();
+    assert.equal(window.location.search, '?tab=dokumen');
+    assert.equal(requests.length, 1);
+});
+
+test('requires a custom employee document name only for Lainnya', () => {
+    const other = { hidden: true };
+    const form = {
+        elements: { jenis_dokumen: { value: 'lainnya' }, judul_lainnya: { disabled: true, required: false } },
+        querySelector(selector) { assert.equal(selector, '[data-employee-document-other]'); return other; },
+    };
+    syncStudentDocumentName(form, 'employee');
+    assert.equal(other.hidden, false);
+    assert.equal(form.elements.judul_lainnya.required, true);
+    form.elements.jenis_dokumen.value = 'ijazah';
+    syncStudentDocumentName(form, 'employee');
+    assert.equal(other.hidden, true);
+    assert.equal(form.elements.judul_lainnya.disabled, true);
 });

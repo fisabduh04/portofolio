@@ -20,6 +20,9 @@
             </button>
         </div>
         <ul class="space-y-2 font-medium">
+            @if(auth()->user()->role->isPayrollOnly() && auth()->user()->pegawai_id && auth()->user()->can('view', auth()->user()->pegawai))
+                <li><a href="{{ route('pegawai.edit', auth()->user()->pegawai_id) }}" class="flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand">Data Pegawai Saya</a></li>
+            @endif
             @can('access-school-modules')
             <li>
                 <a href="{{ route('dashboard.index') }}"
@@ -37,7 +40,7 @@
                 </a>
             </li>
 
-                @can('manage-data-master')
+                @if(auth()->user()->can('manage-data-master') || auth()->user()->can('viewAny', \App\Models\Pegawai::class) || (auth()->user()->pegawai_id && auth()->user()->can('view', auth()->user()->pegawai)))
                     @php($masterMenuActive = request()->routeIs('sekolah.*', 'operator.users.*', 'tahun.*', 'jurusan.*', 'pegawai.*', 'kelas.*', 'mapel.*', 'siswa.*', 'kelassiswa.*', 'walikelas.*', 'dokumen.*', 'google-drive.*'))
                     <li>
                         <button type="button"
@@ -59,6 +62,14 @@
                             </svg>
                         </button>
                         <ul id="dropdown-akademik" class="{{ $masterMenuActive ? '' : 'hidden' }} py-2 space-y-2">
+                            @can('viewAny', \App\Models\Pegawai::class)
+                                <li><a href="{{ route('pegawai.index') }}" class="flex items-center w-full px-2 py-1.5 text-body rounded-base pl-11 hover:bg-neutral-tertiary hover:text-fg-brand">Data Pegawai</a></li>
+                            @else
+                                @if(auth()->user()->pegawai_id && auth()->user()->can('view', auth()->user()->pegawai))
+                                    <li><a href="{{ route('pegawai.edit', auth()->user()->pegawai_id) }}" class="flex items-center w-full px-2 py-1.5 text-body rounded-base pl-11 hover:bg-neutral-tertiary hover:text-fg-brand">Data Pegawai Saya</a></li>
+                                @endif
+                            @endcan
+                            @can('manage-data-master')
                             <li>
                                 <a href="{{ route('sekolah.index') }}"
                                     class="flex items-center w-full pl-11 px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">Data
@@ -80,11 +91,6 @@
                             <li>
                                 <a href="{{ route('jurusan.index') }}"
                                     class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Jurusan</a>
-                            </li>
-                            <li>
-                                <a href="{{ route('pegawai.index') }}"
-                                    class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Data
-                                    Pegawai</a>
                             </li>
                             <li>
                                 <a href="{{ route('kelas.index') }}"
@@ -118,9 +124,10 @@
                                         Dokumen</a>
                                 </li>
                             @endcan
+                            @endcan
                         </ul>
                     </li>
-                @endcan
+                @endif
 
 
 
