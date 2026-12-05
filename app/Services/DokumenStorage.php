@@ -33,7 +33,16 @@ class DokumenStorage
         // Catat ID sebelum mengunggah agar kegagalan jaringan tetap dapat direkonsiliasi.
         $dokumen->save();
         try {
-            $this->drive->upload($remoteId, $dokumen->path, $mime, $contents);
+            $owner = $dokumen->siswa_id !== null ? $dokumen->siswa : $dokumen->pegawai;
+            $type = $dokumen->siswa_id !== null ? 'siswa' : 'pegawai';
+            if ($owner === null) {
+                throw new RuntimeException('Pemilik dokumen tidak ditemukan.');
+            }
+            $ownerName = $this->archiveName($type === 'siswa' ? $owner->nama : $owner->name, 'Tanpa Nama');
+            $number = $this->archiveName($type === 'siswa' ? $owner->nipd : $owner->nuptk, strtoupper($type).'-'.$owner->id);
+            $title = $this->archiveName($dokumen->judul, 'Dokumen');
+            $this->drive->uploadForOwner($remoteId, $title.'_'.$ownerName.'.'.$extension, $mime, $contents,
+                $type, (int) $owner->id, $number.'_'.$ownerName);
             $dokumen->forceFill(['status' => 'ready'])->save();
         } catch (Throwable $exception) {
             $dokumen->forceFill(['status' => 'failed'])->save();
@@ -41,6 +50,14 @@ class DokumenStorage
         }
 
         return $dokumen;
+    }
+
+    private function archiveName(?string $value, string $fallback): string
+    {
+        $name = preg_replace('/[\x00-\x1F\x7F\/\\\\<>:"|?*]+/u', '-', $value ?? '');
+        $name = trim(preg_replace('/\s+/u', ' ', $name ?? '') ?? '', ' .-_');
+
+        return $name === '' ? $fallback : Str::limit($name, 80, '');
     }
 
     public function recover(Dokumen $dokumen): void

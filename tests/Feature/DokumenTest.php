@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 
-uses(Tests\TestCase::class);
+uses(Tests\AccountDatabaseTestCase::class);
 
 beforeEach(function () {
     $this->withoutVite();
@@ -65,6 +65,9 @@ function documentPrivateMetadata(string $id, bool $folder = false): array
 function documentDriveFake(?string $download = null, bool $uploadFails = false, bool $shared = false): void
 {
     Http::fake([
+        'https://www.googleapis.com/drive/v3/files?*' => Http::response(['files' => []]),
+        'https://www.googleapis.com/drive/v3/files' => Http::response(['id' => 'owner_folder']),
+        'https://www.googleapis.com/drive/v3/files/owner_folder*' => Http::response(documentPrivateMetadata('owner_folder', true)),
         'https://www.googleapis.com/drive/v3/files/generateIds*' => Http::response(['ids' => ['remote_doc']]),
         'https://www.googleapis.com/drive/v3/files/folder123*' => Http::response([...documentPrivateMetadata('folder123', true), 'shared' => $shared]),
         'https://www.googleapis.com/drive/v3/files/remote_doc*' => fn (ClientRequest $request) => str_contains($request->url(), 'alt=media')
@@ -118,7 +121,7 @@ it('uploads and downloads a private PDF with exactly one owner and trusted metad
     expect($document->path)->not->toContain('ijazah');
     Http::assertSent(fn (ClientRequest $request): bool => str_contains($request->url(), '/upload/drive/')
         && str_contains($request->header('Content-Type')[0], 'multipart/related')
-        && str_contains($request->body(), '"parents":["folder123"]')
+        && str_contains($request->body(), '"parents":["owner_folder"]')
         && ! str_contains($request->body(), '"role":"reader"'));
     Storage::disk('document_credentials')->assertExists('google-drive.enc');
     $this->get(route('dokumen.download', $document))->assertDownload('ijazah-uji.pdf')

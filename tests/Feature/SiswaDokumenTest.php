@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 
-uses(Tests\TestCase::class);
+uses(Tests\AccountDatabaseTestCase::class);
 
 beforeEach(function () {
     $this->withoutVite();
@@ -49,6 +49,12 @@ function studentDocumentGoogle(): void
         'access_token' => 'test-access', 'refresh_token' => 'test-refresh', 'expires_at' => now()->addHour()->timestamp,
     ])));
     Http::fake([
+        'https://www.googleapis.com/drive/v3/files?*' => Http::response(['files' => []]),
+        'https://www.googleapis.com/drive/v3/files' => Http::response(['id' => 'owner_folder']),
+        'https://www.googleapis.com/drive/v3/files/owner_folder*' => Http::response([
+            'id' => 'owner_folder', 'shared' => false, 'trashed' => false,
+            'mimeType' => 'application/vnd.google-apps.folder', 'owners' => [['permissionId' => 'owner123']],
+        ]),
         'https://www.googleapis.com/drive/v3/files/generateIds*' => Http::response(['ids' => ['student_file']]),
         'https://www.googleapis.com/drive/v3/files/folder123*' => Http::response([
             'id' => 'folder123', 'shared' => false, 'trashed' => false, 'mimeType' => 'application/vnd.google-apps.folder',

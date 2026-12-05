@@ -121,7 +121,72 @@ class GoogleDriveClient
         return $id;
     }
 
-    public function upload(string $id, string $name, string $mime, string $contents): void
+    public function uploadForOwner(string $id, string $name, string $mime, string $contents, string $ownerType, int $ownerId, string $folderName): void
+    {
+        if (! in_array($ownerType, ['siswa', 'pegawai'], true) || $ownerId < 1) {
+            throw new RuntimeException('Identitas pemilik arsip tidak valid.');
+        }
+        if (! $this->connected()) {
+            throw new RuntimeException('Hubungkan akun Google Drive dahulu.');
+        }
+        $connection = $this->connection();
+        $root = $this->safeId($connection['folder_id']);
+        $this->verifyPrivate($root, $connection['account_id'], folder: true);
+        $group = $this->archiveFolder($root, ucfirst($ownerType), $ownerType, $connection['account_id']);
+
+        Cache::lock('documents-owner-upload-'.hash('sha256', $group.':'.$ownerId), 300)->block(5, function () use ($group, $folderName, $ownerType, $ownerId, $connection, $id, $name, $mime, $contents): void {
+            $folder = $this->archiveFolder($group, $folderName, $ownerType.':'.$ownerId, $connection['account_id']);
+            $matches = $this->request('GET', 'files', [
+                'q' => "'".$folder."' in parents and trashed = false and name = '".$this->queryValue($name)."'",
+                'spaces' => 'drive', 'pageSize' => 1, 'fields' => 'files(id)',
+            ])->json('files');
+            if (! is_array($matches)) {
+                throw new RuntimeException('Nama berkas arsip belum dapat diperiksa.');
+            }
+            if ($matches !== []) {
+                $extension = pathinfo($name, PATHINFO_EXTENSION);
+                $name = pathinfo($name, PATHINFO_FILENAME).'_'.now()->format('Ymd-His').'_'.substr(hash('sha256', $id), 0, 10).'.'.$extension;
+            }
+            $this->upload($id, $name, $mime, $contents, $folder);
+        });
+    }
+
+    private function queryValue(string $value): string
+    {
+        return str_replace(['\\', "'"], ['\\\\', "\\'"], $value);
+    }
+
+    private function archiveFolder(string $parent, string $name, string $key, string $accountId): string
+    {
+        return Cache::lock('documents-drive-folder-'.hash('sha256', $parent.':'.$key), 120)->block(5, function () use ($parent, $name, $key, $accountId): string {
+            // Penanda tetap di Drive menjaga folder yang sama ketika nama atau nomor pemilik diperbaiki.
+            $result = $this->request('GET', 'files', [
+                'q' => "'".$this->safeId($parent)."' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder' and appProperties has { key='archive_key' and value='".$this->queryValue($key)."' }",
+                'spaces' => 'drive', 'pageSize' => 2, 'fields' => 'nextPageToken,files(id,name)',
+            ])->json();
+            $folders = $result['files'] ?? null;
+            if (! is_array($folders) || count($folders) > 1 || ! empty($result['nextPageToken'])) {
+                throw new RuntimeException('Folder arsip tidak dapat ditentukan secara aman. Periksa duplikasi folder.');
+            }
+            if ($folders === []) {
+                $folder = $this->request('POST', 'files', [
+                    'name' => $name, 'mimeType' => 'application/vnd.google-apps.folder',
+                    'parents' => [$parent], 'appProperties' => ['archive_key' => $key],
+                ])->json();
+            } else {
+                $folder = $folders[0];
+            }
+            $id = $this->safeId((string) ($folder['id'] ?? ''));
+            $this->verifyPrivate($id, $accountId, folder: true);
+            if ($folders !== [] && ($folder['name'] ?? null) !== $name) {
+                $this->request('PATCH', 'files/'.$id, ['name' => $name]);
+            }
+
+            return $id;
+        });
+    }
+
+    public function upload(string $id, string $name, string $mime, string $contents, ?string $folderId = null): void
     {
         if (! $this->connected()) {
             throw new RuntimeException('Hubungkan akun Google Drive dahulu.');
@@ -130,7 +195,7 @@ class GoogleDriveClient
         $this->verifyPrivate($connection['folder_id'], $connection['account_id'], folder: true);
         $boundary = 'document_'.Str::random(32);
         $metadata = json_encode([
-            'id' => $id, 'name' => $name, 'parents' => [$connection['folder_id']],
+            'id' => $id, 'name' => $name, 'parents' => [$folderId ?? $connection['folder_id']],
             'mimeType' => $mime,
         ], JSON_THROW_ON_ERROR);
         $body = '--'.$boundary."\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".$metadata
@@ -202,6 +267,8 @@ class GoogleDriveClient
                 $response = $client->withBody($body, $contentType)->send($method, $url, ['query' => $data]);
             } elseif ($method === 'GET') {
                 $response = $client->get($url, $data);
+            } elseif ($method === 'PATCH') {
+                $response = $client->patch($url, $data);
             } else {
                 $response = $client->post($url, $data);
             }
