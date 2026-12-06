@@ -53,6 +53,7 @@ Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
         Route::put('{document:public_id}', [PegawaiDokumenController::class, 'update'])->name('update');
         Route::delete('{document:public_id}', [PegawaiDokumenController::class, 'destroy'])->name('destroy');
         Route::post('{document:public_id}/restore', [PegawaiDokumenController::class, 'restore'])->withTrashed()->name('restore');
+        Route::delete('{document:public_id}/permanent', [PegawaiDokumenController::class, 'forceDelete'])->withTrashed()->middleware('throttle:5,1')->name('force-delete');
         Route::post('{document:public_id}/recover', [PegawaiDokumenController::class, 'recover'])->middleware('throttle:5,1')->name('recover');
         Route::get('{document:public_id}/download', [PegawaiDokumenController::class, 'download'])->name('download');
         Route::get('{document:public_id}/preview', [PegawaiDokumenController::class, 'preview'])->middleware('throttle:30,1')->name('preview');
@@ -68,6 +69,7 @@ Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
             Route::put('{document:public_id}', [SiswaDokumenController::class, 'update'])->name('update');
             Route::delete('{document:public_id}', [SiswaDokumenController::class, 'destroy'])->name('destroy');
             Route::post('{document:public_id}/restore', [SiswaDokumenController::class, 'restore'])->withTrashed()->name('restore');
+            Route::delete('{document:public_id}/permanent', [SiswaDokumenController::class, 'forceDelete'])->withTrashed()->middleware('throttle:5,1')->name('force-delete');
             Route::post('{document:public_id}/recover', [SiswaDokumenController::class, 'recover'])->middleware('throttle:5,1')->name('recover');
             Route::get('{document:public_id}/download', [SiswaDokumenController::class, 'download'])->name('download');
             Route::get('{document:public_id}/preview', [SiswaDokumenController::class, 'preview'])->middleware('throttle:30,1')->name('preview');
@@ -76,6 +78,7 @@ Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
         Route::get('integrations/google-drive/callback', [GoogleDriveConnectionController::class, 'callback'])->name('google-drive.callback');
         Route::get('dokumen/owners', [DokumenController::class, 'owners'])->middleware('throttle:30,1')->name('dokumen.owners');
         Route::post('dokumen/{dokumen}/restore', [DokumenController::class, 'restore'])->withTrashed()->name('dokumen.restore');
+        Route::delete('dokumen/{dokumen}/permanent', [DokumenController::class, 'forceDelete'])->withTrashed()->middleware('throttle:5,1')->name('dokumen.force-delete');
         Route::post('dokumen/{dokumen}/recover', [DokumenController::class, 'recover'])->middleware('throttle:5,1')->name('dokumen.recover');
         Route::post('dokumen', [DokumenController::class, 'store'])->middleware('throttle:10,1')->name('dokumen.store');
         Route::resource('dokumen', DokumenController::class)->parameters(['dokumen' => 'dokumen'])->except(['show', 'store']);

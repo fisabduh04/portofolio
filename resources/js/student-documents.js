@@ -202,6 +202,11 @@ function initializeOwnerDocuments({ context = 'student', tabListId = 'myTab', de
             const data = await studentDocumentResponse(await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, credentials: 'same-origin' }));
             renderListing(data);
             currentUrl = root.dataset.indexUrl;
+            if (form.hasAttribute('data-permanent-delete')) {
+                const trashUrl = new URL(currentUrl, window.location.href);
+                trashUrl.searchParams.set('trash', '1');
+                currentUrl = trashUrl.href;
+            }
             window.notif?.('Perubahan dokumen tersimpan.', 'success');
         } catch (error) {
             setStatus(error.message);

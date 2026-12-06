@@ -1,5 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
+test('confirms permanent deletion and keeps subsequent reloads in trash', async (t) => {
+    const { root, requests } = page(t, jsonResponse(200, { html: '<table>Sampah</table>' }));
+    initializeStudentDocuments();
+    await new Promise(setImmediate);
+    const originalFormData = globalThis.FormData;
+    t.after(() => { globalThis.FormData = originalFormData; });
+    globalThis.FormData = class {};
+    let confirm;
+    window.showConfirmModal = (message, callback) => { assert.match(message, /permanen/); confirm = callback; };
+    const submit = { textContent: 'Hapus permanen', disabled: false };
+    const form = {
+        action: '/siswa/593/dokumen/test/permanent',
+        dataset: { confirm: 'Hapus permanen dari Google Drive?' },
+        matches: () => true, reportValidity: () => true,
+        querySelector: (selector) => selector === '[type="submit"]' ? submit : null,
+        hasAttribute: (name) => name === 'data-permanent-delete',
+    };
+    root.listeners.submit({ target: form, preventDefault() {} });
+    assert.equal(requests.length, 1);
+    await confirm();
+    assert.equal(requests[1], form.action);
+    root.listeners.click({ target: { closest: (selector) => selector === '[data-student-document-reload]' ? {} : null } });
+    await new Promise(setImmediate);
+    assert.equal(new URL(requests[2]).searchParams.get('trash'), '1');
+});
 import { initializeStudentDocuments, initializeEmployeeDocuments, studentDocumentResponse, syncStudentDocumentName } from '../../resources/js/student-documents.js';
 
 function jsonResponse(status, body, contentType = 'application/json') {
@@ -65,7 +91,7 @@ function page(t, response, { search = '?tab=dokumen', hash = '', context = 'stud
         },
     };
     globalThis.fetch = async (url) => { requests.push(url); return response; };
-    return { status, content, retry, tab, profileTab, historyCalls, requests };
+    return { status, content, retry, tab, profileTab, historyCalls, requests, root };
 }
 
 test('hides the bordered status region after loading so an empty pill cannot remain above the table', async (t) => {

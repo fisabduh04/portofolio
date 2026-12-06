@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ForceDeleteDokumenRequest;
 use App\Http\Requests\IndexDokumenRequest;
 use App\Http\Requests\SearchDokumenOwnerRequest;
 use App\Http\Requests\StoreDokumenRequest;
@@ -186,11 +187,30 @@ class DokumenController extends Controller
     {
         Gate::authorize('restore', $dokumen);
         DB::transaction(function () use ($dokumen): void {
-            $dokumen->forceFill(['deleted_by' => null])->restore();
+            $current = Dokumen::withTrashed()->whereKey($dokumen->id)->lockForUpdate()->firstOrFail();
+            Gate::authorize('restore', $current);
+            $current->forceFill(['deleted_by' => null])->restore();
         });
         Log::info('Dokumen dipulihkan', ['document_id' => $dokumen->id, 'actor_id' => $request->user()->id]);
 
         return to_route('dokumen.index', ['trash' => 1])->with('success', 'Dokumen berhasil dipulihkan.');
+    }
+
+    public function forceDelete(ForceDeleteDokumenRequest $request, Dokumen $dokumen, DokumenStorage $storage): RedirectResponse
+    {
+        try {
+            $storage->permanentlyDelete($dokumen);
+        } catch (ValidationException|\Illuminate\Auth\Access\AuthorizationException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            Log::warning('Hapus permanen dokumen belum terkonfirmasi', ['document_id' => $dokumen->id, 'actor_id' => $request->user()->id, 'exception_type' => $exception::class]);
+            $message = 'Penghapusan permanen belum dapat dikonfirmasi. Catatan tetap di Sampah. Periksa koneksi dan berkas Google Drive sebelum mencoba kembali.';
+
+            return to_route('dokumen.index', ['trash' => 1])->with('error', $message);
+        }
+        Log::info('Dokumen dihapus permanen', ['document_id' => $dokumen->id, 'actor_id' => $request->user()->id]);
+
+        return to_route('dokumen.index', ['trash' => 1])->with('success', 'Dokumen dihapus permanen dari aplikasi dan Google Drive.');
     }
 
     public function recover(Dokumen $dokumen, DokumenStorage $storage): RedirectResponse

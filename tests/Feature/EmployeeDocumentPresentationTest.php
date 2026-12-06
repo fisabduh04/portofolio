@@ -15,6 +15,32 @@ use Illuminate\Support\ViewErrorBag;
 
 uses(Illuminate\Foundation\Testing\TestCase::class);
 
+it('shows permanent deletion only to active administrators viewing trash with a confirmation form', function (string $role, bool $active, bool $trash, bool $visible) {
+    $employee = Pegawai::factory()->make(['id' => 593]);
+    $document = Dokumen::factory()->make(['id' => 42, 'public_id' => '00000000-0000-4000-8000-000000000042', 'created_at' => now(), 'deleted_at' => $trash ? now() : null]);
+    $document->setRelation('uploader', null);
+    $this->actingAs(User::factory()->make(['id' => 1, 'role' => $role, 'is_active' => $active]));
+
+    $html = view('components.document-actions', ['document' => $document, 'employee' => $employee, 'trash' => $trash])->render();
+
+    if ($visible) {
+        expect($html)->toContain('data-permanent-delete', 'confirm_permanent', 'data-employee-document-action', 'tidak dapat dibatalkan', 'Hapus permanen');
+        $dom = new DOMDocument;
+        @$dom->loadHTML($html);
+        $xpath = new DOMXPath($dom);
+        expect($xpath->query('//form[@data-permanent-delete][@data-confirm]//input[@name="_method"][@value="DELETE"]'))->toHaveCount(1);
+        expect($xpath->query('//form[@data-permanent-delete]//input[@name="_token"]'))->toHaveCount(1);
+    } else {
+        expect($html)->not->toContain('data-permanent-delete');
+    }
+})->with([
+    'admin trash' => ['admin', true, true, true],
+    'admin active' => ['admin', true, false, false],
+    'inactive admin' => ['admin', false, true, false],
+    'operator' => ['operator', true, true, false],
+    'employee' => ['guru', true, true, false],
+]);
+
 beforeEach(function () {
     DB::shouldReceive('connection')->never();
     DB::shouldReceive('getConnections')->andReturn([]);

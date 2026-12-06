@@ -235,16 +235,36 @@ class GoogleDriveClient
         return $contents;
     }
 
-    private function verifyPrivate(string $id, string $accountId, ?string $token = null, bool $folder = false): void
+    public function permanentlyDelete(string $id): void
+    {
+        if (! $this->connected()) {
+            throw new RuntimeException('Hubungkan akun Google Drive dahulu.');
+        }
+        $connection = $this->connection();
+        $this->verifyPrivate($connection['folder_id'], $connection['account_id'], folder: true);
+        $metadata = $this->verifyPrivate($id, $connection['account_id'], allowTrashed: true);
+        if (! in_array($metadata['mimeType'] ?? null, ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true)) {
+            throw new RuntimeException('Hapus permanen hanya diizinkan untuk berkas dokumen, bukan folder.');
+        }
+        $response = $this->request('DELETE', 'files/'.$this->safeId($id));
+        if (! in_array($response->status(), [200, 204], true)) {
+            throw new RuntimeException('Penghapusan berkas Google Drive belum dapat dikonfirmasi.');
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function verifyPrivate(string $id, string $accountId, ?string $token = null, bool $folder = false, bool $allowTrashed = false): array
     {
         $meta = $this->request('GET', 'files/'.$this->safeId($id), [
             'fields' => 'id,shared,trashed,mimeType,owners(permissionId)',
         ], token: $token)->json();
-        if (($meta['id'] ?? null) !== $id || ($meta['shared'] ?? false) || ($meta['trashed'] ?? false)
+        if (($meta['id'] ?? null) !== $id || ($meta['shared'] ?? false) || (! $allowTrashed && ($meta['trashed'] ?? false))
             || ($meta['owners'][0]['permissionId'] ?? null) !== $accountId
             || ($folder && ($meta['mimeType'] ?? null) !== 'application/vnd.google-apps.folder')) {
             throw new RuntimeException('Berkas dan folder arsip harus privat, tetap dimiliki akun terhubung, dan tidak berada di sampah Google Drive.');
         }
+
+        return $meta;
     }
 
     private function safeId(string $id): string
@@ -269,6 +289,8 @@ class GoogleDriveClient
                 $response = $client->get($url, $data);
             } elseif ($method === 'PATCH') {
                 $response = $client->patch($url, $data);
+            } elseif ($method === 'DELETE') {
+                $response = $client->delete($url);
             } else {
                 $response = $client->post($url, $data);
             }

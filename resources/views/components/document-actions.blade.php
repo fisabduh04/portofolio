@@ -11,6 +11,16 @@
             @csrf
             <x-btn type="submit" icon="export" variant="ghost" size="sm" aria-label="Pulihkan dokumen" title="Pulihkan dokumen"><span class="sr-only">Pulihkan</span></x-btn>
         </form>
+        @can('forceDelete', $document)
+            <form method="POST" action="{{ route($prefix.'force-delete', $parameters) }}" @if($student) data-student-document-action @elseif($employee) data-employee-document-action @endif
+                data-permanent-delete
+                @if($student || $employee) data-confirm="Hapus permanen dokumen ini dari aplikasi dan Google Drive? Tindakan ini tidak dapat dibatalkan."
+                @else data-document-confirm="Hapus permanen dokumen ini dari aplikasi dan Google Drive? Tindakan ini tidak dapat dibatalkan." @endif>
+                @csrf @method('DELETE')
+                <input type="hidden" name="confirm_permanent" value="1">
+                <x-btn type="submit" icon="trash" color="red" variant="ghost" size="sm" aria-label="Hapus permanen dokumen" title="Hapus permanen dari aplikasi dan Google Drive"><span class="sr-only">Hapus permanen</span></x-btn>
+            </form>
+        @endcan
     @else
         @if($document->status === 'ready')
             <x-btn icon="eye" variant="ghost" size="sm" aria-label="Pratinjau dokumen" title="Pratinjau dokumen"

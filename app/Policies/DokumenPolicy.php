@@ -41,7 +41,7 @@ class DokumenPolicy
 
     public function forceDelete(User $user, Dokumen $dokumen): bool
     {
-        return false;
+        return $this->viewAny($user) && $dokumen->trashed();
     }
 
     private function employeeAccess(User $user, Dokumen $dokumen): bool

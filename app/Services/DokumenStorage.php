@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Dokumen;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -73,6 +75,25 @@ class DokumenStorage
         }
 
         return $this->drive->download($dokumen->storage_file_id, $dokumen->size_bytes, $dokumen->sha256);
+    }
+
+    public function permanentlyDelete(Dokumen $dokumen): void
+    {
+        DB::transaction(function () use ($dokumen): void {
+            $current = Dokumen::withTrashed()->whereKey($dokumen->id)->lockForUpdate()->first();
+            if ($current === null || ! $current->trashed()) {
+                throw ValidationException::withMessages(['document' => 'Dokumen sudah berubah. Muat ulang Sampah sebelum menghapus permanen.']);
+            }
+            Gate::authorize('forceDelete', $current);
+            if ($current->disk !== 'google_drive') {
+                throw new RuntimeException('Penyimpanan dokumen tidak dikenali.');
+            }
+            // Hapus catatan hanya sesudah Drive mengonfirmasi; transaksi ini tidak dapat membatalkan penghapusan di Drive.
+            $this->drive->permanentlyDelete($current->storage_file_id);
+            if (! $current->forceDelete()) {
+                throw new RuntimeException('Catatan dokumen belum dapat dihapus. Periksa hasil penghapusan sebelum mencoba kembali.');
+            }
+        });
     }
 
     /** @return array{string, string, string} */

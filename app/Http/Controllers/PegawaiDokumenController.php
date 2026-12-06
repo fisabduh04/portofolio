@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ForceDeleteDokumenRequest;
 use App\Http\Requests\IndexPegawaiDokumenRequest;
 use App\Http\Requests\StorePegawaiDokumenRequest;
 use App\Http\Requests\UpdatePegawaiDokumenRequest;
@@ -68,11 +69,30 @@ class PegawaiDokumenController extends Controller
     {
         Gate::authorize('restore', $document);
         DB::transaction(function () use ($document): void {
-            $document->forceFill(['deleted_by' => null])->restore();
+            $current = Dokumen::withTrashed()->whereKey($document->id)->lockForUpdate()->firstOrFail();
+            Gate::authorize('restore', $current);
+            $current->forceFill(['deleted_by' => null])->restore();
         });
         Log::info('Dokumen pegawai dipulihkan', ['document_id' => $document->id, 'actor_id' => $request->user()->id]);
 
         return $this->listing($pegawai, $drive, message: 'Dokumen berhasil dipulihkan.');
+    }
+
+    public function forceDelete(ForceDeleteDokumenRequest $request, Pegawai $pegawai, Dokumen $document, DokumenStorage $storage, GoogleDriveClient $drive): JsonResponse
+    {
+        try {
+            $storage->permanentlyDelete($document);
+        } catch (ValidationException|\Illuminate\Auth\Access\AuthorizationException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            Log::warning('Hapus permanen dokumen belum terkonfirmasi', ['document_id' => $document->id, 'actor_id' => $request->user()->id, 'exception_type' => $exception::class]);
+            $message = 'Penghapusan permanen belum dapat dikonfirmasi. Catatan tetap di Sampah. Periksa koneksi dan berkas Google Drive sebelum mencoba kembali.';
+
+            return response()->json(['message' => $message], 503);
+        }
+        Log::info('Dokumen dihapus permanen', ['document_id' => $document->id, 'actor_id' => $request->user()->id]);
+
+        return $this->listing($pegawai, $drive, trash: true, message: 'Dokumen dihapus permanen dari aplikasi dan Google Drive.');
     }
 
     public function recover(Pegawai $pegawai, Dokumen $document, DokumenStorage $storage, GoogleDriveClient $drive): JsonResponse
