@@ -5,6 +5,7 @@
         ['name' => 'Harian', 'href' => route('absensi.harian.index', ['date' => $date])],
         ['name' => 'Input ' . ucfirst($type), 'href' => '#'],
     ]" />
+    <x-attendance.method-nav :type="$type" :date="$date" />
 
     <form action="{{ route('absensi.harian.store') }}" method="POST" enctype="multipart/form-data" id="absensiForm">
         @csrf

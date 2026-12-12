@@ -18,6 +18,10 @@
                         Tambah
                     </a>
 
+                    @can('manage-data-master')
+                        <a href="{{ route('barcode-cards.index') }}" class="inline-flex min-h-11 items-center rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-700 dark:text-blue-300">Kartu Siswa / QR</a>
+                    @endcan
+
                     <!-- Bulk Delete (Hidden by default) -->
                     <button id="bulk-delete-btn" data-modal-target="popup-modal-bulk" data-modal-toggle="popup-modal-bulk" class="hidden inline-flex items-center px-4 py-2 text-sm font-medium text-red-700 transition-colors bg-white border border-red-200 rounded-base hover:bg-red-50 focus:ring-4 focus:ring-red-100 dark:bg-gray-800 dark:text-red-400 dark:border-red-900 dark:hover:bg-gray-700 dark:focus:ring-gray-700 shadow-sm animate-fade-in">
                         <svg class="w-4 h-4 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">

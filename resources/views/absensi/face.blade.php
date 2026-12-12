@@ -4,6 +4,9 @@
         ['name' => $mode === 'mapel' ? 'Presensi Guru Mapel' : 'Guru Piket', 'href' => $mode === 'mapel' ? route('jadwal.presensiHarian') : route('absensi.piket')],
         ['name' => 'Absensi Wajah', 'href' => '#'],
     ]" />
+    @if($mode === 'piket')
+        <x-attendance.method-nav active="face" :type="$type" :date="$date" />
+    @endif
     <section data-face-attendance data-endpoint="{{ route('face-attendance.store') }}" data-mode="{{ $mode }}" data-jadwal="{{ $jadwal?->id }}" data-type="{{ $type }}" class="mt-5 space-y-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-sm leading-6 text-gray-500 dark:text-gray-400">{{ $mode === 'mapel' ? $jadwal->kelas->kelas.' · '.$jadwal->mapel->mapel : 'Semua kelas · '.($type === 'masuk' ? 'Presensi masuk' : 'Presensi pulang') }}</p>

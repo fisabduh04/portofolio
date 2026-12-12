@@ -191,6 +191,8 @@ class AbsensiController extends Controller
                     ],
                     [
                         'status' => $data['status'],
+                        'scan_method' => 'manual',
+                        'scanner_device' => null, 'scanner_user_id' => null, 'scanned_at' => null,
                         'keterangan' => $data['keterangan'] ?? null,
                     ]
                 );
@@ -416,6 +418,8 @@ class AbsensiController extends Controller
                     ],
                     [
                         'status' => $data['status'],
+                        'scan_method' => 'manual',
+                        'scanner_device' => null, 'scanner_user_id' => null, 'scanned_at' => null,
                         'keterangan' => $data['keterangan'] ?? null,
                     ]
                 );

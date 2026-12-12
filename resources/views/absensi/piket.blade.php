@@ -5,7 +5,13 @@
         ['name' => 'Guru Piket', 'href' => route('absensi.piket')],
     ]" />
 
+    <x-attendance.method-nav />
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
+            <a href="{{ route('barcode-attendance.index') }}" class="rounded-2xl border border-blue-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <span class="text-xs font-semibold text-blue-700 dark:text-blue-300">Kartu siswa · Semua kelas</span>
+                <h3 class="my-3 text-xl font-bold text-gray-900 dark:text-white">Scan Barcode</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Pindai QR untuk masuk atau pulang. Antrean tersimpan di HP dan disinkronkan otomatis.</p>
+            </a>
             <a href="{{ route('face-attendance.index', ['mode' => 'piket']) }}" class="rounded-2xl border border-blue-200 bg-white p-6 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800">
                 <span class="inline-block rounded-lg bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">Kamera · Semua kelas</span>
                 <h3 class="mb-2 mt-4 text-xl font-bold text-gray-900 dark:text-white">Absensi Wajah</h3>

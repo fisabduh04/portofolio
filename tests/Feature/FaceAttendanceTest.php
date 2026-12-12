@@ -34,6 +34,7 @@ function faceAttendanceFixture(): array
 {
     $year = Tahun::factory()->create(['isActive' => 1]);
     $schedule = Jadwal::factory()->create(['tahun_id' => $year->id, 'hari' => 'Kamis', 'mulai' => '09:00:00', 'akhir' => '11:00:00']);
+    $schedule->pegawai->update(['email' => fake()->unique()->safeEmail()]);
     $actor = User::factory()->create(['role' => 'guru', 'is_active' => 1, 'pegawai_id' => $schedule->pegawai_id]);
     $student = Siswa::factory()->create();
     KelasSiswa::create(['siswa_id' => $student->id, 'kelas_id' => $schedule->kelas_id, 'tahun_id' => $year->id, 'ket' => 'aktif']);
@@ -171,7 +172,7 @@ it('does not match faces belonging to another class', function () {
 
 it('allows a duty teacher to scan another class into the daily manual logbook', function (string $type, string $status) {
     [$actor, $schedule, $student, $payload] = faceAttendanceFixture();
-    $dutyTeacher = Pegawai::factory()->create();
+    $dutyTeacher = Pegawai::factory()->create(['email' => fake()->unique()->safeEmail()]);
     $actor->update(['pegawai_id' => $dutyTeacher->id]);
     JadwalPiket::create(['pegawai_id' => $dutyTeacher->id, 'tahun_id' => $schedule->tahun_id, 'hari' => 'Kamis']);
     $logbook = Logbook::create(['jadwal_id' => $schedule->id, 'kelas_id' => $schedule->kelas_id, 'pegawai_id' => $dutyTeacher->id, 'kategori' => 'piket_'.$type, 'tanggal' => '2026-10-01', 'catatan' => 'Tetap']);
@@ -291,7 +292,7 @@ it('repairs only explicitly selected legacy face checkout records and preserves 
 
 it('rejects teachers outside their schedule or duty assignment', function (string $mode) {
     [$actor, $schedule, $student, $payload] = faceAttendanceFixture();
-    $actor->update(['pegawai_id' => Pegawai::factory()->create()->id]);
+    $actor->update(['pegawai_id' => Pegawai::factory()->create(['email' => fake()->unique()->safeEmail()])->id]);
     $payload['mode'] = $mode;
 
     $this->actingAs($actor)->postJson(route('face-attendance.store'), $payload)->assertForbidden();

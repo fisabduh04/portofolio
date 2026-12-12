@@ -31,7 +31,7 @@ class AbsensiReportController extends Controller
         $listMapel = Mapel::all();
 
         if ($view == 'detail') {
-            $query = Logbook::with(['jadwal.pegawai', 'jadwal.mapel', 'kelas', 'pegawai', 'absensis']);
+            $query = Logbook::with(['jadwal.pegawai', 'jadwal.mapel', 'kelas', 'pegawai', 'absensis.siswa:id,nama,nipd']);
 
             if ($filterKelasId) {
                 $query->where('kelas_id', $filterKelasId);

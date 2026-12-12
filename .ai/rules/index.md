@@ -20,4 +20,5 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Http/Controllers/SiswaFaceController.php, app/Console/Commands/PruneInactiveFaceSamples.php, resources/js/siswa-face-enrollment.js, resources/views/siswa/face-enrollment.blade.php | .ai/rules/siswa.md |
 | app/Livewire/Tahun/** | .ai/rules/tahun.md |
 | tests/** | .ai/rules/tests.md |
+| app/Services/Barcode*, app/Http/Controllers/Barcode*, app/Http/Requests/*Barcode*, public/js/mobile-barcode-scanner.js, resources/views/**/barcode*.blade.php | .ai/rules/views.md |
 | resources/views/walikelas/** | .ai/rules/walikelas.md |

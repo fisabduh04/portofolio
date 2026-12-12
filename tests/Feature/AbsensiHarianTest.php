@@ -33,6 +33,7 @@ beforeEach(function () {
         'database/migrations/2024_05_04_110500_create_absensis_table.php',
         'database/migrations/2024_05_12_055121_create_kelas_siswas_table.php',
         'database/migrations/2026_01_28_031755_create_jadwal_pikets_table.php',
+        'database/migrations/2026_12_12_155459_add_barcode_metadata_and_unique_identity_to_absensis_table.php',
     ], '--no-interaction' => true])->assertExitCode(0);
 });
 
@@ -46,7 +47,8 @@ function dailyAttendanceContext(string $className = 'X DKV'): array
     $year = Tahun::factory()->create(['isActive' => true]);
     $kelas = Kelas::factory()->create(['kelas' => $className]);
     $jadwal = Jadwal::factory()->create(['tahun_id' => $year->id, 'kelas_id' => $kelas->id, 'hari' => 'Senin']);
-    $user = User::factory()->create(['role' => 'guru', 'is_active' => true, 'pegawai_id' => Pegawai::factory()->create()->id]);
+    $jadwal->pegawai->update(['email' => fake()->unique()->safeEmail()]);
+    $user = User::factory()->create(['role' => 'guru', 'is_active' => true, 'pegawai_id' => Pegawai::factory()->create(['email' => fake()->unique()->safeEmail()])->id]);
     JadwalPiket::create(['pegawai_id' => $user->pegawai_id, 'tahun_id' => $year->id, 'hari' => 'Senin']);
     $student = Siswa::factory()->create();
     DB::table('kelas_siswas')->insert(['siswa_id' => $student->id, 'kelas_id' => $kelas->id, 'tahun_id' => $year->id]);
@@ -204,7 +206,7 @@ test('management can select a date without a duty assignment', function (string 
 test('teachers without an active duty assignment cannot enter daily attendance', function (bool $activeYear) {
     ['user' => $user, 'jadwal' => $jadwal] = dailyAttendanceContext();
     if ($activeYear) {
-        $user->update(['pegawai_id' => Pegawai::factory()->create()->id]);
+        $user->update(['pegawai_id' => Pegawai::factory()->create(['email' => fake()->unique()->safeEmail()])->id]);
     } else {
         $jadwal->tahun->update(['isActive' => false]);
     }

@@ -116,6 +116,7 @@ class FaceAttendanceService
             $attendance = $existing ?? Absensi::create([
                 'logbook_id' => $logbook->id, 'siswa_id' => $student->id,
                 'status' => 'Hadir',
+                'scan_method' => 'face',
                 'keterangan' => 'Presensi wajah '.$scanTime,
             ]);
             $hasFaceTime = preg_match('/\APresensi wajah ([0-2][0-9]:[0-5][0-9]:[0-5][0-9])\z/', $attendance->keterangan ?? '', $storedTime) === 1;

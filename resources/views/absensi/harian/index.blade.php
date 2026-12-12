@@ -4,6 +4,7 @@
         ['name' => 'Presensi', 'href' => '#'],
         ['name' => 'Harian', 'href' => route('absensi.harian.index')],
     ]" />
+    <x-attendance.method-nav :date="$date" :type="request('type', 'masuk')" />
 
     <form action="{{ route('absensi.harian.index') }}" method="GET" class="flex flex-wrap items-center gap-3 mt-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
         <label for="date" class="text-sm font-medium text-gray-700 dark:text-gray-300">Tanggal presensi:</label>

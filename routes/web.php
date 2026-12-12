@@ -6,6 +6,8 @@ use App\Http\Controllers\AbsensiPegawaiReportController;
 use App\Http\Controllers\AbsensiReportController;
 use App\Http\Controllers\AttendanceRuleController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\BarcodeAttendanceController;
+use App\Http\Controllers\BarcodeCardController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\FaceAttendanceController;
@@ -193,6 +195,9 @@ Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
         Route::get('/absensi/harian/create', [AbsensiController::class, 'createHarian'])->name('absensi.harian.create');
         Route::post('/absensi/harian', [AbsensiController::class, 'storeHarian'])->name('absensi.harian.store');
 
+        Route::get('/absensi/barcode', [BarcodeAttendanceController::class, 'index'])->name('barcode-attendance.index');
+        Route::get('/absensi/barcode/students', [BarcodeAttendanceController::class, 'students'])->middleware('throttle:60,1,barcode-roster:')->name('barcode-attendance.students');
+        Route::post('/absensi/store-batch', [BarcodeAttendanceController::class, 'storeBatch'])->middleware('throttle:360,1,barcode-batch:')->name('barcode-attendance.store-batch');
         Route::resource('absensi', AbsensiController::class);
         Route::get('/presensi-wajah', [FaceAttendanceController::class, 'index'])->name('face-attendance.index');
         Route::post('/presensi-wajah', [FaceAttendanceController::class, 'store'])->middleware('throttle:120,1,face-attendance:')->name('face-attendance.store');
@@ -214,6 +219,8 @@ Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
         Route::delete('/siswa/bulk-delete', [SiswaController::class, 'bulkDelete'])->name('siswa.bulkDelete');
         Route::get('exportsiswa', [SiswaController::class, 'export'])->name('exportsiswa');
         Route::post('importsiswa', [SiswaController::class, 'import'])->name('importsiswa');
+        Route::get('siswa/kartu-barcode', [BarcodeCardController::class, 'index'])->middleware('can:manage-data-master')->name('barcode-cards.index');
+        Route::get('siswa/kartu-barcode/cetak', [BarcodeCardController::class, 'print'])->middleware(['can:manage-data-master', 'throttle:20,1,barcode-cards:'])->name('barcode-cards.print');
         Route::resource('siswa', SiswaController::class);
         Route::post('siswa/{siswa}/wajah', [SiswaFaceController::class, 'store'])->middleware('throttle:10,1')->name('siswa.face.store');
         Route::delete('siswa/{siswa}/wajah', [SiswaFaceController::class, 'destroy'])->middleware('throttle:10,1')->name('siswa.face.destroy');

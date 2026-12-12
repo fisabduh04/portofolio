@@ -122,7 +122,17 @@
                         @endif
                     </td>
                     <td class="px-6 py-4 text-right">
-                        <a href="#" class="font-medium text-blue-600 dark:text-blue-500 hover:underline">Detail</a>
+                        <details class="min-w-64 text-left">
+                            <summary class="cursor-pointer font-semibold text-blue-600 dark:text-blue-400">Detail metode absensi</summary>
+                            <ul class="mt-3 space-y-3">
+                                @foreach($log->absensis as $entry)
+                                    <li><span class="font-semibold dark:text-white">{{ $entry->siswa?->nama ?? 'Siswa tidak tersedia' }}</span> · {{ $entry->status }}
+                                        <div>{{ $entry->scanMethodLabel() }} @if($entry->scanned_at) · {{ $entry->scanned_at->format('H:i:s') }} @endif</div>
+                                        @if($entry->scanner_device)<div class="break-all text-xs text-gray-500 dark:text-gray-400">Perangkat: {{ $entry->scanner_device }} · Operator ID: {{ $entry->scanner_user_id ?? '—' }}</div>@endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </details>
                     </td>
                 </tr>
                 @empty
