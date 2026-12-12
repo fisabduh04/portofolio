@@ -22,15 +22,16 @@ class BarcodeCardController extends Controller
     public function index(Request $request): View
     {
         $data = $request->validate([
-            'tahun_id' => ['sometimes', 'nullable', 'integer', 'exists:tahuns,id'],
+            'tahun_id' => ['sometimes', 'nullable', 'integer', 'exists:tahuns,id,isActive,1'],
             'kelas_id' => ['sometimes', 'nullable', 'integer', 'exists:kelas,id'],
-        ]);
-        $yearId = $data['tahun_id'] ?? Tahun::aktif()->orderByDesc('id')->value('id');
+        ], ['tahun_id.exists' => 'Pilih tahun ajaran/semester yang aktif.']);
+        $years = Tahun::aktif()->orderByDesc('id')->get();
+        $yearId = $data['tahun_id'] ?? $years->first()?->id;
         $classId = $data['kelas_id'] ?? null;
         $students = $yearId && $classId ? $this->students((int) $yearId, (int) $classId)->orderBy('nama')->paginate(200)->withQueryString() : null;
 
         return view('siswa.barcode-cards', [
-            'years' => Tahun::orderByDesc('id')->get(), 'classes' => Kelas::orderBy('kelas')->get(),
+            'years' => $years, 'classes' => Kelas::orderBy('kelas')->get(),
             'yearId' => $yearId, 'classId' => $classId, 'students' => $students,
         ]);
     }

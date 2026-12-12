@@ -1,3 +1,11 @@
+## Shared context across editors
+
+- At the start of a new session, read `PROJECT_CONTEXT.md` for the latest handoff. Treat it as a dated summary; verify current code and Git state before acting.
+- Read `SESSION_HISTORY.md` only when older context is needed. Search by topic and retrieve only the relevant session; do not load all transcripts.
+- Before ending a task that changes the project, update `PROJECT_CONTEXT.md` concisely with the result, verification actually performed, unresolved work, and relevant session ID. Do not include secrets or personal records.
+- Keep durable project decisions in `.ai/rules` through `record-rule` as required below; the handoff is a working summary, not a replacement for those rules.
+- Explain in Indonesian with concise reasons, following the learning preferences in the first four sections of `GEMINI.md`. Confirm installed package versions rather than relying on that file's historical version list.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 

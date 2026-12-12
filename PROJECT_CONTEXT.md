@@ -1,0 +1,82 @@
+# Konteks bersama proyek
+
+## Toolbar siswa dan persiapan push seluruh perubahan (12 Desember 2026)
+
+- Pengguna meminta push seluruh perubahan, lalu meminta merapikan toolbar Data Siswa. Toolbar sekarang memiliki tombol 44px dengan ikon/jarak/radius seragam, tombol Kartu QR, dua kolom di HP dan pencarian terpisah hingga layar lebar. Hook modal, bulk delete dan export dipertahankan. Tiga tes StudentToolbarTest lulus (13 assertions), build Vite dan Pint berhasil; visual browser fisik belum diperiksa karena tidak ada sesi browser terhubung.
+- Menambahkan ignore khusus `/debug.log`, `/cls`, `/reg` (artefak lokal yang sudah ada, tidak dihapus/tidak dipush). Petunjuk AGENTS.md, ringkasan konteks dan indeks sesi akan disertakan sesuai permintaan seluruh perubahan. Pemindaian pola credential pada dokumen tersebut tidak menemukan kecocokan.
+- Ada perubahan sidebar lama dari pengguna: menu Penggajian dikomentari sehingga tes RoleGateConsistencyTest untuk menu payroll gagal. Pertanyaan klarifikasi dikirim: tampilkan kembali sesuai hak akses atau tetap sembunyikan. Jangan mengubah pilihan itu tanpa jawaban; sidebar belum disertakan pada push perbaikan lain. Jangan menghapus/melonggarkan tes untuk menyembunyikan kegagalan ini.
+- Koreksi periode aktif dan toolbar siap di-commit/push pada `feature/absensi-qr-code`; status push diverifikasi setelah eksekusi. Sesi `01a2695c-1cf1-7412-a516-4327ef624b74`.
+
+## Koreksi periode kartu siswa (12 Desember 2026)
+
+- Atas koreksi pengguna, halaman generate/cetak QR hanya mengambil semua periode `Tahun::aktif()`, bukan periode historis. Filter tahun dan request cetak menolak tahun nonaktif dengan validasi backend, termasuk URL langsung/formulir lama. Tanpa periode aktif, tampilkan pilihan kosong yang jelas; jangan beralih ke tahun nonaktif.
+- Perubahan di BarcodeCardController, PrintBarcodeCardsRequest, view kartu dan tes terkait; aturan dicatat melalui Boost RecordRule. Verifikasi: tiga tes periode terkait lulus (19 assertions); Pint dan diff diperiksa. Tidak ada migrasi, perubahan data sekolah atau perubahan JavaScript. Koreksi ini masih lokal, belum di-commit/push; commit fitur sebelumnya tetap `ab3f6ed` di remote. Perubahan sidebar/AGENTS.md yang sudah ada tetap dipertahankan.
+- Sesi: `01a2695c-1cf1-7412-a516-4327ef624b74`.
+
+## Implementasi barcode piket (12 Desember 2026)
+
+- Branch aktif `feature/absensi-qr-code`; fitur di-commit sebagai `ab3f6ed` (feat: add modular QR card attendance with persistent batch sync) dan berhasil dipush ke `origin/feature/absensi-qr-code`, dengan upstream terpasang. Belum merge ke main atau deploy Hostinger. Perubahan AGENTS.md/sidebar dan file lokal yang sudah ada tetap dipertahankan di luar commit. Verifikasi push: respons remote sukses dan perbandingan HEAD/upstream; tidak mengulang tes karena tidak ada perubahan implementasi sesudah verifikasi sebelumnya.
+- Modul terpisah: BarcodeSecurityService (NIPD + HMAC 128 bit), BarcodeAttendanceService, BarcodeAttendanceController, BarcodeCardController, Form Requests, view barcode/kartu, serta `public/js/mobile-barcode-scanner.js`. JavaScript wajah/enrollment/model tidak diubah. BaconQrCode 3.0.3 sudah terpasang; fallback ZXing 0.21.3 beserta lisensi disimpan lokal, dimuat hanya jika detektor QR bawaan tidak tersedia. Tidak mengubah dependensi Composer/npm.
+- Menu pilihan Manual/Wajah/Barcode pada piket dan halaman terkait; kartu melalui tombol Kartu Siswa / QR di Data Siswa. Generate/cetak hanya operator/admin/kepala aktif, maksimal 200 kartu/batch dengan validasi kelas/periode. Kartu menggunakan foto profil; pemindaian tidak mengambil foto bukti.
+- Scan hanya piket hari ini (masuk/pulang), akun aktif terhubung pegawai dan berwenang. Antrean localStorage terpisah per operator, satu key per scan, UUID perangkat, cooldown 60 detik, batch maksimal 20 dengan jitter/backoff, ETag roster, serta pengakuan/rejeksi per item. Scan offline yang belum terkirim harus disinkronkan pada hari yang sama; pergantian hari ditolak, tidak dibukukan diam-diam ke hari baru.
+- Hasil tetap memakai absensis/logbooks bersama manual/wajah, kunci kelas berurutan dan unique (logbook_id,siswa_id). Status sebelumnya dipertahankan pada scan ulang. Metadata metode/perangkat/operator/waktu tersedia pada rekap tampilan Detail. Data lama tanpa sumber yang jelas berlabel Belum diketahui; manual/wajah baru menulis metadata sumber secara eksplisit.
+- Migrasi khusus `2026_12_12_155459_add_barcode_metadata_and_unique_identity_to_absensis_table` sudah berhasil pada database lokal (batch 14): menambah metadata dan indeks; tidak membuat tabel baru atau mengubah data kehadiran. Migrasi berhenti sebelum perubahan jika terdapat duplikasi lama; rollback mempertahankan indeks FK MySQL yang dapat tergantikan indeks unik. Hosting belum dimigrasi/deploy.
+- Verifikasi: tes fitur barcode/kartu/migrasi serta integrasi wajah-barcode-manual lulus; 93 tes regresi PHP lama lulus secara gabungan (92 pada run awal, satu fixture email diperbaiki dan dites ulang). Fixture pegawai pada tes absensi disesuaikan agar memiliki email valid; dua suite migrasi parsial menambahkan migrasi barcode. 69 tes JS terkait lulus secara gabungan (termasuk 14 barcode); build Vite, cache Blade, Pint, pemeriksaan route/schema dan diff berhasil. Pengujian menggunakan database MySQL acak terisolasi; tidak membuat data absensi uji di database sekolah.
+- Batas verifikasi: tidak ada browser terhubung; kamera Chrome Android/Safari iOS, kartu cetak fisik, dan beban 1.000 scan/5 menit di Hostinger belum diuji. Tidak menjanjikan feedback <30ms atau query <20ms. Untuk uji HP gunakan HTTPS yang dipercaya perangkat, periode/penempatan aktif dan jadwal kelas hari ini; mulai online, lalu uji offline, scan ulang, dua HP dan rekap Detail.
+- Keputusan modularitas/akses/dedup/antrean dicatat melalui tool Boost RecordRule ke `.ai/rules/views.md` dan indeksnya. Sesi: `01a2695c-1cf1-7412-a516-4327ef624b74`.
+
+## Persiapan absensi QR code (12 Desember 2026)
+
+- Atas permintaan pengguna, `feature/dokumen-siswa-v2` sudah di-merge fast-forward ke `main` pada `691a812`, lalu kembali ke `feature/absensi-qr-code`. Ketiga branch menunjuk commit yang sama saat verifikasi. Push `main` ke GitHub berhasil (`01f7362..691a812`); `origin/main` sudah diperbarui. Branch QR belum dipush. ID sesi aktif tidak tersedia; verifikasi berupa respons push sukses dan pemeriksaan branch/status Git, tanpa tes aplikasi tambahan.
+- Perubahan lokal `AGENTS.md` dan sidebar disimpan sementara melalui stash lalu dipulihkan tanpa konflik; file untracked tetap ada. Verifikasi Git dilakukan; tes aplikasi tidak diulang karena merge hanya memajukan pointer ke kode fitur yang sama, tanpa resolusi konflik atau perubahan implementasi.
+- Branch aktif `feature/absensi-qr-code`, dibuat dari `feature/dokumen-siswa-v2` pada commit `691a812`.
+- Arahan pengguna: kode fitur QR code dipisahkan dari absensi manual dan wajah. Implementasi dan rincian alur QR belum dimulai/disepakati.
+- Perubahan lokal sebelumnya tetap dipertahankan; tidak melakukan commit atau push.
+- Verifikasi: pembuatan branch berhasil dan status Git diperiksa. Tes aplikasi tidak dijalankan karena tidak ada perubahan kode aplikasi.
+- ID sesi aktif tidak tersedia dari alat sesi ini. Langkah berikutnya: sepakati alur penggunaan QR sebelum implementasi.
+
+Diperbarui: 6 Desember 2026 (Asia/Jakarta). Ringkasan kerja yang dapat dibaca dari Zed maupun VS Code. Periksa ulang keadaan aktual; laporan sesi lama bukan bukti kondisi sekarang.
+
+## Proyek dan preferensi
+
+- Folder: `C:\laragon\www\portofolio`. Aplikasi Laravel untuk administrasi sekolah, termasuk absensi siswa/pegawai, pengenalan wajah, dan dokumen siswa.
+- Pengguna belajar coding melalui proyek ini. Gunakan bahasa Indonesia, jelaskan alasan dan langkah praktis secara singkat. Preferensi belajar ada di bagian 1-4 `GEMINI.md`; aturan proyek utama ada di `AGENTS.md` dan `.ai/rules/index.md`.
+- Pengguna sering berpindah Zed dan VS Code, ingin konteks berlanjut tanpa membaca seluruh riwayat setiap kali.
+
+## Keadaan yang diperiksa saat penulisan
+
+- Branch: `feature/dokumen-siswa-v2`.
+- Commit lokal terakhir: `4b5f4b5` — `fix: include document owner in download filenames`.
+- Sebelum pekerjaan konteks ini sudah ada perubahan pada `resources/views/components/layout/sidebar.blade.php` dan file untracked `cls`, `debug.log`, `reg`. Isi dan tujuan perubahan tersebut belum diperiksa; jangan menganggapnya hasil pekerjaan konteks ini.
+- Codex CLI terpasang versi `0.174.0`. Gunakan `codex.cmd` di PowerShell karena `codex.ps1` diblokir execution policy pada mesin ini.
+
+## Hasil riwayat yang relevan
+
+- Sesi `01a200f6-ff3d-7cd2-af11-53beafa5754a` melaporkan nama unduhan dokumen mengikuti pola nama-dokumen_nama-pemilik.pdf, tujuh tes lulus, dan commit `4b5f4b5` dipush. Status remote/deployment belum diperiksa ulang pada pekerjaan konteks ini.
+- Sesi `01a18032-0342-7023-8dcf-3b7794001f22` melaporkan pembaruan dependensi dan hasil audit saat itu. Jangan menganggap versi maupun audit tersebut masih mutakhir; periksa lockfile dan audit saat tugas membutuhkannya.
+- Pembahasan keanggotaan absensi kelas ada di sesi `01a1e319-23b4-7d12-89ae-92348263d933`. Keanggotaan menggunakan kelas dan periode dari jadwal; baca kode/tes terkini sebelum melanjutkan topik ini.
+- Indeks 55 sesi utama Codex lokal ada di `SESSION_HISTORY.md`. Ini indeks judul/ID, bukan ringkasan lengkap seluruh percakapan. Riwayat agen lain atau riwayat khusus Zed belum diimpor.
+
+## Pekerjaan konteks ini
+
+- Menambahkan petunjuk membaca handoff pada `AGENTS.md`, ringkasan ini, dan indeks sesi lokal. Tidak mengubah kode aplikasi atau konfigurasi global editor.
+- Sesi percakapan ini: `01a2444d-c624-78e3-b0d0-5cb1299265af`.
+- Lanjutkan percakapan ini dari terminal Zed/VS Code: `codex.cmd resume 01a2444d-c624-78e3-b0d0-5cb1299265af`.
+- Untuk sesi baru: jalankan `codex.cmd` lalu minta membaca `AGENTS.md` dan `PROJECT_CONTEXT.md`. Cari `SESSION_HISTORY.md` hanya jika konteks lama dibutuhkan.
+- Jika memakai agen panel Zed yang berbeda, minta agen itu membaca kedua file tersebut. Riwayat percakapannya tidak otomatis menyatu dengan Codex CLI.
+- Setelah tugas berikutnya, perbarui ringkasan ini dengan hasil dan langkah tersisa. Indeks sesi merupakan snapshot; sesi baru tidak otomatis ditambahkan.
+
+## Hapus permanen dokumen (6 Desember 2026)
+
+- Branch tetap `feature/dokumen-siswa-v2`. Menambahkan ikon Hapus permanen dari Sampah arsip, siswa, dan pegawai, khusus admin aktif dengan modal konfirmasi yang sudah ada. Hapus biasa dan Pulihkan tetap tersedia seperti sebelumnya.
+- Server memeriksa ulang status Sampah dengan row lock, menolak folder/berkas dengan kepemilikan atau akses yang tidak sesuai, menghapus satu berkas berdasarkan ID tersimpan melalui Drive API, kemudian menghapus catatan database setelah respons sukses. Tidak ada migrasi atau perubahan konfigurasi rahasia.
+- Verifikasi: 80 tes PHP terkait lulus (penghapusan, presentasi dokumen, folder Drive, preview, dan pemulihan siswa/pegawai); 10 tes JavaScript lulus; Pint dan build Vite berhasil. Hanya database khusus `portofolio_testing`; Google Drive disimulasikan. Penghapusan berkas Google asli dan klik browser belum diuji.
+- Batas transaksi: penghapusan Drive tidak bisa dibatalkan oleh rollback MySQL. Respons jaringan ambigu atau kegagalan database sesudah Drive berhasil memerlukan pemeriksaan sebelum mencoba ulang; catatan dipertahankan saat kegagalan, respons 404 tidak dianggap bukti sukses.
+- Commit `691a812` (feat: permanently delete trashed documents from Google Drive) berhasil dipush ke `origin/feature/dokumen-siswa-v2`. Pembaruan Hostinger cukup pull branch dan membersihkan route/view cache; aset build disertakan. Jangan menjalankan migrasi, seeder, atau mengubah `.env` untuk fitur ini. Deployment Hostinger masih dilakukan pengguna.
+- ID sesi aktif tidak tersedia dari alat sesi ini; sesi riwayat fitur sebelumnya: `01a200f6-ff3d-7cd2-af11-53beafa5754a`. Perubahan AGENTS.md, sidebar, serta file lokal yang sudah ada sebelum tugas tetap dipertahankan dan tidak disertakan ke commit fitur.
+
+## Verifikasi dan pekerjaan tersisa
+
+- Versi dan opsi resume CLI sudah diperiksa langsung melalui `codex.cmd --version` dan `codex.cmd resume --help`.
+- Penyimpanan sesi lokal dibaca secara read-only. Tidak ada tes aplikasi dijalankan karena perubahan hanya dokumentasi.
+- Pengguna perlu menjalankan perintah resume dari terminal Zed. Pembukaan sesi interaktif di Zed belum diuji dari sini.

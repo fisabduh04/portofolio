@@ -67,3 +67,40 @@ it('blocks inactive accounts and unauthenticated card requests', function () {
     $actor = User::factory()->create(['role' => 'admin', 'is_active' => 0]);
     $this->actingAs($actor)->get(route('barcode-cards.index'))->assertRedirect(route('login'));
 });
+
+it('lists every active period and defaults to the latest active period only', function () {
+    $actor = User::factory()->create(['role' => 'operator', 'is_active' => 1]);
+    $first = Tahun::factory()->create(['isActive' => 1]);
+    $second = Tahun::factory()->create(['isActive' => 1]);
+    Tahun::factory()->create(['isActive' => 0]);
+
+    $this->actingAs($actor)->get(route('barcode-cards.index'))->assertOk()
+        ->assertViewHas('years', fn ($years) => $years->modelKeys() === [$second->id, $first->id])
+        ->assertViewHas('yearId', $second->id);
+    $this->get(route('barcode-cards.index', ['tahun_id' => $first->id]))->assertOk()->assertViewHas('yearId', $first->id);
+});
+
+it('refuses inactive periods in listing and printing including a previously opened form', function () {
+    $actor = User::factory()->create(['role' => 'operator', 'is_active' => 1]);
+    $year = Tahun::factory()->create(['isActive' => 1]);
+    $class = Kelas::factory()->create();
+    $student = Siswa::factory()->create();
+    KelasSiswa::create(['siswa_id' => $student->id, 'kelas_id' => $class->id, 'tahun_id' => $year->id, 'ket' => 'aktif']);
+    $filters = ['tahun_id' => $year->id, 'kelas_id' => $class->id];
+    $this->actingAs($actor)->get(route('barcode-cards.index', $filters))->assertOk()->assertSee($student->nama);
+    $year->update(['isActive' => 0]);
+
+    $this->getJson(route('barcode-cards.index', $filters))->assertUnprocessable()->assertInvalid(['tahun_id' => 'Pilih tahun ajaran/semester yang aktif.']);
+    $this->getJson(route('barcode-cards.print', [...$filters, 'siswa_ids' => [$student->id]]))->assertUnprocessable()->assertInvalid(['tahun_id' => 'Pilih tahun ajaran/semester yang aktif.']);
+    $this->assertDatabaseHas('kelas_siswas', ['siswa_id' => $student->id, 'tahun_id' => $year->id]);
+});
+
+it('shows an empty state when no period is active without falling back to historical data', function () {
+    $actor = User::factory()->create(['role' => 'operator', 'is_active' => 1]);
+    Tahun::factory()->create(['isActive' => 0]);
+
+    $this->actingAs($actor)->get(route('barcode-cards.index'))->assertOk()
+        ->assertViewHas('years', fn ($years) => $years->isEmpty())
+        ->assertViewHas('yearId', null)->assertViewHas('students', null)
+        ->assertSee('Tidak ada periode aktif');
+});

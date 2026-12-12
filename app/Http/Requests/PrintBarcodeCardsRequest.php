@@ -23,7 +23,7 @@ class PrintBarcodeCardsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tahun_id' => ['required', 'integer', 'exists:tahuns,id'],
+            'tahun_id' => ['required', 'integer', 'exists:tahuns,id,isActive,1'],
             'kelas_id' => ['required', 'integer', 'exists:kelas,id'],
             'siswa_ids' => ['required', 'array', 'min:1', 'max:200'],
             'siswa_ids.*' => ['required', 'integer', 'distinct'],
@@ -33,6 +33,6 @@ class PrintBarcodeCardsRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['siswa_ids.required' => 'Pilih setidaknya satu siswa.', 'siswa_ids.max' => 'Cetak maksimal 200 kartu dalam satu batch.'];
+        return ['tahun_id.exists' => 'Pilih tahun ajaran/semester yang aktif.', 'siswa_ids.required' => 'Pilih setidaknya satu siswa.', 'siswa_ids.max' => 'Cetak maksimal 200 kartu dalam satu batch.'];
     }
 }

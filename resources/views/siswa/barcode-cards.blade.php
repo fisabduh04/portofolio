@@ -7,7 +7,7 @@
         <form method="GET" class="flex flex-wrap items-end gap-3">
             <label class="text-sm text-gray-700 dark:text-gray-200">Tahun ajaran / semester
                 <select name="tahun_id" required class="mt-1 block rounded-lg border-gray-300 bg-white text-gray-900 dark:bg-gray-700 dark:text-white">
-                    @foreach($years as $year)<option value="{{ $year->id }}" @selected((int)$yearId === $year->id)>{{ $year->tahun }} · {{ $year->semester }}</option>@endforeach
+                    @forelse($years as $year)<option value="{{ $year->id }}" @selected((int)$yearId === $year->id)>{{ $year->tahun }} · {{ $year->semester }}</option>@empty<option value="">Tidak ada periode aktif</option>@endforelse
                 </select>
             </label>
             <label class="text-sm text-gray-700 dark:text-gray-200">Kelas

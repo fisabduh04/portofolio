@@ -8,39 +8,44 @@
     <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-base shadow-sm mt-4">
         <div class="p-4 sm:p-6">
             <!-- Top Controls -->
-            <div class="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between">
+            <div class="mb-6 flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between" aria-label="Toolbar data siswa">
                 <!-- Actions Logic -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('siswa.create') }}" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white transition-colors bg-blue-600 rounded-base hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 shadow-sm hover:shadow-md">
-                        <svg class="w-4 h-4 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center" role="group" aria-label="Aksi data siswa">
+                    <a href="{{ route('siswa.create') }}" class="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-base border border-transparent bg-blue-600 px-3 text-sm font-medium leading-5 text-white shadow-sm transition-colors hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 sm:px-4 dark:focus:ring-blue-800">
+                        <svg class="size-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
                         </svg>
                         Tambah
                     </a>
 
                     @can('manage-data-master')
-                        <a href="{{ route('barcode-cards.index') }}" class="inline-flex min-h-11 items-center rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-700 dark:text-blue-300">Kartu Siswa / QR</a>
+                        <a href="{{ route('barcode-cards.index') }}" title="Generate dan cetak kartu siswa" class="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-base border border-gray-300 bg-white px-3 text-sm font-medium leading-5 text-gray-700 shadow-sm transition-colors hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-100 sm:px-4 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                            <svg class="size-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path stroke-linecap="round" d="M15 15h3v3h3m-6 3h3m3-9v3M12 3v3m0 6h3M3 12h3m3 0h3v6"/>
+                            </svg>
+                            <span>Kartu QR</span>
+                        </a>
                     @endcan
 
                     <!-- Bulk Delete (Hidden by default) -->
-                    <button id="bulk-delete-btn" data-modal-target="popup-modal-bulk" data-modal-toggle="popup-modal-bulk" class="hidden inline-flex items-center px-4 py-2 text-sm font-medium text-red-700 transition-colors bg-white border border-red-200 rounded-base hover:bg-red-50 focus:ring-4 focus:ring-red-100 dark:bg-gray-800 dark:text-red-400 dark:border-red-900 dark:hover:bg-gray-700 dark:focus:ring-gray-700 shadow-sm animate-fade-in">
-                        <svg class="w-4 h-4 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                    <button id="bulk-delete-btn" type="button" data-modal-target="popup-modal-bulk" data-modal-toggle="popup-modal-bulk" class="hidden inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-base border border-red-200 bg-white px-3 text-sm font-medium leading-5 text-red-700 shadow-sm transition-colors hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-100 sm:px-4 dark:border-red-900 dark:bg-gray-800 dark:text-red-400 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                        <svg class="size-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z"/>
                         </svg>
-                        Hapus (<span id="selected-count">0</span>)
+                        <span>Hapus (<span id="selected-count">0</span>)</span>
                     </button>
 
                      <!-- Import -->
-                     <button data-modal-target="small-modal" data-modal-toggle="small-modal" class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 transition-colors bg-white border border-gray-300 rounded-base hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 shadow-sm">
-                        <svg class="w-4 h-4 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                     <button type="button" data-modal-target="small-modal" data-modal-toggle="small-modal" class="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-base border border-gray-300 bg-white px-3 text-sm font-medium leading-5 text-gray-700 shadow-sm transition-colors hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-100 sm:px-4 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                        <svg class="size-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
                         </svg>
                         Import
                     </button>
                     
                     <!-- Dynamic Export Button -->
-                    <a id="export-btn" href="{{ route('exportsiswa') }}" class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 transition-all duration-200 bg-white border border-gray-300 rounded-base hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 shadow-sm">
-                         <svg class="w-4 h-4 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <a id="export-btn" href="{{ route('exportsiswa') }}" class="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-base border border-gray-300 bg-white px-3 text-sm font-medium leading-5 text-gray-700 shadow-sm transition-colors hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-100 sm:px-4 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                         <svg class="size-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                         </svg>
                         <span id="export-text">Export</span>
@@ -48,15 +53,16 @@
                 </div>
 
                 <!-- Search -->
-                <form method="GET" action="{{ route('siswa.index') }}" class="relative w-full sm:w-64 lg:w-96 group">
+                <form method="GET" action="{{ route('siswa.index') }}" class="group relative w-full 2xl:w-80 2xl:shrink-0" role="search">
+                    <label for="student-search" class="sr-only">Cari siswa</label>
                     <input type="hidden" name="perPage" value="{{ request('perPage', 10) }}">
                     <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                         <svg class="w-5 h-5 text-gray-500 dark:text-gray-400 group-focus-within:text-blue-500 transition-colors" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
                         </svg>
                     </div>
-                    <input type="search" name="search" value="{{ request('search') }}"
-                           class="block w-full p-2.5 pl-10 text-sm text-gray-900 border border-gray-300 rounded-base bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 transition-all" 
+                    <input id="student-search" type="search" name="search" value="{{ request('search') }}"
+                           class="block h-11 w-full rounded-base border border-gray-300 bg-gray-50 py-2 pl-10 pr-3 text-sm text-gray-900 transition-colors focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500"
                            placeholder="Cari Nama, NISN, NIPD..." required />
                 </form>
             </div>

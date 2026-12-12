@@ -28,6 +28,9 @@ yarn-error.log
 /factories - Copy
 
 # File lokal: log, skrip debug, dan backup
+/debug.log
+/cls
+/reg
 /temp_log.txt
 /test_rekap.php
 /php.bak
