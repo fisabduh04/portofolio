@@ -5,7 +5,7 @@
 - Pengguna meminta push seluruh perubahan, lalu meminta merapikan toolbar Data Siswa. Toolbar sekarang memiliki tombol 44px dengan ikon/jarak/radius seragam, tombol Kartu QR, dua kolom di HP dan pencarian terpisah hingga layar lebar. Hook modal, bulk delete dan export dipertahankan. Tiga tes StudentToolbarTest lulus (13 assertions), build Vite dan Pint berhasil; visual browser fisik belum diperiksa karena tidak ada sesi browser terhubung.
 - Menambahkan ignore khusus `/debug.log`, `/cls`, `/reg` (artefak lokal yang sudah ada, tidak dihapus/tidak dipush). Petunjuk AGENTS.md, ringkasan konteks dan indeks sesi akan disertakan sesuai permintaan seluruh perubahan. Pemindaian pola credential pada dokumen tersebut tidak menemukan kecocokan.
 - Ada perubahan sidebar lama dari pengguna: menu Penggajian dikomentari sehingga tes RoleGateConsistencyTest untuk menu payroll gagal. Pertanyaan klarifikasi dikirim: tampilkan kembali sesuai hak akses atau tetap sembunyikan. Jangan mengubah pilihan itu tanpa jawaban; sidebar belum disertakan pada push perbaikan lain. Jangan menghapus/melonggarkan tes untuk menyembunyikan kegagalan ini.
-- Koreksi periode aktif dan toolbar siap di-commit/push pada `feature/absensi-qr-code`; status push diverifikasi setelah eksekusi. Sesi `01a2695c-1cf1-7412-a516-4327ef624b74`.
+- Koreksi periode aktif, toolbar, petunjuk AGENTS dan konteks/index sesi sudah di-commit sebagai `20defd6` dan berhasil dipush ke `origin/feature/absensi-qr-code` (respons remote sukses). Hanya perubahan sidebar yang tertinggal sambil menunggu klarifikasi menu Penggajian. Log/artefak lokal diabaikan, tidak dihapus. Belum merge/deploy Hostinger. Sesi `01a2695c-1cf1-7412-a516-4327ef624b74`.
 
 ## Koreksi periode kartu siswa (12 Desember 2026)
 
