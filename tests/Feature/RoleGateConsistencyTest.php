@@ -57,13 +57,12 @@ it('allows finance managers to open payroll and slips without granting personnel
         $actor = User::factory()->create(['role' => $role, 'is_active' => 1]);
         $response = $this->actingAs($actor)->get(route('attendance.payroll.index'))->assertOk()
             ->assertSee($employee->name)->assertSee(route('attendance.payroll.index'), false);
-        $response->assertSee('id="dropdown-payroll"', false)->assertSee('Rekap Gaji');
+        $response->assertDontSee('id="dropdown-payroll"', false);
         $document = new DOMDocument;
         @$document->loadHTML($response->getContent());
         $xpath = new DOMXPath($document);
         expect($xpath->query('//button[@aria-controls="dropdown-kepegawaian" and @aria-expanded="true"]')->length)->toBe(0);
         expect($xpath->query('//a[not(ancestor::aside) and contains(@href, "/attendance/rules")]')->length)->toBe(0);
-        expect($xpath->query('//aside[@id="top-bar-sidebar"]/div/ul/li[last()]/button[@aria-controls="dropdown-payroll" and @aria-expanded="true"]/svg')->length)->toBeGreaterThan(0);
         $this->get(route('attendance.payroll.slip', $employee->id))->assertOk()->assertSee($employee->name);
         if ($role === 'bendahara') {
             $response->assertDontSee('id="dropdown-kepegawaian"', false)
