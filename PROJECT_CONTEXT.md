@@ -3,7 +3,7 @@
 ## Ringkas pilihan kelas wajah piket (13 Desember 2026)
 
 - Atas persetujuan pengguna, label dropdown menjadi Kelas dan placeholder Pilih kelas, dengan bantuan Hanya menampilkan siswa pada periode aktif. Opsi menampilkan nama kelas saja jika hanya satu periode aktif; jika beberapa periode aktif, tahun/semester tetap ditampilkan untuk membedakan. Nilai opsi tetap pasangan kelas/periode; validasi dan pencocokan tidak berubah.
-- Verifikasi: dua tes tampilan bersyarat lulus (10 assertions), 48 tes JavaScript terkait lulus, Pint dan build Vite berhasil; aset hasil build diperbarui. Tidak ada uji visual browser/HP. Perubahan ini masih lokal, belum commit/push. ID sesi aktif tidak tersedia.
+- Verifikasi: dua tes tampilan bersyarat lulus (10 assertions), 48 tes JavaScript terkait lulus, Pint dan build Vite berhasil; aset hasil build diperbarui. Tidak ada uji visual browser/HP. Perubahan di-commit sebagai `9a802c1` dan berhasil dipush ke `origin/fix/deteksi-wajah` atas permintaan pengguna. Tes tidak diulang karena implementasi tidak berubah sesudah verifikasi. Hosting belum dikonfirmasi menarik pembaruan label ini. ID sesi aktif tidak tersedia.
 - Output SSH terbaru pengguna mengonfirmasi hosting sudah beralih ke `fix/deteksi-wajah` pada `abc439e`. Output Composer/cache/up untuk deployment tersebut belum dikirim, jadi penyelesaian deployment dan fungsi browser belum dikonfirmasi.
 
 ## Pilihan cakupan wajah piket (13 Desember 2026)
