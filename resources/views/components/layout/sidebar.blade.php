@@ -131,6 +131,16 @@
 
 
 
+                @can('manage-buku-tamu')
+                    <li>
+                        <a href="{{ route('buku-tamu.index') }}" @if(request()->routeIs('buku-tamu.*')) aria-current="page" @endif
+                            class="flex items-center px-2 py-1.5 rounded-base group {{ request()->routeIs('buku-tamu.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">
+                            <svg class="size-5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4Zm0 12h16M8 8h8m-8 4h5" /></svg>
+                            <span class="ms-3">Buku Tamu</span>
+                        </a>
+                    </li>
+                @endcan
+
                 @can('view-kepegawaian')
                     <!-- Menu Kepegawaian Baru -->
                     <li>

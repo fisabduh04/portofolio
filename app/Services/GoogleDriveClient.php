@@ -151,6 +151,18 @@ class GoogleDriveClient
         });
     }
 
+    public function uploadGuestPhoto(string $id, string $name, string $contents): void
+    {
+        if (! $this->connected()) {
+            throw new RuntimeException('Hubungkan akun Google Drive dahulu.');
+        }
+        $connection = $this->connection();
+        $root = $this->safeId($connection['folder_id']);
+        $this->verifyPrivate($root, $connection['account_id'], folder: true);
+        $folder = $this->archiveFolder($root, 'Buku Tamu Sekolah', 'buku-tamu', $connection['account_id']);
+        $this->upload($id, $name, 'image/jpeg', $contents, $folder);
+    }
+
     private function queryValue(string $value): string
     {
         return str_replace(['\\', "'"], ['\\\\', "\\'"], $value);

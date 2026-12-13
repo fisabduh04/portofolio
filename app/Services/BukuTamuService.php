@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\BukuTamu;
+use App\Models\Pegawai;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class BukuTamuService
+{
+    public function __construct(private BukuTamuPhotoStorage $photos) {}
+
+    public function issueKey(Request $request): string
+    {
+        $key = (string) Str::uuid();
+        $keys = array_filter($request->session()->get('buku_tamu_keys', []), fn (int $issued): bool => $issued >= now()->subHours(2)->timestamp);
+        $keys[$key] = now()->timestamp;
+        $request->session()->put('buku_tamu_keys', array_slice($keys, -10, null, true));
+
+        return $key;
+    }
+
+    /** @param array<string, mixed> $data */
+    public function store(array $data, ?User $actor, ?UploadedFile $file): BukuTamu
+    {
+        if ($actor) {
+            Gate::forUser($actor)->authorize('manage-buku-tamu');
+        }
+
+        return Cache::lock('buku-tamu-submit-'.$data['submission_key'], 300)->block(3, function () use ($data, $actor, $file): BukuTamu {
+            $existing = BukuTamu::where('submission_key', $data['submission_key'])->first();
+            if ($existing) {
+                return $existing;
+            }
+            $contents = $file ? $this->photos->normalize($file) : null;
+            $visit = DB::transaction(function () use ($data, $actor, $file): BukuTamu {
+                $visit = new BukuTamu($this->editableData($data));
+                $visit->forceFill(['submission_key' => $data['submission_key'], 'sumber' => $actor ? 'petugas' : 'mandiri',
+                    'status' => $actor ? 'diterima' : 'menunggu', 'created_by' => $actor?->id,
+                    'received_by' => $actor?->id, 'datang_at' => now(), 'diterima_at' => $actor ? now() : null,
+                    'consent_at' => now(), 'photo_consent_at' => $file ? now() : null, 'photo_status' => $file ? 'uploading' : null]);
+                $visit->save();
+                $visit->logs()->create(['user_id' => $actor?->id, 'action' => 'dibuat', 'created_at' => now()]);
+
+                return $visit;
+            });
+            if ($contents !== null) {
+                $this->photos->store($visit, $contents);
+            }
+            Log::info('Kunjungan buku tamu dicatat', ['visit_id' => $visit->public_id, 'source' => $visit->sumber, 'actor_id' => $actor?->id]);
+
+            return $visit;
+        });
+    }
+
+    /** @param array<string, mixed> $data */
+    private function editableData(array $data): array
+    {
+        $fields = Arr::only($data, BukuTamu::EDITABLE);
+        if (! empty($fields['pegawai_id'])) {
+            $pegawai = Pegawai::whereKey($fields['pegawai_id'])->whereRaw('LOWER(TRIM(aktif)) = ?', ['aktif'])->first();
+            if (! $pegawai) {
+                throw ValidationException::withMessages(['pegawai_id' => 'Pegawai tujuan tidak aktif atau tidak tersedia.']);
+            }
+            $fields['tujuan'] = $pegawai->name;
+        }
+
+        return $fields;
+    }
+
+    /** @param array<string, mixed> $data */
+    public function update(BukuTamu $visit, array $data, User $actor): void
+    {
+        Gate::forUser($actor)->authorize('manage-buku-tamu');
+        DB::transaction(function () use ($visit, $data, $actor): void {
+            $current = BukuTamu::whereKey($visit->id)->lockForUpdate()->firstOrFail();
+            if ($current->version !== (int) $data['version']) {
+                throw ValidationException::withMessages(['version' => 'Data sudah diperbarui petugas lain. Muat ulang sebelum mengoreksi.']);
+            }
+            $before = $current->only(BukuTamu::EDITABLE);
+            $current->fill($this->editableData($data));
+            $changes = [];
+            foreach (array_keys($current->getDirty()) as $field) {
+                $changes[$field] = ['before' => $before[$field] ?? null, 'after' => $current->{$field}];
+            }
+            if ($changes !== []) {
+                $current->version++;
+                $current->save();
+                $current->logs()->create(['user_id' => $actor->id, 'action' => 'dikoreksi', 'changes' => $changes, 'created_at' => now()]);
+            }
+        });
+    }
+
+    public function transition(BukuTamu $visit, User $actor, string $status): void
+    {
+        Gate::forUser($actor)->authorize('manage-buku-tamu');
+        DB::transaction(function () use ($visit, $actor, $status): void {
+            $current = BukuTamu::whereKey($visit->id)->lockForUpdate()->firstOrFail();
+            if ($current->status === $status) {
+                return;
+            }
+            $expected = $status === 'diterima' ? 'menunggu' : 'diterima';
+            if ($current->status !== $expected || ! in_array($status, ['diterima', 'selesai'], true)) {
+                throw ValidationException::withMessages(['status' => 'Status kunjungan sudah berubah. Muat ulang halaman.']);
+            }
+            $current->forceFill(['status' => $status, 'version' => $current->version + 1,
+                $status === 'diterima' ? 'diterima_at' : 'keluar_at' => now(),
+                $status === 'diterima' ? 'received_by' : 'completed_by' => $actor->id])->save();
+            $current->logs()->create(['user_id' => $actor->id, 'action' => $status, 'created_at' => now()]);
+        });
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function filtered(array $filters): Builder
+    {
+        return BukuTamu::query()->whereBetween('datang_at', [$filters['start_date'].' 00:00:00', $filters['end_date'].' 23:59:59'])
+            ->when($filters['kategori'] ?? null, fn (Builder $query, string $value) => $query->where('kategori', $value))
+            ->when($filters['status'] ?? null, fn (Builder $query, string $value) => $query->where('status', $value))
+            ->when($filters['search'] ?? null, fn (Builder $query, string $value) => $query->where(fn (Builder $query) => $query
+                ->where('nama', 'like', '%'.$value.'%')->orWhere('asal', 'like', '%'.$value.'%')->orWhere('tujuan', 'like', '%'.$value.'%')))
+            ->orderByDesc('datang_at')->orderByDesc('id');
+    }
+}

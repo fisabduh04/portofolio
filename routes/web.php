@@ -8,6 +8,7 @@ use App\Http\Controllers\AttendanceRuleController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\BarcodeAttendanceController;
 use App\Http\Controllers\BarcodeCardController;
+use App\Http\Controllers\BukuTamuController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\FaceAttendanceController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PegawaiDokumenController;
 use App\Http\Controllers\PegawaiIzinController;
 use App\Http\Controllers\PegawaiWajibHadirController;
+use App\Http\Controllers\PublicBukuTamuController;
 use App\Http\Controllers\SekolahController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\SiswaDokumenController;
@@ -47,7 +49,26 @@ Route::get('/', function () {
 });
 
 // Grup Keamanan
+Route::get('kunjungan-sekolah', [PublicBukuTamuController::class, 'create'])->middleware('throttle:60,1')->name('buku-tamu.public.create');
+Route::post('kunjungan-sekolah', [PublicBukuTamuController::class, 'store'])->middleware('throttle:buku-tamu-public')->name('buku-tamu.public.store');
+
 Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
+
+    Route::prefix('buku-tamu')->name('buku-tamu.')->middleware('can:manage-buku-tamu')->group(function () {
+        Route::get('/', [BukuTamuController::class, 'index'])->name('index');
+        Route::get('tambah', [BukuTamuController::class, 'create'])->name('create');
+        Route::post('/', [BukuTamuController::class, 'store'])->middleware('throttle:20,1')->name('store');
+        Route::get('qr', [BukuTamuController::class, 'qr'])->name('qr');
+        Route::get('export', [BukuTamuController::class, 'export'])->middleware('throttle:5,1')->name('export');
+        Route::get('{bukuTamu}', [BukuTamuController::class, 'show'])->name('show');
+        Route::get('{bukuTamu}/edit', [BukuTamuController::class, 'edit'])->name('edit');
+        Route::put('{bukuTamu}', [BukuTamuController::class, 'update'])->name('update');
+        Route::post('{bukuTamu}/terima', [BukuTamuController::class, 'receive'])->name('receive');
+        Route::post('{bukuTamu}/selesai', [BukuTamuController::class, 'complete'])->name('complete');
+        Route::get('{bukuTamu}/foto', [BukuTamuController::class, 'photo'])->middleware('throttle:30,1')->name('photo');
+        Route::post('{bukuTamu}/foto', [BukuTamuController::class, 'addPhoto'])->middleware('throttle:5,1')->name('photo.store');
+        Route::post('{bukuTamu}/foto/periksa', [BukuTamuController::class, 'recoverPhoto'])->middleware('throttle:5,1')->name('photo.recover');
+    });
 
     Route::prefix('pegawai/{pegawai}/dokumen')->name('pegawai.dokumen.')->middleware('can:manageDocuments,pegawai')->scopeBindings()->group(function () {
         Route::get('/', [PegawaiDokumenController::class, 'index'])->name('index');

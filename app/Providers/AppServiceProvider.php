@@ -7,9 +7,12 @@ use App\Models\Jadwal;
 use App\Models\Sekolah;
 use App\Models\User;
 use App\Policies\UserPolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,6 +31,13 @@ class AppServiceProvider extends ServiceProvider
         // 1. Tetap jalankan registrasi policy dan paginator
         Gate::policy(User::class, UserPolicy::class);
         Paginator::useTailwind();
+
+        Gate::define('manage-buku-tamu', fn (User $user): bool => $user->is_active && $user->isManagement());
+        RateLimiter::for('buku-tamu-public', fn (Request $request): array => [
+            Limit::perMinute(5)->by('guestbook-ip:'.$request->ip()),
+            Limit::perDay(100)->by('guestbook-day:'.$request->ip()),
+            Limit::perMinute(60)->by('guestbook-global'),
+        ]);
 
         // --- Definisi Akses Menu (Gates) ---
         Gate::define('view-kepegawaian', function (User $user): bool {
@@ -88,7 +98,6 @@ class AppServiceProvider extends ServiceProvider
         // 2. Optimasi: Hanya jalankan query jika aplikasi TIDAK sedang berjalan di terminal (CLI/Migration)
         // Ini mencegah error saat Anda menjalankan 'php artisan migrate' di server baru
         if (! $this->app->runningInConsole()) {
-
 
             // 3. Gunakan Cache agar tidak membebani database di SETIAP refresh halaman
             $sekolah = Cache::remember('global_sekolah_data', now()->addHours(4), function () {
