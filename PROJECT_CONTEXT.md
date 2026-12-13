@@ -1,5 +1,11 @@
 # Konteks bersama proyek
 
+## Gabungkan rilis QR dan wajah ke main (13 Desember 2026)
+
+- Atas permintaan pengguna, setelah fetch GitHub dan memastikan working tree bersih, `main` dimajukan fast-forward dari `691a812` ke `fix/deteksi-wajah` pada `ec817ee`, tanpa konflik. Fitur QR, cakupan wajah piket dan label kelas ringkas kini termasuk di main. Branch aktif lokal main; branch fitur lama dipertahankan. Catatan ini menyertai push main yang diminta pengguna; periksa Git untuk hash akhir dan status remote.
+- Verifikasi merge: main sebelumnya sama dengan origin/main dan merupakan ancestor branch fix; fast-forward berhasil. Tidak mengulang tes karena kode identik dengan rilis yang sudah diverifikasi (hasil rinci di bawah), tanpa resolusi konflik/perubahan implementasi. Tidak mengubah database lokal. ID sesi aktif tidak tersedia.
+- Hosting belum dikonfirmasi pindah ke main; output terakhir menunjukkan fix/deteksi-wajah pada abc439e. Arahkan hosting fetch, maintenance, switch main dan pull --ff-only, Composer install lalu cache ulang dan up. Migrasi QR sudah sukses di hosting berdasarkan output sebelumnya; perpindahan ini tidak membutuhkan migrasi baru. Branch Buku Tamu belum dibuat; berikutnya buat dari main bila diminta.
+
 ## Ringkas pilihan kelas wajah piket (13 Desember 2026)
 
 - Atas persetujuan pengguna, label dropdown menjadi Kelas dan placeholder Pilih kelas, dengan bantuan Hanya menampilkan siswa pada periode aktif. Opsi menampilkan nama kelas saja jika hanya satu periode aktif; jika beberapa periode aktif, tahun/semester tetap ditampilkan untuk membedakan. Nilai opsi tetap pasangan kelas/periode; validasi dan pencocokan tidak berubah.
