@@ -21,7 +21,7 @@ class BukuTamu extends Model
 
     protected $fillable = self::EDITABLE;
 
-    protected $hidden = ['submission_key', 'photo_file_id', 'photo_sha256'];
+    protected $hidden = ['submission_key', 'photo_file_id', 'photo_sha256', 'signature_file_id', 'signature_sha256'];
 
     protected static function booted(): void
     {
@@ -33,7 +33,8 @@ class BukuTamu extends Model
     protected function casts(): array
     {
         return ['datang_at' => 'datetime', 'diterima_at' => 'datetime', 'keluar_at' => 'datetime',
-            'consent_at' => 'datetime', 'photo_consent_at' => 'datetime', 'jumlah_orang' => 'integer', 'version' => 'integer'];
+            'consent_at' => 'datetime', 'photo_consent_at' => 'datetime', 'signature_consent_at' => 'datetime',
+            'jumlah_orang' => 'integer', 'version' => 'integer'];
     }
 
     public function getRouteKeyName(): string

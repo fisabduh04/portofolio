@@ -40,6 +40,10 @@ class StoreBukuTamuRequest extends FormRequest
             'consent' => ['required', 'accepted'],
             'photo_consent' => [Rule::excludeIf(! $this->hasFile('foto')), 'required', 'accepted'],
             'foto' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=2048,max_height=2048'],
+            'signature' => ['nullable', 'string', 'max:100000'],
+            'signature_consent' => [Rule::excludeIf(! filled($this->input('signature'))), 'required', 'accepted'],
+            'signature_file_id' => ['prohibited'], 'signature_status' => ['prohibited'], 'signature_size' => ['prohibited'],
+            'signature_sha256' => ['prohibited'], 'signature_consent_at' => ['prohibited'],
             'website' => ['nullable', 'string', 'max:0'],
             'status' => ['prohibited'], 'sumber' => ['prohibited'], 'created_by' => ['prohibited'],
             'received_by' => ['prohibited'], 'completed_by' => ['prohibited'], 'datang_at' => ['prohibited'],
@@ -75,6 +79,8 @@ class StoreBukuTamuRequest extends FormRequest
             'telepon.regex' => 'Nomor telepon tidak valid.', 'consent.*' => 'Konfirmasikan pemberitahuan penggunaan data kunjungan.',
             'photo_consent.*' => 'Foto hanya boleh diunggah dengan sepengetahuan dan persetujuan tamu.',
             'foto.*' => 'Foto harus JPG, PNG atau WebP, maksimal 2 MB dan 2048 × 2048 piksel.',
+            'signature.*' => 'Tanda tangan tidak valid. Hapus lalu gambar ulang.',
+            'signature_consent.*' => 'Pastikan tamu menyetujui penyimpanan tanda tangannya.',
             '*.prohibited' => 'Kolom internal ditentukan oleh sistem.', 'website.*' => 'Formulir tidak valid.',
         ];
     }

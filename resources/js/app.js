@@ -1,4 +1,11 @@
 import './bootstrap';
+import { initializeGuestbookSignatures } from './guestbook-signature';
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initializeGuestbookSignatures(), { once: true });
+} else {
+    initializeGuestbookSignatures();
+}
 let documentUploadModule;
 async function loadDocumentUploadModals(root = document) {
     const component = await (documentUploadModule ??= import('./document-upload-modal'));

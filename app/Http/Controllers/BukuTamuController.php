@@ -10,6 +10,7 @@ use App\Models\BukuTamu;
 use App\Models\Pegawai;
 use App\Services\BukuTamuPhotoStorage;
 use App\Services\BukuTamuService;
+use App\Services\BukuTamuSignatureStorage;
 use App\Services\GoogleDriveClient;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
@@ -46,8 +47,8 @@ class BukuTamuController extends Controller
     {
         $visit = $service->store($request->validated(), $request->user(), $request->file('foto'));
 
-        return redirect()->route('buku-tamu.show', $visit)->with('success', $visit->photo_status === 'failed'
-            ? 'Kunjungan tersimpan. Unggahan foto gagal; periksa dokumentasi pada halaman ini.' : 'Kunjungan berhasil dicatat.');
+        return redirect()->route('buku-tamu.show', $visit)->with('success', $visit->photo_status === 'failed' || $visit->signature_status === 'failed'
+            ? 'Kunjungan tersimpan. Sebagian dokumentasi gagal diunggah; periksa statusnya pada halaman ini.' : 'Kunjungan berhasil dicatat.');
     }
 
     public function show(BukuTamu $bukuTamu): Response
@@ -136,6 +137,38 @@ class BukuTamuController extends Controller
         });
 
         return back()->with('success', 'Foto di Drive telah diverifikasi dan tersedia kembali.');
+    }
+
+    public function signature(BukuTamu $bukuTamu, BukuTamuSignatureStorage $signatures): Response
+    {
+        abort_unless($bukuTamu->signature_status === 'ready', 404);
+        try {
+            $contents = $signatures->download($bukuTamu);
+        } catch (RuntimeException) {
+            abort(503, 'Dokumentasi tanda tangan belum dapat diambil dari Drive. Coba lagi nanti.');
+        }
+
+        return response($contents)->header('Content-Type', 'image/png')
+            ->header('Cache-Control', 'private, no-store')->header('X-Content-Type-Options', 'nosniff')
+            ->header('Content-Disposition', 'inline; filename="tanda-tangan-kunjungan.png"');
+    }
+
+    public function recoverSignature(Request $request, BukuTamu $bukuTamu, BukuTamuSignatureStorage $signatures): RedirectResponse
+    {
+        try {
+            $signatures->download($bukuTamu);
+        } catch (RuntimeException) {
+            return back()->with('error', 'Tanda tangan belum dapat diverifikasi. Catatan kunjungan tetap tersimpan; periksa koneksi atau berkas Drive.');
+        }
+        DB::transaction(function () use ($bukuTamu, $request): void {
+            $visit = BukuTamu::whereKey($bukuTamu->id)->lockForUpdate()->firstOrFail();
+            if ($visit->signature_status !== 'ready') {
+                $visit->forceFill(['signature_status' => 'ready'])->save();
+                $visit->logs()->create(['user_id' => $request->user()->id, 'action' => 'tanda_tangan_diverifikasi', 'created_at' => now()]);
+            }
+        });
+
+        return back()->with('success', 'Tanda tangan di Drive telah diverifikasi dan tersedia kembali.');
     }
 
     public function qr(): Response

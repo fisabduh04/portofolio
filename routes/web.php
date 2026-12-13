@@ -68,6 +68,8 @@ Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
         Route::get('{bukuTamu}/foto', [BukuTamuController::class, 'photo'])->middleware('throttle:30,1')->name('photo');
         Route::post('{bukuTamu}/foto', [BukuTamuController::class, 'addPhoto'])->middleware('throttle:5,1')->name('photo.store');
         Route::post('{bukuTamu}/foto/periksa', [BukuTamuController::class, 'recoverPhoto'])->middleware('throttle:5,1')->name('photo.recover');
+        Route::get('{bukuTamu}/tanda-tangan', [BukuTamuController::class, 'signature'])->middleware('throttle:30,1')->name('signature');
+        Route::post('{bukuTamu}/tanda-tangan/periksa', [BukuTamuController::class, 'recoverSignature'])->middleware('throttle:5,1')->name('signature.recover');
     });
 
     Route::prefix('pegawai/{pegawai}/dokumen')->name('pegawai.dokumen.')->middleware('can:manageDocuments,pegawai')->scopeBindings()->group(function () {

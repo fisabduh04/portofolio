@@ -20,9 +20,9 @@ class UpdateBukuTamuRequest extends StoreBukuTamuRequest
     public function rules(): array
     {
         $rules = parent::rules();
-        unset($rules['submission_key'], $rules['consent'], $rules['photo_consent'], $rules['foto'], $rules['website']);
+        unset($rules['submission_key'], $rules['consent'], $rules['photo_consent'], $rules['foto'], $rules['website'], $rules['signature_consent']);
 
-        return [...$rules, 'version' => ['required', 'integer', 'min:0'], 'foto' => ['prohibited']];
+        return [...$rules, 'version' => ['required', 'integer', 'min:0'], 'foto' => ['prohibited'], 'signature' => ['prohibited']];
     }
 
     public function after(): array

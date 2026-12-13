@@ -15,6 +15,7 @@
                 <p class="mt-2 break-all text-xs">Kode: {{ session('receipt') }}</p>
                 <p class="mt-2 text-sm leading-6">Silakan melapor kepada petugas untuk pemeriksaan dan arahan. Pengisian formulir bukan izin masuk. Saat pulang, lapor kembali untuk pencatatan jam keluar.</p>
                 @if(session('photo_warning'))<p class="mt-2 text-sm font-medium">Foto belum tersimpan. Kunjungan tetap tercatat; beri tahu petugas untuk memeriksa dokumentasinya.</p>@endif
+                @if(session('signature_warning'))<p class="mt-2 text-sm font-medium">Tanda tangan belum tersimpan. Kunjungan tetap tercatat; beri tahu petugas untuk memeriksa dokumentasinya.</p>@endif
             </section>
         @endif
         <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-8">

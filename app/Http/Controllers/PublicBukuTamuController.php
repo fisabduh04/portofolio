@@ -23,6 +23,7 @@ class PublicBukuTamuController extends Controller
         $visit = $service->store($request->validated(), null, $request->file('foto'));
 
         return redirect()->route('buku-tamu.public.create')->with('receipt', $visit->reference())
-            ->with('photo_warning', $visit->photo_status === 'failed');
+            ->with('photo_warning', $visit->photo_status === 'failed')
+            ->with('signature_warning', $visit->signature_status === 'failed');
     }
 }

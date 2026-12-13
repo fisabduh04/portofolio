@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 class BukuTamuService
 {
-    public function __construct(private BukuTamuPhotoStorage $photos) {}
+    public function __construct(private BukuTamuPhotoStorage $photos, private BukuTamuSignatureStorage $signatures) {}
 
     public function issueKey(Request $request): string
     {
@@ -43,12 +43,14 @@ class BukuTamuService
                 return $existing;
             }
             $contents = $file ? $this->photos->normalize($file) : null;
-            $visit = DB::transaction(function () use ($data, $actor, $file): BukuTamu {
+            $signature = filled($data['signature'] ?? null) ? $this->signatures->render($data['signature']) : null;
+            $visit = DB::transaction(function () use ($data, $actor, $file, $signature): BukuTamu {
                 $visit = new BukuTamu($this->editableData($data));
                 $visit->forceFill(['submission_key' => $data['submission_key'], 'sumber' => $actor ? 'petugas' : 'mandiri',
                     'status' => $actor ? 'diterima' : 'menunggu', 'created_by' => $actor?->id,
                     'received_by' => $actor?->id, 'datang_at' => now(), 'diterima_at' => $actor ? now() : null,
-                    'consent_at' => now(), 'photo_consent_at' => $file ? now() : null, 'photo_status' => $file ? 'uploading' : null]);
+                    'consent_at' => now(), 'photo_consent_at' => $file ? now() : null, 'photo_status' => $file ? 'uploading' : null,
+                    'signature_consent_at' => $signature !== null ? now() : null, 'signature_status' => $signature !== null ? 'uploading' : null]);
                 $visit->save();
                 $visit->logs()->create(['user_id' => $actor?->id, 'action' => 'dibuat', 'created_at' => now()]);
 
@@ -56,6 +58,9 @@ class BukuTamuService
             });
             if ($contents !== null) {
                 $this->photos->store($visit, $contents);
+            }
+            if ($signature !== null) {
+                $this->signatures->store($visit, $signature);
             }
             Log::info('Kunjungan buku tamu dicatat', ['visit_id' => $visit->public_id, 'source' => $visit->sumber, 'actor_id' => $actor?->id]);
 

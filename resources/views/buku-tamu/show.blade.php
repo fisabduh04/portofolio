@@ -51,6 +51,18 @@
                         </form>
                     @endif
                 </div>
+                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <h2 class="font-semibold">Tanda tangan tamu</h2>
+                    @if($visit->signature_status === 'ready')
+                        <img src="{{ route('buku-tamu.signature', $visit) }}" alt="Dokumentasi tanda tangan tamu" loading="lazy" class="mt-4 w-full rounded-lg border border-gray-200 bg-white">
+                    @elseif($visit->signature_status)
+                        <p class="mt-3 text-sm leading-6 text-amber-800 dark:text-amber-200">Tanda tangan belum tersedia. Status: {{ $visit->signature_status === 'failed' ? 'unggahan gagal' : 'unggahan belum dikonfirmasi' }}. Catatan kunjungan tetap tersimpan.</p>
+                        @if($visit->signature_file_id)<form method="POST" action="{{ route('buku-tamu.signature.recover', $visit) }}" class="mt-3">@csrf<button class="min-h-11 w-full rounded-lg border border-gray-300 px-3 text-sm font-medium dark:border-gray-600">Periksa tanda tangan di Drive</button></form>@endif
+                    @else
+                        <p class="mt-3 text-sm text-gray-500">Tidak ada tanda tangan. Pengisian bersifat opsional.</p>
+                    @endif
+                    <p class="mt-3 text-xs leading-5 text-gray-500">Dokumentasi privat, bukan tanda tangan elektronik tersertifikasi. Tanda tangan tersimpan tidak dapat ditimpa melalui koreksi data kunjungan.</p>
+                </div>
             </div>
         </div>
     </section>

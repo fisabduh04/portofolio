@@ -1,0 +1,186 @@
+<?php
+
+use App\Models\BukuTamu;
+use App\Models\Sekolah;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
+
+uses(Tests\TestCase::class, RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->withoutVite();
+    View::share('sekolah', new Sekolah);
+    Storage::fake('document_credentials');
+    Http::preventStrayRequests();
+    config(['cache.default' => 'array', 'services.google_drive' => [
+        'client_id' => 'signature-test-client', 'client_secret' => 'signature-test-secret', 'account_email' => 'school@example.com',
+    ]]);
+});
+
+/** @return array<string, mixed> */
+function signedVisitPayload(): array
+{
+    return ['submission_key' => (string) Str::uuid(), 'nama' => 'Tamu Pengujian', 'kategori' => 'umum',
+        'tujuan' => 'Tata Usaha', 'keperluan' => 'Administrasi', 'jumlah_orang' => 1, 'consent' => '1',
+        'signature' => json_encode([[[30, 40], [160, 90], [320, 70]]]), 'signature_consent' => '1'];
+}
+
+/** @return object{contents: string, folders: array, uploads: int, fail: bool, shared: bool} */
+function fakeSignatureDrive(): object
+{
+    Storage::disk('document_credentials')->put('google-drive.enc', Crypt::encryptString(json_encode([
+        'client_hash' => hash('sha256', 'signature-test-client'), 'account_email' => 'school@example.com',
+        'account_id' => 'signature_owner', 'folder_id' => 'signature_root', 'access_token' => 'test-access',
+        'refresh_token' => 'test-refresh', 'expires_at' => now()->addHour()->timestamp,
+    ])));
+    $state = (object) ['contents' => '', 'folders' => [], 'uploads' => 0, 'fail' => false, 'shared' => false];
+    Http::fake([
+        'https://www.googleapis.com/upload/drive/v3/files*' => function (ClientRequest $request) use ($state) {
+            $state->uploads++;
+            preg_match('/Content-Type: image\/png\r\n\r\n(.*)\r\n--[^\r\n]+--\r\n$/s', $request->body(), $image);
+            $state->contents = $image[1] ?? '';
+
+            return $state->fail ? Http::response([], 503) : Http::response(['id' => 'signature_file']);
+        },
+        'https://www.googleapis.com/drive/v3/*' => function (ClientRequest $request) use ($state) {
+            $path = basename(parse_url($request->url(), PHP_URL_PATH));
+            if ($path === 'generateIds') {
+                return Http::response(['ids' => ['signature_file']]);
+            }
+            if ($path === 'files' && $request->method() === 'GET') {
+                return Http::response(['files' => []]);
+            }
+            if ($path === 'files' && $request->method() === 'POST') {
+                $id = 'signature_folder_'.count($state->folders);
+                $state->folders[] = $request->data();
+
+                return Http::response(['id' => $id]);
+            }
+            if (($request->data()['alt'] ?? null) === 'media') {
+                return Http::response($state->contents, 200, ['Content-Type' => 'image/png']);
+            }
+
+            return Http::response(['id' => $path, 'shared' => $state->shared, 'trashed' => false,
+                'owners' => [['permissionId' => 'signature_owner']],
+                'mimeType' => $path === 'signature_file' ? 'image/png' : 'application/vnd.google-apps.folder']);
+        },
+    ]);
+
+    return $state;
+}
+
+it('saves screen signatures privately for both public and assisted visits and never duplicates uploads', function (bool $manual) {
+    $state = fakeSignatureDrive();
+    $data = signedVisitPayload();
+    $route = 'buku-tamu.public.store';
+    if ($manual) {
+        $this->actingAs(User::factory()->create(['role' => 'operator', 'is_active' => 1]));
+        $route = 'buku-tamu.store';
+    }
+    $this->withSession(['buku_tamu_keys' => [$data['submission_key'] => now()->timestamp]])
+        ->post(route($route), $data)->assertRedirect()->assertSessionHasNoErrors();
+    $this->post(route($route), $data)->assertRedirect()->assertSessionHasNoErrors();
+    $visit = BukuTamu::firstOrFail();
+    expect($visit->signature_status)->toBe('ready');
+    expect($visit->signature_consent_at)->not->toBeNull();
+    expect($visit->sumber)->toBe($manual ? 'petugas' : 'mandiri');
+    expect($state->uploads)->toBe(1);
+    expect($state->folders[0]['name'])->toBe('Buku Tamu Sekolah');
+    expect($state->folders[1]['name'])->toBe('Tanda Tangan');
+    expect(getimagesizefromstring($state->contents)[0])->toBe(800);
+    expect(getimagesizefromstring($state->contents)[1])->toBe(240);
+    expect(substr($state->contents, 0, 8))->toBe("\x89PNG\r\n\x1a\n");
+    expect($visit->toArray())->not->toHaveKey('signature_file_id')->not->toHaveKey('signature_sha256')->not->toHaveKey('signature');
+    $this->assertDatabaseCount('buku_tamus', 1);
+    Http::assertNotSent(fn (ClientRequest $request) => str_contains($request->url(), '/permissions'));
+})->with([false, true]);
+
+it('rejects malformed blank oversized or out of bounds signatures without saving or flashing the strokes', function (string $invalid) {
+    $data = signedVisitPayload();
+    $field = 'signature';
+    switch ($invalid) {
+        case 'blank': $data['signature'] = '[]';
+            break;
+        case 'image_url': $data['signature'] = 'data:image/png;base64,AAAA';
+            break;
+        case 'bounds': $data['signature'] = '[[[0,0],[801,0]]]';
+            break;
+        case 'types': $data['signature'] = '[[[0,0],["100",40]]]';
+            break;
+        case 'short': $data['signature'] = '[[[10,10],[10,10]]]';
+            break;
+        case 'too_many': $data['signature'] = json_encode([array_fill(0, 2001, [10, 10])]);
+            break;
+        case 'too_long': $data['signature'] = str_repeat('a', 100001);
+            break;
+        case 'consent': unset($data['signature_consent']);
+            $field = 'signature_consent';
+            break;
+        case 'forged_id': $data['signature_file_id'] = 'untrusted_file';
+            $field = 'signature_file_id';
+            break;
+    }
+    $this->withSession(['buku_tamu_keys' => [$data['submission_key'] => now()->timestamp]])
+        ->post(route('buku-tamu.public.store'), $data)->assertSessionHasErrors($field)->assertSessionMissing('_old_input.signature');
+    $this->assertDatabaseCount('buku_tamus', 0);
+    Http::assertNothingSent();
+})->with(['blank', 'image_url', 'bounds', 'types', 'short', 'too_many', 'too_long', 'consent', 'forged_id']);
+
+it('limits access to stored signatures and recovery endpoints to active management', function (string $role) {
+    $visit = BukuTamu::factory()->create(['signature_status' => 'ready']);
+    $this->actingAs(User::factory()->create(['role' => $role, 'is_active' => 1]));
+    $this->get(route('buku-tamu.signature', $visit))->assertForbidden();
+    $this->post(route('buku-tamu.signature.recover', $visit))->assertForbidden();
+    Http::assertNothingSent();
+})->with(['guru', 'staff', 'bendahara', 'siswa']);
+
+it('serves verified signatures without caching and refuses changed or shared Drive content', function () {
+    $state = fakeSignatureDrive();
+    $data = signedVisitPayload();
+    $this->withSession(['buku_tamu_keys' => [$data['submission_key'] => now()->timestamp]])->post(route('buku-tamu.public.store'), $data)->assertRedirect();
+    $visit = BukuTamu::firstOrFail();
+    $this->get(route('buku-tamu.signature', $visit))->assertRedirect(route('login'));
+    $this->actingAs(User::factory()->create(['role' => 'operator', 'is_active' => 1]));
+    $this->get(route('buku-tamu.show', $visit))->assertOk()->assertSee(route('buku-tamu.signature', $visit), false);
+    $this->get(route('buku-tamu.signature', $visit))->assertOk()->assertHeader('Content-Type', 'image/png')
+        ->assertHeader('Cache-Control', 'no-store, private')->assertContent($state->contents);
+    $state->shared = true;
+    $this->get(route('buku-tamu.signature', $visit))->assertStatus(503);
+    $state->shared = false;
+    $state->contents = 'modified';
+    $this->get(route('buku-tamu.signature', $visit))->assertStatus(503);
+});
+
+it('preserves a visit when signature upload fails and reconciles the same stored id', function () {
+    $state = fakeSignatureDrive();
+    $state->fail = true;
+    $data = signedVisitPayload();
+    $this->withSession(['buku_tamu_keys' => [$data['submission_key'] => now()->timestamp]])->post(route('buku-tamu.public.store'), $data)
+        ->assertRedirect()->assertSessionHasNoErrors()->assertSessionHas('signature_warning', true);
+    $visit = BukuTamu::firstOrFail();
+    expect($visit->signature_file_id)->toBe('signature_file');
+    expect($visit->signature_status)->toBe('failed');
+    $this->actingAs(User::factory()->create(['role' => 'operator', 'is_active' => 1]))
+        ->post(route('buku-tamu.signature.recover', $visit))->assertSessionHas('success');
+    expect($visit->fresh()->signature_status)->toBe('ready');
+    expect($state->uploads)->toBe(1);
+    $this->assertDatabaseHas('buku_tamu_logs', ['buku_tamu_id' => $visit->id, 'action' => 'tanda_tangan_diverifikasi']);
+});
+
+it('shows an optional screen pad on both forms and prevents replacing a signature during data corrections', function () {
+    $this->get(route('buku-tamu.public.create'))->assertOk()->assertSee('data-guest-signature', false)->assertSee('Hapus / Ulangi');
+    $actor = User::factory()->create(['role' => 'operator', 'is_active' => 1]);
+    $this->actingAs($actor)->get(route('buku-tamu.create'))->assertOk()->assertSee('data-guest-signature', false)->assertSee('Minta tamu sendiri');
+    $visit = BukuTamu::factory()->create();
+    $this->get(route('buku-tamu.edit', $visit))->assertOk()->assertDontSee('data-guest-signature', false);
+    $this->put(route('buku-tamu.update', $visit), [...$visit->only(BukuTamu::EDITABLE), 'version' => 0,
+        'signature' => signedVisitPayload()['signature']])->assertSessionHasErrors('signature');
+    expect($visit->fresh()->signature_file_id)->toBeNull();
+    Http::assertNothingSent();
+});
