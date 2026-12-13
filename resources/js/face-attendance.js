@@ -335,11 +335,11 @@ export function initializeFaceAttendance(documentRoot = document, environment = 
     function updateScope() {
         if (busy || submitting || automatic) return;
         const label = scope.value === 'class'
-            ? classSelection.selectedOptions?.[0]?.textContent || 'Pilih kelas dan periode'
+            ? classSelection.selectedOptions?.[0]?.textContent || 'Pilih kelas'
             : 'Semua kelas pada periode aktif';
-        get('scope-summary').textContent = scopeReady() ? label : 'Pilih kelas dan periode sebelum memindai';
+        get('scope-summary').textContent = scopeReady() ? label : 'Pilih kelas sebelum memindai';
         showMatching(null);
-        message(scopeReady() ? `Cakupan: ${label}. Pastikan siswa berada dalam cakupan ini.` : 'Pilih kelas dan periode sebelum memindai wajah.');
+        message(scopeReady() ? `Cakupan: ${label}. Pastikan siswa berada dalam cakupan ini.` : 'Pilih kelas sebelum memindai wajah.');
         feedback('ready', 'Cakupan pencocokan', scopeReady() ? label : 'Kelas belum dipilih', 'Periksa cakupan sebelum mulai memindai.');
         render();
     }

@@ -578,3 +578,21 @@ it('shows an empty duty class selection when there is no active placement', func
         ->assertOk()->assertViewHas('matchingClasses', fn ($rows) => $rows->isEmpty())
         ->assertSee('Belum ada penempatan siswa aktif.');
 });
+
+it('shows period labels on duty class options only when multiple periods are active', function (bool $multiplePeriods) {
+    [$actor, $schedule, $student] = faceAttendanceFixture();
+    JadwalPiket::create(['pegawai_id' => $actor->pegawai_id, 'tahun_id' => $schedule->tahun_id, 'hari' => 'Kamis']);
+    if ($multiplePeriods) {
+        $otherPeriod = Tahun::factory()->create(['isActive' => 1]);
+        KelasSiswa::create(['siswa_id' => $student->id, 'kelas_id' => $schedule->kelas_id, 'tahun_id' => $otherPeriod->id, 'ket' => 'aktif']);
+    }
+
+    $response = $this->actingAs($actor)->get(route('face-attendance.index', ['mode' => 'piket']))
+        ->assertOk()->assertSee('Hanya menampilkan siswa pada periode aktif.')
+        ->assertDontSee('Kelas dan periode aktif')->assertViewHas('showMatchingPeriods', $multiplePeriods);
+    $label = e($schedule->kelas->kelas);
+    if ($multiplePeriods) {
+        $label .= ' · '.e($schedule->tahun->tahun).' · '.e($schedule->tahun->semester);
+    }
+    $response->assertSee('value="'.$schedule->kelas_id.':'.$schedule->tahun_id.'">'.$label.'</option>', false);
+})->with([false, true]);

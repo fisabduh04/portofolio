@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Jadwal;
+use App\Models\Tahun;
 use App\Services\FaceAttendanceService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,7 @@ class FaceAttendanceController extends Controller
             'mode' => $jadwal ? 'mapel' : 'piket',
             'type' => $request->input('type', 'masuk'),
             'date' => now()->toDateString(),
+            'showMatchingPeriods' => ! $jadwal && Tahun::aktif()->count() > 1,
             'matchingClasses' => $jadwal ? collect() : $attendance->eligiblePlacements()
                 ->select('kelas_id', 'tahun_id')->distinct()->with(['kelas', 'tahun'])->get()
                 ->sortBy(fn ($placement): string => $placement->kelas->kelas.' '.$placement->tahun->tahun.' '.$placement->tahun->semester)

@@ -33,13 +33,14 @@
                             </select>
                         </div>
                         <div>
-                            <label for="scan-matching-class" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Kelas dan periode aktif</label>
-                            <select id="scan-matching-class" data-scan-class disabled aria-describedby="scan-scope-help" class="block min-h-11 w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
-                                <option value="">Pilih kelas dan periode</option>
+                            <label for="scan-matching-class" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Kelas</label>
+                            <select id="scan-matching-class" data-scan-class disabled aria-describedby="scan-class-help scan-scope-help" class="block min-h-11 w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                                <option value="">Pilih kelas</option>
                                 @foreach($matchingClasses as $placement)
-                                    <option value="{{ $placement->kelas_id }}:{{ $placement->tahun_id }}">{{ $placement->kelas->kelas }} · {{ $placement->tahun->tahun }} · {{ $placement->tahun->semester }}</option>
+                                    <option value="{{ $placement->kelas_id }}:{{ $placement->tahun_id }}">{{ $placement->kelas->kelas }}@if($showMatchingPeriods) · {{ $placement->tahun->tahun }} · {{ $placement->tahun->semester }}@endif</option>
                                 @endforeach
                             </select>
+                            <p id="scan-class-help" class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Hanya menampilkan siswa pada periode aktif.</p>
                         </div>
                     </div>
                     <div class="rounded-lg bg-blue-50 px-4 py-3 dark:bg-blue-900/30">
