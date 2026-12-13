@@ -6,6 +6,15 @@ export function initializeFaceAttendance(documentRoot = document, environment = 
     if (!root) return;
     const get = name => root.querySelector(`[data-scan-${name}]`);
     const video = get('video');
+    const scope = root.dataset.mode === 'piket' ? get('scope') : null;
+    const classSelection = scope ? get('class') : null;
+    const matchingSelection = () => {
+        if (!scope) return {};
+        if (scope.value !== 'class') return { matching_scope: 'all' };
+        const [kelas_id, tahun_id] = classSelection.value.split(':');
+        return { matching_scope: 'class', kelas_id, tahun_id };
+    };
+    const scopeReady = () => !scope || scope.value !== 'class' || /^\d+:\d+$/.test(classSelection.value);
     let stream;
     let extract;
     let busy = false;
@@ -68,7 +77,7 @@ export function initializeFaceAttendance(documentRoot = document, environment = 
     }
     function toggleAutomatic() {
         if (automatic) { pauseAutomatic(); return; }
-        if (!cameraReady()) return;
+        if (!cameraReady() || !scopeReady()) return;
         if (root.dataset.mode === 'mapel' && !get('materi').value.trim()) {
             message('Isi materi pelajaran terlebih dahulu.');
             get('materi').focus();
@@ -85,8 +94,12 @@ export function initializeFaceAttendance(documentRoot = document, environment = 
         get('facing').disabled = busy || submitting || !!stream;
         get('start').disabled = busy || submitting || !!stream;
         get('stop').disabled = submitting || (!busy && !stream);
-        get('capture').disabled = automatic || !cameraReady();
-        get('auto').disabled = !automatic && !cameraReady();
+        get('capture').disabled = automatic || !cameraReady() || !scopeReady();
+        get('auto').disabled = !automatic && (!cameraReady() || !scopeReady());
+        if (scope) {
+            scope.disabled = busy || submitting || automatic;
+            classSelection.disabled = scope.disabled || scope.value !== 'class';
+        }
         get('auto').textContent = automatic ? 'Jeda otomatis' : 'Mulai otomatis';
         get('capture').textContent = submitting ? 'Mencatat…' : busy ? 'Menyiapkan…' : 'Pindai & catat';
         get('placeholder').classList.toggle('hidden', !!stream);
@@ -173,7 +186,8 @@ export function initializeFaceAttendance(documentRoot = document, environment = 
         }
     }
     async function scan(isAutomatic = false) {
-        if (!cameraReady() || (!isAutomatic && automatic)) return;
+        if (!cameraReady() || !scopeReady() || (!isAutomatic && automatic)) return;
+        const selection = matchingSelection();
         const materi = get('materi')?.value.trim() || '';
         if (root.dataset.mode === 'mapel' && !materi) {
             if (isAutomatic) pauseAutomatic();
@@ -230,7 +244,7 @@ export function initializeFaceAttendance(documentRoot = document, environment = 
             const response = await environment.fetch(root.dataset.endpoint, {
                 method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(30000),
                 headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': documentRoot.querySelector('meta[name="csrf-token"]').content },
-                body: JSON.stringify({ mode: root.dataset.mode, jadwal_id: root.dataset.jadwal || null, type: root.dataset.type, materi, descriptor }),
+                body: JSON.stringify({ mode: root.dataset.mode, jadwal_id: root.dataset.jadwal || null, type: root.dataset.type, materi, descriptor, ...selection }),
             });
             const result = await response.json().catch(() => ({}));
             showMatching(result.matching);
@@ -318,6 +332,19 @@ export function initializeFaceAttendance(documentRoot = document, environment = 
             render();
         }
     }
+    function updateScope() {
+        if (busy || submitting || automatic) return;
+        const label = scope.value === 'class'
+            ? classSelection.selectedOptions?.[0]?.textContent || 'Pilih kelas dan periode'
+            : 'Semua kelas pada periode aktif';
+        get('scope-summary').textContent = scopeReady() ? label : 'Pilih kelas dan periode sebelum memindai';
+        showMatching(null);
+        message(scopeReady() ? `Cakupan: ${label}. Pastikan siswa berada dalam cakupan ini.` : 'Pilih kelas dan periode sebelum memindai wajah.');
+        feedback('ready', 'Cakupan pencocokan', scopeReady() ? label : 'Kelas belum dipilih', 'Periksa cakupan sebelum mulai memindai.');
+        render();
+    }
+    scope?.addEventListener('change', updateScope);
+    classSelection?.addEventListener('change', updateScope);
     get('start').addEventListener('click', start);
     get('detector').addEventListener('change', () => {
         if (busy || submitting || stream) return;

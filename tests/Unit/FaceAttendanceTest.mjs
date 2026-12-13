@@ -87,6 +87,74 @@ test('a scan submits the descriptor and renders server identity as plain text', 
     assert.equal(page.get('result-label').textContent, 'Berhasil dicatat');
 });
 
+test('duty scope requires a class and period and sends the selected pair on scans', async () => {
+    const page = scanner();
+    await page.click('start');
+    page.get('scope').value = 'class';
+    page.get('scope').handlers.change();
+    assert.equal(page.get('class').disabled, false);
+    assert.equal(page.get('capture').disabled, true);
+    assert.equal(page.get('auto').disabled, true);
+    await page.click('capture');
+    assert.equal(page.calls.length, 0);
+    assert.match(page.get('scope-summary').textContent, /Pilih kelas/);
+
+    page.get('class').value = '12:7';
+    page.get('class').selectedOptions = [{ textContent: 'X A · 2026/2027 · Ganjil' }];
+    page.get('class').handlers.change();
+    assert.equal(page.get('capture').disabled, false);
+    assert.equal(page.get('scope-summary').textContent, 'X A · 2026/2027 · Ganjil');
+    await page.click('capture');
+    assert.equal(page.calls[0].matching_scope, 'class');
+    assert.equal(page.calls[0].kelas_id, '12');
+    assert.equal(page.calls[0].tahun_id, '7');
+
+    page.get('scope').value = 'all';
+    page.get('scope').handlers.change();
+    assert.equal(page.get('class').disabled, true);
+    await page.click('capture');
+    assert.equal(page.calls[1].matching_scope, 'all');
+    assert.equal('kelas_id' in page.calls[1], false);
+    assert.equal('tahun_id' in page.calls[1], false);
+});
+
+test('duty selection is locked during automatic scanning and in-flight manual requests', async () => {
+    const page = scanner();
+    page.get('scope').value = 'class';
+    page.get('class').value = '12:7';
+    await page.click('start');
+    await page.click('auto');
+    assert.equal(page.get('scope').disabled, true);
+    assert.equal(page.get('class').disabled, true);
+    await page.click('auto');
+    assert.equal(page.get('scope').disabled, false);
+    assert.equal(page.get('class').disabled, false);
+    let release;
+    const original = page.environment.fetch;
+    page.environment.fetch = async (...args) => {
+        await new Promise(resolve => { release = resolve; });
+        return original(...args);
+    };
+    const pending = page.click('capture');
+    while (!release) await Promise.resolve();
+    assert.equal(page.get('scope').disabled, true);
+    assert.equal(page.get('class').disabled, true);
+    release();
+    await pending;
+    assert.equal(page.get('scope').disabled, false);
+    assert.equal(page.get('class').disabled, false);
+});
+
+test('mapel scans keep using the schedule without duty scope fields', async () => {
+    const page = scanner('mapel');
+    page.get('materi').value = 'Latihan';
+    await page.click('start');
+    await page.click('capture');
+    assert.equal(page.calls[0].jadwal_id, '9');
+    assert.equal('matching_scope' in page.calls[0], false);
+    assert.equal('kelas_id' in page.calls[0], false);
+});
+
 test('repeated checkout displays the stored time and update message without counting a new attendance', async () => {
     const page = scanner();
     page.environment.fetch = async () => ({ ok: true, json: async () => ({ student: 'Ahmad', kelas: 'X A',

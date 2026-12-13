@@ -9,9 +9,50 @@
     @endif
     <section data-face-attendance data-endpoint="{{ route('face-attendance.store') }}" data-mode="{{ $mode }}" data-jadwal="{{ $jadwal?->id }}" data-type="{{ $type }}" class="mt-5 space-y-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-sm leading-6 text-gray-500 dark:text-gray-400">{{ $mode === 'mapel' ? $jadwal->kelas->kelas.' · '.$jadwal->mapel->mapel : 'Semua kelas · '.($type === 'masuk' ? 'Presensi masuk' : 'Presensi pulang') }}</p>
+            <p class="text-sm leading-6 text-gray-500 dark:text-gray-400">{{ $mode === 'mapel' ? $jadwal->kelas->kelas.' · '.$jadwal->mapel->mapel : 'Guru piket · '.($type === 'masuk' ? 'Presensi masuk' : 'Presensi pulang') }}</p>
             <span class="w-fit rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{{ now()->locale('id')->translatedFormat('l, d F Y') }} · {{ config('app.timezone') }}</span>
         </div>
+        @if($mode === 'piket')
+            <section aria-labelledby="scan-scope-heading" class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-start gap-3 border-b border-gray-200 px-4 py-4 dark:border-gray-700 sm:px-5">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" aria-hidden="true">
+                        <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M6 12h12m-9 5h6" /></svg>
+                    </span>
+                    <div>
+                        <h2 id="scan-scope-heading" class="text-base font-semibold text-gray-900 dark:text-white">Cakupan pencocokan</h2>
+                        <p class="mt-1 text-sm leading-6 text-gray-500 dark:text-gray-400">Sesuaikan dengan antrean siswa yang akan dipindai.</p>
+                    </div>
+                </div>
+                <div class="space-y-4 p-4 sm:p-5">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="scan-matching-scope" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Bandingkan wajah dengan</label>
+                            <select id="scan-matching-scope" data-scan-scope aria-describedby="scan-scope-help" class="block min-h-11 w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                                <option value="all">Semua kelas</option>
+                                <option value="class" @disabled($matchingClasses->isEmpty())>Kelas tertentu</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="scan-matching-class" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Kelas dan periode aktif</label>
+                            <select id="scan-matching-class" data-scan-class disabled aria-describedby="scan-scope-help" class="block min-h-11 w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                                <option value="">Pilih kelas dan periode</option>
+                                @foreach($matchingClasses as $placement)
+                                    <option value="{{ $placement->kelas_id }}:{{ $placement->tahun_id }}">{{ $placement->kelas->kelas }} · {{ $placement->tahun->tahun }} · {{ $placement->tahun->semester }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="rounded-lg bg-blue-50 px-4 py-3 dark:bg-blue-900/30">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">Cakupan aktif</p>
+                        <p data-scan-scope-summary role="status" aria-live="polite" class="mt-1 text-sm font-medium text-blue-900 dark:text-blue-100">Semua kelas pada periode aktif</p>
+                    </div>
+                    <p id="scan-scope-help" class="text-xs leading-5 text-gray-500 dark:text-gray-400">Keanggotaan mengikuti penempatan kelas siswa pada periode aktif. Jeda otomatis untuk mengganti cakupan. Saat memilih kelas tertentu, pastikan siswa di depan kamera berasal dari kelas tersebut. Hasil ambigu tetap tidak dicatat.</p>
+                    @if($matchingClasses->isEmpty())
+                        <p class="text-sm text-amber-700 dark:text-amber-300">Belum ada penempatan siswa aktif. Periksa periode dan data kelas siswa sebelum memindai.</p>
+                    @endif
+                </div>
+            </section>
+        @endif
         <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <div class="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-700">

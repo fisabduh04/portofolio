@@ -18,17 +18,25 @@ use Illuminate\Validation\ValidationException;
 
 class FaceAttendanceService
 {
+    public function eligiblePlacements(): Builder
+    {
+        return KelasSiswa::query()->whereIn('tahun_id', Tahun::aktif()->select('id'))
+            ->where(fn (Builder $query) => $query->whereNull('ket')->orWhere('ket', 'aktif'))
+            ->whereHas('siswa', fn (Builder $query) => $query->where('aktif', 'Aktif'))
+            ->whereHas('kelas');
+    }
+
     /**
      * @param  list<float>  $descriptor
      * @return array{student: string, kelas: string, status: string, already_recorded: bool, logbook_id: int, time: string, message: string, matching: array{status: string, distance: ?float, second_distance: ?float, gap: ?float, threshold: float, minimum_gap: float, candidates: list<array{student: string, distance: float}>}}
      */
-    public function record(User $actor, array $descriptor, ?Jadwal $schedule, string $type, string $materi): array
+    public function record(User $actor, array $descriptor, ?Jadwal $schedule, string $type, string $materi, ?int $kelasId = null, ?int $tahunId = null): array
     {
-        $periods = Tahun::aktif()->pluck('id');
-        $placements = KelasSiswa::query()->whereIn('tahun_id', $periods)
-            ->where(fn (Builder $query) => $query->whereNull('ket')->orWhere('ket', 'aktif'));
+        $placements = $this->eligiblePlacements();
         if ($schedule) {
             $placements->where('kelas_id', $schedule->kelas_id)->where('tahun_id', $schedule->tahun_id);
+        } elseif ($kelasId !== null && $tahunId !== null) {
+            $placements->where('kelas_id', $kelasId)->where('tahun_id', $tahunId);
         }
         $references = [];
         foreach (FaceSample::where('is_active', true)->where('model', config('face-attendance.model'))

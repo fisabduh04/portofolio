@@ -1,5 +1,22 @@
 # Konteks bersama proyek
 
+## Pilihan cakupan wajah piket (13 Desember 2026)
+
+- Di branch lokal `fix/deteksi-wajah`, menambahkan kartu UI responsif/mode gelap di atas kamera: Semua kelas (default) atau Kelas tertentu, pilihan pasangan kelas/periode aktif dan ringkasan cakupan. Hanya untuk piket; mapel tetap mengikuti jadwal. Pilihan dikunci selama deteksi/request/otomatis; jeda otomatis untuk mengganti, pilihan kelas kosong memblokir scan.
+- Controller dan service memakai query penempatan aktif yang sama dari `kelas_siswas`, siswa aktif dan semua periode aktif. Pasangan kelas/periode divalidasi ulang setiap request dan membatasi kandidat serta penempatan hasil; pilihan tidak valid tidak memperluas pencarian. Euclidean, threshold, minimum-gap, logbook dan aturan absensi ulang dipertahankan. Tidak ada migrasi/dependensi baru. Rule dicatat melalui Boost RecordRule ke `.ai/rules/app.md`.
+- Verifikasi: 41 tes regresi FaceAttendanceTest lulus (455 assertions), ditambah dua tes periode/empty-state yang dibuat setelah run pertama dimulai lulus (7 assertions): total 43 tes PHP/462 assertions. Seluruh 48 tes JavaScript terkait lulus. Database tes MySQL acak terisolasi; tidak mengubah database sekolah. Build Vite dan Pint berhasil; diff whitespace bersih. Tidak ada browser terhubung, visual dan kamera HP belum diperiksa. Belum commit/push/deploy perubahan ini; hosting tetap rilis QR sebelumnya. ID sesi aktif tidak tersedia.
+
+## Branch perbaikan deteksi wajah (13 Desember 2026)
+
+- Atas permintaan pengguna, branch lokal `fix/deteksi-wajah` dibuat dari `feature/absensi-qr-code` pada `e8b70a3`, sehingga fitur QR tetap termasuk. Belum ada perubahan implementasi wajah, commit atau push branch baru.
+- Perubahan handoff deployment yang sudah ada di `PROJECT_CONTEXT.md` dipertahankan. Verifikasi: Git berhasil berpindah branch dan status/HEAD diperiksa; tes aplikasi tidak dijalankan karena hanya membuat branch dan memperbarui handoff. ID sesi aktif tidak tersedia. Berikutnya: tentukan masalah deteksi wajah yang ingin diperbaiki.
+
+## Deployment QR ke Hostinger (13 Desember 2026)
+
+- Berdasarkan output SSH yang dikirim pengguna, hosting berpindah dari `feature/dokumen-siswa-v2` pada `691a812` ke `feature/absensi-qr-code` pada `e8b70a3`. Ini bukan merge ke main. Web root merupakan symlink ke folder `public` proyek; file untracked hosting dibiarkan.
+- Composer install produksi berhasil (tidak ada dependensi berubah); check-platform-reqs non-dev lulus pada PHP CLI 8.4.28 dan Composer 2.9.8. Migrasi barcode `2026_12_12_155459_add_barcode_metadata_and_unique_identity_to_absensis_table` berhasil DONE. Route/view cache dibersihkan, config/route/view cache dibuat ulang, dan `artisan up` berhasil: aplikasi kembali live.
+- Pengguna secara eksplisit memilih melanjutkan tanpa backup. Verifikasi di atas berdasarkan output pengguna, bukan akses SSH langsung agen. Login, kartu QR, kamera HP, integrasi manual/wajah dan rekap di browser produksi belum diverifikasi; jangan menyatakan uji fungsional produksi sudah lulus. ID sesi aktif tidak tersedia.
+
 ## Toolbar siswa dan push seluruh perubahan (12 Desember 2026)
 
 - Pengguna meminta push seluruh perubahan, lalu meminta merapikan toolbar Data Siswa. Toolbar sekarang memiliki tombol 44px dengan ikon/jarak/radius seragam, tombol Kartu QR, dua kolom di HP dan pencarian terpisah hingga layar lebar. Hook modal, bulk delete dan export dipertahankan. Tiga tes StudentToolbarTest lulus (13 assertions), build Vite dan Pint berhasil; visual browser fisik belum diperiksa karena tidak ada sesi browser terhubung.

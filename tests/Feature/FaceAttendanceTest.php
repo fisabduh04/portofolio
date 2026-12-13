@@ -448,3 +448,133 @@ it('does not modify an existing placement when preparing a trial', function () {
     $this->assertDatabaseCount('jadwals', 1);
     $this->assertDatabaseCount('kelas_siswas', 1);
 });
+
+it('limits duty matching to the selected class and active period', function (string $type) {
+    [$actor, $schedule, $student, $payload] = faceAttendanceFixture();
+    JadwalPiket::create(['pegawai_id' => $actor->pegawai_id, 'tahun_id' => $schedule->tahun_id, 'hari' => 'Kamis']);
+    $other = Siswa::factory()->create();
+    $otherClass = Kelas::factory()->create();
+    KelasSiswa::create(['siswa_id' => $other->id, 'kelas_id' => $otherClass->id, 'tahun_id' => $schedule->tahun_id, 'ket' => 'aktif']);
+    FaceSample::create(['siswa_id' => $other->id, 'model' => config('face-attendance.model'), 'descriptor' => $payload['descriptor'], 'created_by' => $actor->id]);
+    $scan = ['mode' => 'piket', 'type' => $type, 'descriptor' => $payload['descriptor']];
+    $this->actingAs($actor)->postJson(route('face-attendance.store'), [...$scan, 'matching_scope' => 'all'])
+        ->assertUnprocessable()->assertJsonPath('matching.status', 'ambiguous');
+    $this->assertDatabaseCount('absensis', 0);
+
+    $selected = [...$scan, 'matching_scope' => 'class', 'kelas_id' => $schedule->kelas_id, 'tahun_id' => $schedule->tahun_id];
+    $this->postJson(route('face-attendance.store'), $selected)->assertOk()->assertJsonPath('student', $student->nama);
+    $this->postJson(route('face-attendance.store'), $selected)->assertOk()->assertJsonPath('already_recorded', true);
+    $this->assertDatabaseCount('absensis', 1);
+    $this->assertDatabaseMissing('absensis', ['siswa_id' => $other->id]);
+})->with(['masuk', 'pulang']);
+
+it('rejects a face outside the selected duty class without widening the search', function () {
+    [$actor, $schedule, $student, $payload] = faceAttendanceFixture();
+    JadwalPiket::create(['pegawai_id' => $actor->pegawai_id, 'tahun_id' => $schedule->tahun_id, 'hari' => 'Kamis']);
+    $other = Siswa::factory()->create();
+    $otherClass = Kelas::factory()->create();
+    KelasSiswa::create(['siswa_id' => $other->id, 'kelas_id' => $otherClass->id, 'tahun_id' => $schedule->tahun_id, 'ket' => 'aktif']);
+    $this->actingAs($actor)->postJson(route('face-attendance.store'), [
+        'mode' => 'piket', 'descriptor' => $payload['descriptor'], 'matching_scope' => 'class',
+        'kelas_id' => $otherClass->id, 'tahun_id' => $schedule->tahun_id,
+    ])->assertUnprocessable()->assertJsonPath('matching.status', 'unknown');
+    $this->assertDatabaseCount('absensis', 0);
+    $this->assertDatabaseCount('logbooks', 0);
+});
+
+it('keeps similar students in the selected duty class ambiguous', function () {
+    [$actor, $schedule, $student, $payload] = faceAttendanceFixture();
+    JadwalPiket::create(['pegawai_id' => $actor->pegawai_id, 'tahun_id' => $schedule->tahun_id, 'hari' => 'Kamis']);
+    $other = Siswa::factory()->create();
+    KelasSiswa::create(['siswa_id' => $other->id, 'kelas_id' => $schedule->kelas_id, 'tahun_id' => $schedule->tahun_id, 'ket' => 'aktif']);
+    FaceSample::create(['siswa_id' => $other->id, 'model' => config('face-attendance.model'), 'descriptor' => $payload['descriptor'], 'created_by' => $actor->id]);
+    $this->actingAs($actor)->postJson(route('face-attendance.store'), [
+        'mode' => 'piket', 'descriptor' => $payload['descriptor'], 'matching_scope' => 'class',
+        'kelas_id' => $schedule->kelas_id, 'tahun_id' => $schedule->tahun_id,
+    ])->assertUnprocessable()->assertJsonPath('matching.status', 'ambiguous');
+    $this->assertDatabaseCount('absensis', 0);
+});
+
+it('validates the duty class selection on every request', function (string $invalid) {
+    [$actor, $schedule, $student, $payload] = faceAttendanceFixture();
+    JadwalPiket::create(['pegawai_id' => $actor->pegawai_id, 'tahun_id' => $schedule->tahun_id, 'hari' => 'Kamis']);
+    $scan = ['mode' => 'piket', 'descriptor' => $payload['descriptor'], 'matching_scope' => 'class',
+        'kelas_id' => $schedule->kelas_id, 'tahun_id' => $schedule->tahun_id];
+    $field = 'kelas_id';
+    switch ($invalid) {
+        case 'missing':
+            unset($scan['kelas_id']);
+            break;
+        case 'period_missing':
+            unset($scan['tahun_id']);
+            $field = 'tahun_id';
+            break;
+        case 'inactive_period':
+            $scan['tahun_id'] = Tahun::factory()->create(['isActive' => 0])->id;
+            KelasSiswa::create(['siswa_id' => $student->id, 'kelas_id' => $schedule->kelas_id, 'tahun_id' => $scan['tahun_id'], 'ket' => 'aktif']);
+            break;
+        case 'inactive_placement':
+            KelasSiswa::where('siswa_id', $student->id)->update(['ket' => 'nonaktif']);
+            break;
+        case 'empty_class':
+            $scan['kelas_id'] = Kelas::factory()->create()->id;
+            break;
+        case 'all_with_class':
+            $scan['matching_scope'] = 'all';
+            break;
+        case 'invalid_scope':
+            $scan['matching_scope'] = 'anything';
+            $field = 'matching_scope';
+            break;
+    }
+    $this->actingAs($actor)->postJson(route('face-attendance.store'), $scan)->assertUnprocessable()->assertInvalid([$field]);
+    $this->assertDatabaseCount('absensis', 0);
+    $this->assertDatabaseCount('logbooks', 0);
+})->with(['missing', 'period_missing', 'inactive_period', 'inactive_placement', 'empty_class', 'all_with_class', 'invalid_scope']);
+
+it('lists duty classes across active periods from active placements only', function () {
+    [$actor, $schedule, $student, $payload] = faceAttendanceFixture();
+    JadwalPiket::create(['pegawai_id' => $actor->pegawai_id, 'tahun_id' => $schedule->tahun_id, 'hari' => 'Kamis']);
+    $secondPeriod = Tahun::factory()->create(['isActive' => 1]);
+    KelasSiswa::create(['siswa_id' => $student->id, 'kelas_id' => $schedule->kelas_id, 'tahun_id' => $secondPeriod->id, 'ket' => 'aktif']);
+    $inactivePeriod = Tahun::factory()->create(['isActive' => 0]);
+    KelasSiswa::create(['siswa_id' => $student->id, 'kelas_id' => $schedule->kelas_id, 'tahun_id' => $inactivePeriod->id, 'ket' => 'aktif']);
+    $inactiveStudent = Siswa::factory()->create(['aktif' => 'Tidak Aktif']);
+    KelasSiswa::create(['siswa_id' => $inactiveStudent->id, 'kelas_id' => Kelas::factory()->create()->id, 'tahun_id' => $schedule->tahun_id, 'ket' => 'aktif']);
+    $this->actingAs($actor)->get(route('face-attendance.index', ['mode' => 'piket']))->assertOk()
+        ->assertSee('Cakupan pencocokan')->assertSee('Kelas tertentu')
+        ->assertViewHas('matchingClasses', fn ($rows) => $rows->count() === 2
+            && $rows->pluck('tahun_id')->contains($secondPeriod->id)
+            && ! $rows->pluck('tahun_id')->contains($inactivePeriod->id))
+        ->assertDontSee(json_encode($payload['descriptor']), false);
+    $this->get(route('face-attendance.index', ['mode' => 'mapel', 'jadwal_id' => $schedule->id]))->assertOk()
+        ->assertDontSee('data-scan-scope', false);
+    $this->postJson(route('face-attendance.store'), [...$payload, 'matching_scope' => 'all'])
+        ->assertUnprocessable()->assertInvalid(['matching_scope']);
+});
+
+it('keeps duty candidates in the chosen period when a class exists in two active periods', function () {
+    [$actor, $schedule, $student, $payload] = faceAttendanceFixture();
+    JadwalPiket::create(['pegawai_id' => $actor->pegawai_id, 'tahun_id' => $schedule->tahun_id, 'hari' => 'Kamis']);
+    $secondPeriod = Tahun::factory()->create(['isActive' => 1]);
+    $other = Siswa::factory()->create();
+    KelasSiswa::create(['siswa_id' => $other->id, 'kelas_id' => $schedule->kelas_id, 'tahun_id' => $secondPeriod->id, 'ket' => 'aktif']);
+    FaceSample::create(['siswa_id' => $other->id, 'model' => config('face-attendance.model'), 'descriptor' => $payload['descriptor'], 'created_by' => $actor->id]);
+
+    $this->actingAs($actor)->postJson(route('face-attendance.store'), [
+        'mode' => 'piket', 'descriptor' => $payload['descriptor'], 'matching_scope' => 'class',
+        'kelas_id' => $schedule->kelas_id, 'tahun_id' => $schedule->tahun_id,
+    ])->assertOk()->assertJsonPath('student', $student->nama);
+    $this->assertDatabaseCount('absensis', 1);
+    $this->assertDatabaseMissing('absensis', ['siswa_id' => $other->id]);
+});
+
+it('shows an empty duty class selection when there is no active placement', function () {
+    [$actor, $schedule, $student] = faceAttendanceFixture();
+    JadwalPiket::create(['pegawai_id' => $actor->pegawai_id, 'tahun_id' => $schedule->tahun_id, 'hari' => 'Kamis']);
+    KelasSiswa::where('siswa_id', $student->id)->update(['ket' => 'nonaktif']);
+
+    $this->actingAs($actor)->get(route('face-attendance.index', ['mode' => 'piket']))
+        ->assertOk()->assertViewHas('matchingClasses', fn ($rows) => $rows->isEmpty())
+        ->assertSee('Belum ada penempatan siswa aktif.');
+});
