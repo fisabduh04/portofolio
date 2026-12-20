@@ -1,5 +1,11 @@
 # Konteks bersama proyek
 
+## Konfirmasi OAuth produksi dan akses hosting (20 Desember 2026)
+
+- Pengguna mengonfirmasi Publishing status Google Cloud sudah In production. Screenshot hosting menunjukkan Hubungkan ulang berhasil dan pratinjau PDF lama tampil. Ini verifikasi melalui tindakan/screenshot pengguna, bukan akses langsung agen; unggah dan unduh setelah perubahan status belum dikonfirmasi terpisah. Tidak mencatat isi dokumen atau identitas pribadi dari screenshot.
+- Status produksi menghilangkan batas tujuh hari khusus External/Testing untuk izin baru, bukan jaminan token berlaku selamanya. Pencabutan izin atau kondisi akun tetap dapat membutuhkan Hubungkan ulang. Tidak mengganti Client ID/Secret atau mengedit token secara manual.
+- Screenshot hosting masih menunjukkan menu lama; deployment branch pengaturan baru belum dikonfirmasi. Pengguna meminta push semua perubahan kembali; pemeriksaan awal menunjukkan working tree bersih dan HEAD/upstream sama pada bb937ee. Pembaruan ini hanya handoff hasil konfirmasi pengguna; tidak ada perubahan implementasi atau kebutuhan mengulang tes aplikasi. Sesi: `01a29321-3335-7500-a89c-08cdcbaa192c`.
+
 ## Commit dan push pengaturan Google Drive (20 Desember 2026)
 
 - Atas permintaan pengguna, perubahan pengaturan Drive, menu, halaman informasi publik, tes, rule, dan aset build di-commit sebagai `64b4a65` dan berhasil dipush ke `origin/feature/pengaturan-google-drive` dengan upstream. Tidak melakukan merge main atau deployment hosting. Branch tetap mencakup fitur Buku Tamu dari branch dasarnya. Pembaruan handoff hasil push ini menyertai commit dokumentasi berikutnya.
