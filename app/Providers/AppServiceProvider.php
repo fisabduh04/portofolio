@@ -33,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useTailwind();
 
         Gate::define('manage-buku-tamu', fn (User $user): bool => $user->is_active && $user->isManagement());
+        Gate::define('manage-google-drive-settings', fn (User $user): bool => $user->is_active && $user->role === UserRole::Admin);
         RateLimiter::for('buku-tamu-public', fn (Request $request): array => [
             Limit::perMinute(5)->by('guestbook-ip:'.$request->ip()),
             Limit::perDay(100)->by('guestbook-day:'.$request->ip()),

@@ -17,6 +17,8 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Enums/UserRole.php, app/Providers/AppServiceProvider.php, routes/web.php, resources/views/components/layout/sidebar.blade.php | .ai/rules/layout.md |
 | app/Enums/UserRole.php, app/Policies/UserPolicy.php, app/Http/Middleware/RoleMiddleware.php | .ai/rules/middleware.md |
 | database/migrations/** | .ai/rules/migrations.md |
+| resources/views/** | .ai/rules/resources-views.md |
+| app/Services/GoogleDrive* | .ai/rules/services.md |
 | app/Http/Controllers/SiswaFaceController.php, app/Console/Commands/PruneInactiveFaceSamples.php, resources/js/siswa-face-enrollment.js, resources/views/siswa/face-enrollment.blade.php | .ai/rules/siswa.md |
 | app/Livewire/Tahun/** | .ai/rules/tahun.md |
 | tests/** | .ai/rules/tests.md |

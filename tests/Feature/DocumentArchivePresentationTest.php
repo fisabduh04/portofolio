@@ -78,7 +78,7 @@ it('hides the archive submenu from an inactive administrator', function () {
     expect($xpath->query('//a[normalize-space(.)="Arsip Dokumen"]'))->toHaveCount(0);
 });
 
-it('shows connection controls with csrf protection only when configured and reports the real connection state', function () {
+it('links administrators to drive settings and distinguishes stored authorization from a verified connection', function () {
     archiveRequest();
     $this->actingAs(User::factory()->make(['role' => 'admin', 'is_active' => true]));
 
@@ -86,12 +86,21 @@ it('shows connection controls with csrf protection only when configured and repo
     $disconnected = archiveHtml(['connected' => false]);
     $unconfigured = archiveHtml(['connected' => false, 'configured' => false]);
     $xpath = archiveXPath($connected);
-    $connectUrl = route('google-drive.connect');
+    $settingsUrl = route('settings.google-drive.edit');
 
-    expect($connected)->toContain('Terhubung', 'Hubungkan ulang');
-    expect($xpath->query('//form[@action="'.$connectUrl.'"][@method="POST"]//input[@name="_token"]'))->toHaveCount(1);
-    expect($disconnected)->toContain('Belum terhubung', 'Hubungkan Google Drive');
-    expect($unconfigured)->toContain('Belum disiapkan')->not->toContain('Hubungkan Google Drive');
+    expect($connected)->toContain('Izin tersimpan', 'Pengaturan Google Drive');
+    expect($xpath->query('//a[@href="'.$settingsUrl.'"]'))->toHaveCount(2);
+    expect($disconnected)->toContain('Belum terhubung', 'Pengaturan Google Drive');
+    expect($unconfigured)->toContain('Belum disiapkan', 'Pengaturan Google Drive');
+});
+
+it('keeps csrf protected reauthorization available to existing authorized school managers', function () {
+    archiveRequest();
+    $this->actingAs(User::factory()->make(['role' => 'kepala', 'is_active' => true]));
+
+    $xpath = archiveXPath(archiveHtml());
+
+    expect($xpath->query('//form[@action="'.route('google-drive.connect').'"][@method="POST"]//input[@name="_token"]'))->toHaveCount(1);
 });
 
 it('preserves search owner and category when switching archive status and resets only the filters', function () {

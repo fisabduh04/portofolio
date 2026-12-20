@@ -14,6 +14,7 @@ use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\FaceAttendanceController;
 use App\Http\Controllers\FingerprintMachineController;
 use App\Http\Controllers\GoogleDriveConnectionController;
+use App\Http\Controllers\GoogleDriveSettingsController;
 use App\Http\Controllers\GuruAbsensiController;
 use App\Http\Controllers\HariLiburController;
 use App\Http\Controllers\JadwalController;
@@ -38,6 +39,10 @@ use App\Http\Controllers\SpecialEventController;
 use App\Http\Controllers\TahunController;
 use Illuminate\Support\Facades\Route;
 
+Route::view('tentang-aplikasi', 'tentang-aplikasi')->name('public.about');
+Route::view('kebijakan-privasi', 'kebijakan-privasi')->name('public.privacy');
+Route::view('ketentuan-layanan', 'ketentuan-layanan')->name('public.terms');
+
 // Pemulihan password memakai respons umum dan pembatasan per alamat IP.
 Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
     ->middleware(['guest:'.config('fortify.guard'), 'throttle:password-recovery'])
@@ -53,6 +58,12 @@ Route::get('kunjungan-sekolah', [PublicBukuTamuController::class, 'create'])->mi
 Route::post('kunjungan-sekolah', [PublicBukuTamuController::class, 'store'])->middleware('throttle:buku-tamu-public')->name('buku-tamu.public.store');
 
 Route::middleware(['auth', 'active', 'treasurer-access'])->group(function () {
+
+    Route::middleware('can:manage-google-drive-settings')->group(function () {
+        Route::get('pengaturan/google-drive', [GoogleDriveSettingsController::class, 'edit'])->name('settings.google-drive.edit');
+        Route::put('pengaturan/google-drive', [GoogleDriveSettingsController::class, 'update'])->middleware('throttle:5,1')->name('settings.google-drive.update');
+        Route::post('pengaturan/google-drive/periksa', [GoogleDriveSettingsController::class, 'check'])->middleware('throttle:5,1')->name('settings.google-drive.check');
+    });
 
     Route::prefix('buku-tamu')->name('buku-tamu.')->middleware('can:manage-buku-tamu')->group(function () {
         Route::get('/', [BukuTamuController::class, 'index'])->name('index');

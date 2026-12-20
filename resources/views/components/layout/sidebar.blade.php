@@ -41,7 +41,7 @@
                 </li>
 
                 @if(auth()->user()->can('manage-data-master') || auth()->user()->can('viewAny', \App\Models\Pegawai::class) || (auth()->user()->pegawai_id && auth()->user()->can('view', auth()->user()->pegawai)))
-                    @php($masterMenuActive = request()->routeIs('sekolah.*', 'operator.users.*', 'tahun.*', 'jurusan.*', 'pegawai.*', 'kelas.*', 'mapel.*', 'siswa.*', 'kelassiswa.*', 'walikelas.*', 'dokumen.*', 'google-drive.*'))
+                    @php($masterMenuActive = request()->routeIs('tahun.*', 'jurusan.*', 'pegawai.*', 'kelas.*', 'mapel.*', 'siswa.*', 'kelassiswa.*', 'walikelas.*', 'dokumen.*'))
                     <li>
                         <button type="button"
                             class="flex items-center w-full px-2 py-1.5 transition duration-75 rounded-base group {{ $masterMenuActive ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}"
@@ -63,18 +63,6 @@
                         </button>
                         <ul id="dropdown-akademik" class="{{ $masterMenuActive ? '' : 'hidden' }} py-2 space-y-2">
                             @can('manage-data-master')
-                            <li>
-                                <a href="{{ route('sekolah.index') }}"
-                                    class="flex items-center w-full pl-11 px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">Data
-                                    Sekolah</a>
-                            </li>
-
-                            <li>
-                                <a href="{{ route('operator.users.index') }}"
-                                    class="flex items-center w-full pl-11 px-2 py-1.5 text-body transition duration-75 rounded-base group hover:bg-neutral-tertiary hover:text-fg-brand">Manajemen
-                                    Akun</a>
-                            </li>
-
                             <li>
                                 <a href="{{ route('tahun.index') }}"
                                     class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Tahun
@@ -347,10 +335,28 @@
                     </li>
                 @endcan
             @endcan
-
-
-
-
+            @if(auth()->user()->can('manage-sekolah') || auth()->user()->can('manage-data-master') || auth()->user()->can('manage-google-drive-settings'))
+                @php($settingsMenuActive = request()->routeIs('sekolah.*', 'operator.users.*', 'settings.google-drive.*', 'google-drive.*'))
+                <li>
+                    <button type="button" aria-controls="dropdown-pengaturan" data-collapse-toggle="dropdown-pengaturan" aria-expanded="{{ $settingsMenuActive ? 'true' : 'false' }}"
+                        class="flex min-h-11 w-full items-center rounded-base px-2 py-1.5 group {{ $settingsMenuActive ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">
+                        <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 17h16M8 4v6m8 4v6" /></svg>
+                        <span class="ms-3 flex-1 text-left">Pengaturan</span>
+                        <svg class="h-3 w-3" aria-hidden="true" fill="none" viewBox="0 0 10 6"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4" /></svg>
+                    </button>
+                    <ul id="dropdown-pengaturan" class="{{ $settingsMenuActive ? '' : 'hidden' }} space-y-2 py-2">
+                        @can('manage-sekolah')
+                            <li><a href="{{ route('sekolah.index') }}" class="flex min-h-11 items-center rounded-base px-2 py-1.5 pl-11 {{ request()->routeIs('sekolah.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">Identitas Sekolah</a></li>
+                        @endcan
+                        @can('manage-data-master')
+                            <li><a href="{{ route('operator.users.index') }}" class="flex min-h-11 items-center rounded-base px-2 py-1.5 pl-11 {{ request()->routeIs('operator.users.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">Pengguna &amp; Hak Akses</a></li>
+                        @endcan
+                        @can('manage-google-drive-settings')
+                            <li><a href="{{ route('settings.google-drive.edit') }}" class="flex min-h-11 items-center rounded-base px-2 py-1.5 pl-11 {{ request()->routeIs('settings.google-drive.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">Google Drive</a></li>
+                        @endcan
+                    </ul>
+                </li>
+            @endif
         </ul>
 
     </div>

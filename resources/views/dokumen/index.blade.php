@@ -32,15 +32,19 @@
                 <div class="flex flex-wrap items-center gap-2 text-sm">
                     <svg class="h-4 w-4 text-body" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10V7a4 4 0 0 1 8 0v3M6 10h12v10H6V10Z" /></svg>
                     <span class="font-medium">Google Drive</span>
-                    <span class="rounded px-2 py-0.5 text-xs font-medium {{ $connected ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' }}">{{ $connected ? 'Terhubung' : ($configured ? 'Belum terhubung' : 'Belum disiapkan') }}</span>
+                    <span class="rounded px-2 py-0.5 text-xs font-medium {{ $connected ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' }}">{{ $connected ? 'Izin tersimpan' : ($configured ? 'Belum terhubung' : 'Belum disiapkan') }}</span>
                     <span class="text-xs text-body">Penyimpanan privat</span>
                 </div>
-                @if($configured)
-                    <form method="POST" action="{{ route('google-drive.connect') }}" class="shrink-0">
-                        @csrf
-                        <x-btn type="submit" color="light" size="sm" :text="$connected ? 'Hubungkan ulang' : 'Hubungkan Google Drive'" />
-                    </form>
-                @endif
+                @can('manage-google-drive-settings')
+                    <x-btn :href="route('settings.google-drive.edit')" color="light" size="sm" text="Pengaturan Google Drive" />
+                @else
+                    @if($configured)
+                        <form method="POST" action="{{ route('google-drive.connect') }}" class="shrink-0">
+                            @csrf
+                            <x-btn type="submit" color="light" size="sm" :text="$connected ? 'Hubungkan ulang' : 'Hubungkan Google Drive'" />
+                        </form>
+                    @endif
+                @endcan
             </div>
             @if(!$connected)
                 <p role="status" class="border-b border-default bg-neutral-secondary-soft px-4 py-3 text-sm text-body">{{ $configured ? 'Hubungkan Google Drive sebelum mengunggah dokumen.' : 'Penyimpanan belum disiapkan. Hubungi administrator untuk mengaktifkan unggahan.' }}</p>

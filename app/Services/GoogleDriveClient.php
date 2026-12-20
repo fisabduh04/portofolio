@@ -19,25 +19,55 @@ class GoogleDriveClient
 
     private const CONNECTION = 'google-drive.enc';
 
+    public function __construct(private GoogleDriveSettings $settings) {}
+
     public function redirectUri(): string
     {
-        return (string) (config('services.google_drive.redirect_uri') ?: rtrim(config('app.url'), '/').'/integrations/google-drive/callback');
+        return $this->settings->values()['redirect_uri'];
     }
 
     public function configured(): bool
     {
-        return filled(config('services.google_drive.client_id')) && filled(config('services.google_drive.client_secret'))
-            && filter_var(config('services.google_drive.account_email'), FILTER_VALIDATE_EMAIL) !== false;
+        $settings = $this->settings->values();
+
+        return filled($settings['client_id']) && filled($settings['client_secret'])
+            && filter_var($settings['account_email'], FILTER_VALIDATE_EMAIL) !== false;
     }
 
     public function connected(): bool
     {
         $connection = $this->connection();
+        $settings = $this->settings->values();
 
         return $this->configured()
-            && ($connection['client_hash'] ?? null) === hash('sha256', (string) config('services.google_drive.client_id'))
-            && ($connection['account_email'] ?? null) === strtolower(trim(config('services.google_drive.account_email')))
+            && ($connection['client_hash'] ?? null) === hash('sha256', $settings['client_id'])
+            && ($connection['account_email'] ?? null) === $settings['account_email']
             && filled($connection['refresh_token'] ?? null);
+    }
+
+    /** @return array{saved: bool, account_email: string|null} */
+    public function connectionSummary(): array
+    {
+        $connection = $this->connection();
+
+        return ['saved' => $connection !== [], 'account_email' => $connection['account_email'] ?? null];
+    }
+
+    /** @return array{account_email: string} */
+    public function checkConnection(): array
+    {
+        if (! $this->connected()) {
+            throw new GoogleDriveConnectionException('configuration');
+        }
+        $connection = $this->connection();
+        $user = $this->request('GET', 'about', ['fields' => 'user(permissionId,emailAddress)'])->json('user');
+        if (! is_array($user) || ($user['permissionId'] ?? null) !== $connection['account_id']
+            || strtolower(trim((string) ($user['emailAddress'] ?? ''))) !== $connection['account_email']) {
+            throw new GoogleDriveConnectionException('account');
+        }
+        $this->verifyPrivate($connection['folder_id'], $connection['account_id'], folder: true);
+
+        return ['account_email' => $connection['account_email']];
     }
 
     public function authorizationUrl(string $state, string $verifier): string
@@ -51,13 +81,13 @@ class GoogleDriveClient
         }
 
         return 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query([
-            'client_id' => config('services.google_drive.client_id'),
+            'client_id' => $this->settings->values()['client_id'],
             'redirect_uri' => $uri,
             'response_type' => 'code',
             'scope' => self::SCOPE,
             'access_type' => 'offline',
             'prompt' => 'consent select_account',
-            'login_hint' => config('services.google_drive.account_email'),
+            'login_hint' => $this->settings->values()['account_email'],
             'state' => $state,
             'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='),
             'code_challenge_method' => 'S256',
@@ -78,7 +108,7 @@ class GoogleDriveClient
             }
             $about = $this->request('GET', 'about', ['fields' => 'user(permissionId,emailAddress)'], token: $tokens['access_token'])->json();
             $accountEmail = $about['user']['emailAddress'] ?? null;
-            if (! is_string($accountEmail) || strtolower(trim($accountEmail)) !== strtolower(trim(config('services.google_drive.account_email')))) {
+            if (! is_string($accountEmail) || strtolower(trim($accountEmail)) !== $this->settings->values()['account_email']) {
                 throw new RuntimeException('Akun Google berbeda dari akun sekolah yang ditetapkan.');
             }
             $accountId = $about['user']['permissionId'] ?? null;
@@ -102,12 +132,13 @@ class GoogleDriveClient
             }
             $this->verifyPrivate($folderId, $accountId, $tokens['access_token'], true);
             $this->save([
-                'client_hash' => hash('sha256', (string) config('services.google_drive.client_id')),
+                'client_hash' => hash('sha256', $this->settings->values()['client_id']),
                 'account_id' => $accountId, 'folder_id' => $folderId,
                 'account_email' => strtolower(trim($accountEmail)),
                 'refresh_token' => $tokens['refresh_token'], 'access_token' => $tokens['access_token'],
                 'expires_at' => now()->timestamp + (int) ($tokens['expires_in'] ?? 3600),
             ]);
+            $this->settings->forgetCheck();
         });
     }
 
@@ -320,11 +351,15 @@ class GoogleDriveClient
                 $response = $client->post($url, $data);
             }
         } catch (ConnectionException) {
-            throw new RuntimeException('Google Drive tidak dapat dihubungi. Coba lagi setelah koneksi tersedia.');
+            throw new GoogleDriveConnectionException('network');
         }
         if (! $response->successful()) {
             $response->toPsrResponse()->getBody()->close();
-            throw new RuntimeException('Google Drive menolak permintaan. Periksa koneksi akun, izin, dan kapasitas penyimpanan.');
+            throw new GoogleDriveConnectionException(match (true) {
+                $response->status() === 401 => 'reauthorize',
+                $response->status() === 429 || $response->serverError() => 'unavailable',
+                default => 'access',
+            });
         }
 
         return $response;
@@ -358,15 +393,19 @@ class GoogleDriveClient
             $response = Http::asForm()->connectTimeout(5)->timeout(20)->withOptions(['allow_redirects' => false])
                 ->post('https://oauth2.googleapis.com/token', [
                     ...$data,
-                    'client_id' => config('services.google_drive.client_id'),
-                    'client_secret' => config('services.google_drive.client_secret'),
+                    'client_id' => $this->settings->values()['client_id'],
+                    'client_secret' => $this->settings->values()['client_secret'],
                 ]);
         } catch (ConnectionException) {
-            throw new RuntimeException('Layanan izin Google tidak dapat dihubungi.');
+            throw new GoogleDriveConnectionException('network');
         }
         // Jangan meneruskan respons atau exception Google yang dapat berisi token ke log.
         if (! $response->successful() || ! is_string($response->json('access_token'))) {
-            throw new RuntimeException('Izin Google tidak berlaku. Hubungkan ulang akun Google Drive.');
+            throw new GoogleDriveConnectionException(match (true) {
+                $response->json('error') === 'invalid_client' => 'credentials',
+                $response->status() === 429 || $response->serverError() => 'unavailable',
+                default => 'reauthorize',
+            });
         }
 
         return $response->json();

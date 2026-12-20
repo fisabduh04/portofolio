@@ -22,5 +22,5 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->dontFlash(['signature']);
+        $exceptions->dontFlash(['signature', 'client_secret']);
     })->create();

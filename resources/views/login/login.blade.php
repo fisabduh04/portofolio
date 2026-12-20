@@ -58,6 +58,7 @@
                             Masuk
                         </button>
                     </form>
+                    <x-policy-links class="border-t border-gray-200 pt-4 text-gray-600 dark:border-gray-700 dark:text-gray-300" />
                 </div>
             </div>
         </div>

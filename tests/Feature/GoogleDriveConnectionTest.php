@@ -151,6 +151,7 @@ it('refreshes expired access while retaining the refresh token', function () {
 });
 
 it('does not start authorization with missing credentials or an insecure public callback', function (string $case) {
+    Storage::fake('document_credentials');
     if ($case === 'missing') {
         config(['services.google_drive.client_secret' => null]);
     } else {
