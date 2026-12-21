@@ -1,5 +1,5 @@
-<fieldset data-guest-signature data-signature-field="{{ $field }}" class="space-y-3 border-t border-gray-200 pt-5 dark:border-gray-700">
-    <legend class="mb-3 text-base font-semibold text-gray-900 dark:text-white">{{ $label }} <span class="text-sm font-normal text-gray-500">Opsional</span></legend>
+<fieldset data-guest-signature data-signature-field="{{ $field }}" class="min-w-0 space-y-3 border-t border-gray-200 pt-5 dark:border-gray-700">
+    <legend class="mb-3 max-w-full text-base font-semibold text-gray-900 dark:text-white">{{ $label }} <span class="text-sm font-normal text-gray-500">Opsional</span></legend>
     <p id="{{ $field }}-help" class="text-sm leading-6 text-gray-500 dark:text-gray-400">Minta pemilik tanda tangan menggambar sendiri dengan jari, pena layar, atau mouse. Jika formulir gagal divalidasi, gambar ulang tanda tangan.</p>
     <div class="overflow-hidden rounded-xl border border-gray-300 bg-white dark:border-gray-600"><canvas width="800" height="240" aria-label="Area {{ strtolower($label) }}" aria-describedby="{{ $field }}-help" class="block aspect-[10/3] w-full touch-none cursor-crosshair">Browser tidak mendukung area tanda tangan. Tanda tangan boleh dilewati.</canvas></div>
     <input type="hidden" name="{{ $field }}" value="">

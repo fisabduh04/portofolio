@@ -1,5 +1,11 @@
 # Konteks bersama proyek
 
+## Lebar kartu dan akses mobile Buku Tamu (21 Desember 2026)
+
+- Pengguna mengirim screenshot BK yang menunjukkan kartu terlalu sempit dibanding breadcrumb, menegaskan guru/siswa mengakses lewat ponsel, dan meminta langsung push. Form internal tambah/koreksi memakai lebar konten penuh; form publik memakai batas keterbacaan tersendiri. Kolom satu pada layar kecil, input 16px/tinggi 48px, fieldset/grid min-w-0, textarea resize vertikal, tanda tangan BK bertumpuk pada ponsel dan berdampingan hanya desktop lebar. Filter daftar ditata hingga tiga kolom desktop, tabel bergeser di dalam kartu dengan petunjuk, detail menangani teks panjang. Breadcrumb bersama membungkus baris agar tidak memaksa lebar halaman.
+- Verifikasi: tiga tes formulir jenis lulus (48 assertions), regresi daftar/laporan 1 tes (34), detail/edit/cetak 1 tes (15), konvensi breadcrumb 1 tes (193): total 6 tes/290 assertions. Vite build final, kompilasi Blade dan diff whitespace berhasil. Tidak mengubah PHP aplikasi, validasi, database atau JavaScript. Browser CUA tidak memiliki browser terhubung; tampilan pada viewport HP/browser fisik belum diverifikasi, sehingga tidak menjanjikan bebas overflow pada semua perangkat. Rule akses mobile dicatat melalui Boost RecordRule di resources-views.md. ID sesi aktif tidak tersedia.
+- Output SSH pengguna mengonfirmasi Hostinger berpindah ke feature/buku-tamu-jenis-kunjungan, migrasi jenis selesai dan aplikasi sudah live; screenshot mengonfirmasi form BK ditampilkan. Perapian mobile ini masih perlu pull dan view:clear di hosting setelah push, tanpa migrasi baru. Belum merge main. Pengguna mengizinkan push langsung pada branch yang sama.
+
 ## Tiga jenis Buku Tamu untuk uji sekolah (21 Desember 2026)
 
 - Pengguna meminta branch Buku Tamu, tiga submenu Dinas/Umum/Bimbingan Konseling, pemisahan instansi/alamat, penerima jabatan dengan Lainnya manual, dan dua tanda tangan BK; kemudian mengizinkan langsung push untuk uji sekolah. Branch `feature/buku-tamu-jenis-kunjungan` dibuat dari main `94dabc7`. Satu modul/form bersama memakai jenis tervalidasi; daftar, hitungan, filter, QR, cetak dan Excel mengikuti jenis. Jenis tidak dapat diubah saat koreksi. Tidak mengubah dependensi atau kredensial.

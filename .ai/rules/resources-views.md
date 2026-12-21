@@ -10,3 +10,6 @@ Supersedes the earlier SMK-only scope: public OAuth information describes the sc
 
 ## Judul halaman internal berasal dari breadcrumb
 Semua halaman dengan x-layout.layout wajib memakai tepat satu x-breadcrumb sebagai sumber satu-satunya h1 judul halaman. Jangan menambah judul halaman berulang pada header atau kartu, termasuk dalam h2. Gunakan properti title breadcrumb bila nama menu kurang deskriptif. Nama orang dan judul bagian tetap boleh memakai h2/h3 yang relevan. Halaman publik, autentikasi, error, QR/poster dan cetak mengikuti layout khususnya.
+
+## Utamakan akses mobile guru dan siswa
+Guru dan siswa mengakses aplikasi melalui ponsel. Form internal Buku Tamu mengikuti lebar konten tanpa batas sempit yang tidak selaras dengan breadcrumb; form publik tetap dibatasi untuk keterbacaan. Mulai dengan satu kolom, kontrol sentuh minimal 44px, font input 16px, dan min-w-0 pada fieldset/grid agar tidak mendorong viewport. Bungkus breadcrumb panjang dan batasi geser horizontal pada tabel, bukan seluruh halaman. Kanvas siswa/wali bertumpuk di ponsel; jangan memakai overflow-hidden pada body untuk menyamarkan masalah lebar.

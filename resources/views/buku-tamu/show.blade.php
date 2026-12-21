@@ -1,15 +1,15 @@
 <x-layout.layout>
     <x-breadcrumb :breadcrumbs="[['name' => \App\Models\BukuTamu::TYPES[$jenis], 'href' => route('buku-tamu.index', ['jenis' => $jenis])], ['name' => 'Detail Kunjungan', 'href' => '#']]" />
-    <section class="mt-6 space-y-5 text-gray-900 dark:text-white">
-        <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 class="text-2xl font-bold">{{ $visit->nama }}</h2><p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{ \App\Models\BukuTamu::CATEGORIES[$visit->kategori] }} · {{ \App\Models\BukuTamu::STATUSES[$visit->status] }}</p></div><a href="{{ route('buku-tamu.edit', $visit) }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold dark:border-gray-600 dark:bg-gray-800">Koreksi data</a></header>
+    <section class="mt-4 min-w-0 space-y-5 text-gray-900 dark:text-white">
+        <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div class="min-w-0"><h2 class="break-words text-xl font-bold sm:text-2xl">{{ $visit->nama }}</h2><p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{ \App\Models\BukuTamu::CATEGORIES[$visit->kategori] }} · {{ \App\Models\BukuTamu::STATUSES[$visit->status] }}</p></div><a href="{{ route('buku-tamu.edit', $visit) }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold dark:border-gray-600 dark:bg-gray-800">Koreksi data</a></header>
         @if(session('success'))<div role="status" class="rounded-xl bg-green-50 p-4 text-sm text-green-800 dark:bg-green-950 dark:text-green-200">{{ session('success') }}</div>@endif
         @if(session('error') || $errors->any())<div role="alert" class="rounded-xl bg-red-50 p-4 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">{{ session('error') ?: $errors->first() }}</div>@endif
         <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <div class="space-y-5">
+            <div class="min-w-0 space-y-5">
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <h2 class="text-base font-semibold">Informasi kunjungan</h2>
                     <dl class="mt-5 grid gap-5 sm:grid-cols-2">
-                        @foreach(['Jenis buku tamu' => \App\Models\BukuTamu::TYPES[$jenis], 'Nama instansi' => $visit->instansi, 'Alamat' => $visit->alamat, 'Asal (catatan lama)' => $visit->asal, 'Nama wali siswa' => $visit->nama_wali, 'Kelas siswa' => $visit->kelas_siswa, 'Telepon' => $visit->telepon, 'Tujuan' => $visit->tujuan, 'Jumlah orang' => $visit->jumlah_orang, 'Sumber pengisian' => $visit->sumber === 'petugas' ? 'Dibantu petugas' : 'Mandiri / QR', 'Petugas pencatat' => $visit->creator?->name] as $label => $value)<div><dt class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ $label }}</dt><dd class="mt-1 break-words text-sm">{{ $value ?: '—' }}</dd></div>@endforeach
+                        @foreach(['Jenis buku tamu' => \App\Models\BukuTamu::TYPES[$jenis], 'Nama instansi' => $visit->instansi, 'Alamat' => $visit->alamat, 'Asal (catatan lama)' => $visit->asal, 'Nama wali siswa' => $visit->nama_wali, 'Kelas siswa' => $visit->kelas_siswa, 'Telepon' => $visit->telepon, 'Tujuan' => $visit->tujuan, 'Jumlah orang' => $visit->jumlah_orang, 'Sumber pengisian' => $visit->sumber === 'petugas' ? 'Dibantu petugas' : 'Mandiri / QR', 'Petugas pencatat' => $visit->creator?->name] as $label => $value)<div class="min-w-0"><dt class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ $label }}</dt><dd class="mt-1 break-all text-sm">{{ $value ?: '—' }}</dd></div>@endforeach
                     </dl>
                     <div class="mt-5 border-t border-gray-200 pt-4 dark:border-gray-700"><h3 class="text-xs font-medium text-gray-500 dark:text-gray-400">Keperluan</h3><p class="mt-2 whitespace-pre-line break-words text-sm leading-6">{{ $visit->keperluan }}</p></div>
                     @if($visit->catatan_petugas)<div class="mt-4 rounded-lg bg-gray-50 p-4 dark:bg-gray-900"><h3 class="text-xs font-medium text-gray-500 dark:text-gray-400">Catatan internal petugas</h3><p class="mt-2 whitespace-pre-line break-words text-sm">{{ $visit->catatan_petugas }}</p></div>@endif
@@ -21,7 +21,7 @@
                     {{ $logs->links() }}
                 </div>
             </div>
-            <div class="space-y-5">
+            <div class="min-w-0 space-y-5">
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <h2 class="font-semibold">Penerimaan dan kepulangan</h2>
                     <dl class="mt-4 space-y-4 text-sm">@foreach(['Datang' => [$visit->datang_at, null], 'Diterima' => [$visit->diterima_at, $visit->receiver?->name], 'Keluar' => [$visit->keluar_at, $visit->completer?->name]] as $label => [$time, $actor])<div><dt class="text-xs text-gray-500">{{ $label }}</dt><dd class="mt-1">{{ $time?->format('d/m/Y H:i:s') ?? 'Belum dicatat' }} @if($actor)<span class="mt-1 block text-xs text-gray-500">{{ $actor }}</span>@endif</dd></div>@endforeach</dl>
