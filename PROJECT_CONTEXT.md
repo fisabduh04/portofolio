@@ -1,5 +1,10 @@
 # Konteks bersama proyek
 
+## Penggabungan rilis terbaru ke main (21 Desember 2026)
+
+- Pengguna meminta merge setelah seluruh perubahan dipush. Setelah fetch origin dan pemeriksaan working tree bersih, `main` di-fast-forward dari `eb7343e` ke `eec0c79`, mencakup Buku Tamu/tanda tangan, Pengaturan Google Drive, halaman publik, audit judul dan poster QR berlogo sekolah. Tanpa konflik; diff main terhadap branch fitur kosong dan ancestry Buku Tamu terkonfirmasi. Tidak menggabungkan branch eksperimen atau pekerjaan lama lainnya, dan tidak menghapus branch.
+- Tidak mengulang tes/build karena fast-forward mempertahankan kode identik dengan branch fitur yang telah diverifikasi di bawah. Catatan ini menyertai commit dokumentasi pada main sebelum push; periksa Git/upstream untuk hasil akhir pengiriman. Tidak melakukan deployment Hostinger atau perubahan database. Hosting terakhir terkonfirmasi pada branch pengaturan `fff87e1`; pull/pergantian ke main oleh pengguna belum dikonfirmasi. ID sesi aktif tidak tersedia.
+
 ## Push perapian UI dan poster QR (21 Desember 2026)
 
 - Atas permintaan pengguna, audit judul/breadcrumb, perapian Google Drive, poster QR berlogo sekolah, tes, aturan dan aset build di-commit sebagai `f900233` lalu berhasil dipush ke `origin/feature/pengaturan-google-drive`. Pengguna diberi penjelasan bahwa perubahan Buku Tamu ikut branch ini karena branch dibuat dari Buku Tamu dan hosting kini menggunakannya. Tidak merge main atau deploy Hostinger; hosting masih perlu pull dan pembersihan cache view. Pemeriksaan status/diff dilakukan sebelum commit, tanpa mengulang tes implementasi yang sudah lulus di bawah. Pembaruan handoff ini menyertai commit dokumentasi berikutnya. ID sesi aktif tidak tersedia.
