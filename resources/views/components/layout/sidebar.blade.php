@@ -120,12 +120,20 @@
 
 
                 @can('manage-buku-tamu')
+                    @php($guestbookActive = request()->routeIs('buku-tamu.*'))
+                    @php($boundVisit = request()->route('bukuTamu'))
+                    @php($activeGuestType = $boundVisit instanceof \App\Models\BukuTamu ? $boundVisit->jenis : request('jenis', 'umum'))
                     <li>
-                        <a href="{{ route('buku-tamu.index') }}" @if(request()->routeIs('buku-tamu.*')) aria-current="page" @endif
-                            class="flex items-center px-2 py-1.5 rounded-base group {{ request()->routeIs('buku-tamu.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">
+                        <button type="button" class="flex w-full items-center rounded-base px-2 py-1.5 text-body hover:bg-neutral-tertiary hover:text-fg-brand" aria-controls="dropdown-buku-tamu" data-collapse-toggle="dropdown-buku-tamu" aria-expanded="{{ $guestbookActive ? 'true' : 'false' }}">
                             <svg class="size-5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4Zm0 12h16M8 8h8m-8 4h5" /></svg>
-                            <span class="ms-3">Buku Tamu</span>
-                        </a>
+                            <span class="ms-3 flex-1 text-left">Buku Tamu</span>
+                            <svg class="size-3" aria-hidden="true" viewBox="0 0 10 6" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4" /></svg>
+                        </button>
+                        <ul id="dropdown-buku-tamu" class="{{ $guestbookActive ? '' : 'hidden' }} space-y-1 py-2">
+                            @foreach(\App\Models\BukuTamu::TYPES as $guestType => $guestLabel)
+                                <li><a href="{{ route('buku-tamu.index', ['jenis' => $guestType]) }}" @if($guestbookActive && $activeGuestType === $guestType) aria-current="page" @endif class="flex min-h-11 items-center rounded-base py-1.5 pl-10 pr-2 text-sm {{ $guestbookActive && $activeGuestType === $guestType ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">{{ $guestLabel }}</a></li>
+                            @endforeach
+                        </ul>
                     </li>
                 @endcan
 

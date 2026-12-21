@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Models\BukuTamu;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -25,14 +24,22 @@ class StoreBukuTamuRequest extends FormRequest
      */
     public function rules(): array
     {
+        $type = $this->input('jenis');
+
         return [
+            'jenis' => ['required', 'string', Rule::in(array_keys(BukuTamu::TYPES))],
             'nama' => ['required', 'string', 'max:150'],
-            'kategori' => ['required', Rule::in(array_keys(BukuTamu::CATEGORIES))],
+            'kategori' => ['required', Rule::in(array_keys(BukuTamu::categoriesFor(is_string($type) ? $type : 'umum')))],
+            'instansi' => ['required_if:jenis,dinas', 'prohibited_unless:jenis,dinas', 'nullable', 'string', 'max:200'],
+            'alamat' => ['required_if:jenis,dinas', 'nullable', 'string', 'max:500'],
+            'nama_wali' => ['required_if:jenis,bk', 'prohibited_unless:jenis,bk', 'nullable', 'string', 'max:150'],
+            'kelas_siswa' => ['required_if:jenis,bk', 'prohibited_unless:jenis,bk', 'nullable', 'string', 'max:50'],
+            'penerima' => ['required', Rule::in(array_keys(BukuTamu::RECIPIENTS))],
+            'penerima_lainnya' => ['required_if:penerima,lainnya', 'exclude_unless:penerima,lainnya', 'nullable', 'string', 'max:150'],
             'telepon' => ['nullable', 'string', 'max:25', 'regex:/^[+0-9 ()-]{6,25}$/'],
             'asal' => ['nullable', 'string', 'max:200'],
-            'tujuan' => ['required_without:pegawai_id', 'nullable', 'string', 'max:150'],
-            'pegawai_id' => ['bail', Rule::prohibitedIf($this->routeIs('buku-tamu.public.store')), 'nullable', 'integer',
-                Rule::exists('pegawais', 'id')->where(fn (Builder $query) => $query->whereRaw('LOWER(TRIM(aktif)) = ?', ['aktif']))],
+            'tujuan' => ['nullable', 'string', 'max:150'],
+            'pegawai_id' => ['prohibited'],
             'keperluan' => ['required', 'string', 'max:1000'],
             'jumlah_orang' => ['required', 'integer', 'between:1,100'],
             'catatan_petugas' => [Rule::prohibitedIf($this->routeIs('buku-tamu.public.store')), 'nullable', 'string', 'max:1000'],
@@ -42,6 +49,10 @@ class StoreBukuTamuRequest extends FormRequest
             'foto' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=2048,max_height=2048'],
             'signature' => ['nullable', 'string', 'max:100000'],
             'signature_consent' => [Rule::excludeIf(! filled($this->input('signature'))), 'required', 'accepted'],
+            'guardian_signature' => ['prohibited_unless:jenis,bk', 'nullable', 'string', 'max:100000'],
+            'guardian_signature_consent' => [Rule::excludeIf(! filled($this->input('guardian_signature'))), 'required', 'accepted'],
+            'guardian_signature_file_id' => ['prohibited'], 'guardian_signature_status' => ['prohibited'], 'guardian_signature_size' => ['prohibited'],
+            'guardian_signature_sha256' => ['prohibited'], 'guardian_signature_consent_at' => ['prohibited'],
             'signature_file_id' => ['prohibited'], 'signature_status' => ['prohibited'], 'signature_size' => ['prohibited'],
             'signature_sha256' => ['prohibited'], 'signature_consent_at' => ['prohibited'],
             'website' => ['nullable', 'string', 'max:0'],
@@ -72,6 +83,15 @@ class StoreBukuTamuRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'jenis.*' => 'Pilih jenis buku tamu yang tersedia.',
+            'instansi.required_if' => 'Isi nama instansi untuk kunjungan dinas.',
+            'alamat.required_if' => 'Isi alamat instansi untuk kunjungan dinas.',
+            'nama_wali.required_if' => 'Isi nama wali siswa untuk kunjungan BK.',
+            'kelas_siswa.required_if' => 'Isi kelas siswa untuk kunjungan BK.',
+            'penerima.*' => 'Pilih penerima tamu yang tersedia.',
+            'penerima_lainnya.required_if' => 'Tuliskan nama atau jabatan penerima lainnya.',
+            'guardian_signature.*' => 'Tanda tangan wali tidak valid. Hapus lalu gambar ulang.',
+            'guardian_signature_consent.*' => 'Pastikan wali menyetujui penyimpanan tanda tangannya.',
             'nama.required' => 'Isi nama tamu.', 'kategori.*' => 'Pilih kategori tamu yang tersedia.',
             'tujuan.required_without' => 'Isi nama atau unit yang dituju, atau pilih pegawai.',
             'pegawai_id.exists' => 'Pegawai tujuan tidak aktif atau tidak tersedia.',

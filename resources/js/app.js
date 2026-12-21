@@ -1,10 +1,14 @@
 import './bootstrap';
-import { initializeGuestbookSignatures } from './guestbook-signature';
+import { initializeGuestbookSignatures, initializeGuestbookRecipients } from './guestbook-signature';
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => initializeGuestbookSignatures(), { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+        initializeGuestbookSignatures();
+        initializeGuestbookRecipients();
+    }, { once: true });
 } else {
     initializeGuestbookSignatures();
+    initializeGuestbookRecipients();
 }
 let documentUploadModule;
 async function loadDocumentUploadModals(root = document) {

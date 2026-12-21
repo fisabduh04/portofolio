@@ -5,7 +5,7 @@
     <main class="mx-auto max-w-2xl px-4 py-8 sm:py-12">
         <header class="mb-7 text-center">
             <span class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-900 dark:text-blue-200">Layanan Kunjungan</span>
-            <h1 class="mt-4 text-3xl font-bold tracking-tight">Selamat datang</h1>
+            <h1 class="mt-4 text-3xl font-bold tracking-tight">{{ \App\Models\BukuTamu::TYPES[$jenis] }}</h1>
             <p class="mt-2 font-medium">{{ $sekolah->nama_sekolah ?? 'Sekolah' }}</p>
             <p class="mt-3 text-sm leading-6 text-gray-500 dark:text-gray-400">Silakan isi buku tamu. Tidak perlu akun. Jika membutuhkan bantuan, hubungi petugas penerima tamu.</p>
         </header>

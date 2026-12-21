@@ -18,6 +18,7 @@ class BukuTamuFactory extends Factory
     public function definition(): array
     {
         return [
+            'jenis' => 'umum', 'penerima' => 'lainnya', 'penerima_lainnya' => 'Tata Usaha',
             'submission_key' => fake()->uuid(), 'nama' => fake()->name(), 'kategori' => 'umum',
             'telepon' => '081234567890', 'asal' => 'Masyarakat', 'tujuan' => 'Tata Usaha',
             'keperluan' => 'Mengurus administrasi', 'jumlah_orang' => 1,

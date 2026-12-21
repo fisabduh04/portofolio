@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[['name' => 'Buku Tamu', 'href' => route('buku-tamu.index')], ['name' => 'Detail Kunjungan', 'href' => '#']]" />
+    <x-breadcrumb :breadcrumbs="[['name' => \App\Models\BukuTamu::TYPES[$jenis], 'href' => route('buku-tamu.index', ['jenis' => $jenis])], ['name' => 'Detail Kunjungan', 'href' => '#']]" />
     <section class="mt-6 space-y-5 text-gray-900 dark:text-white">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 class="text-2xl font-bold">{{ $visit->nama }}</h2><p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{ \App\Models\BukuTamu::CATEGORIES[$visit->kategori] }} · {{ \App\Models\BukuTamu::STATUSES[$visit->status] }}</p></div><a href="{{ route('buku-tamu.edit', $visit) }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold dark:border-gray-600 dark:bg-gray-800">Koreksi data</a></header>
         @if(session('success'))<div role="status" class="rounded-xl bg-green-50 p-4 text-sm text-green-800 dark:bg-green-950 dark:text-green-200">{{ session('success') }}</div>@endif
@@ -9,7 +9,7 @@
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <h2 class="text-base font-semibold">Informasi kunjungan</h2>
                     <dl class="mt-5 grid gap-5 sm:grid-cols-2">
-                        @foreach(['Asal' => $visit->asal, 'Telepon' => $visit->telepon, 'Tujuan' => $visit->tujuan, 'Jumlah orang' => $visit->jumlah_orang, 'Sumber pengisian' => $visit->sumber === 'petugas' ? 'Dibantu petugas' : 'Mandiri / QR', 'Petugas pencatat' => $visit->creator?->name] as $label => $value)<div><dt class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ $label }}</dt><dd class="mt-1 break-words text-sm">{{ $value ?: '—' }}</dd></div>@endforeach
+                        @foreach(['Jenis buku tamu' => \App\Models\BukuTamu::TYPES[$jenis], 'Nama instansi' => $visit->instansi, 'Alamat' => $visit->alamat, 'Asal (catatan lama)' => $visit->asal, 'Nama wali siswa' => $visit->nama_wali, 'Kelas siswa' => $visit->kelas_siswa, 'Telepon' => $visit->telepon, 'Tujuan' => $visit->tujuan, 'Jumlah orang' => $visit->jumlah_orang, 'Sumber pengisian' => $visit->sumber === 'petugas' ? 'Dibantu petugas' : 'Mandiri / QR', 'Petugas pencatat' => $visit->creator?->name] as $label => $value)<div><dt class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ $label }}</dt><dd class="mt-1 break-words text-sm">{{ $value ?: '—' }}</dd></div>@endforeach
                     </dl>
                     <div class="mt-5 border-t border-gray-200 pt-4 dark:border-gray-700"><h3 class="text-xs font-medium text-gray-500 dark:text-gray-400">Keperluan</h3><p class="mt-2 whitespace-pre-line break-words text-sm leading-6">{{ $visit->keperluan }}</p></div>
                     @if($visit->catatan_petugas)<div class="mt-4 rounded-lg bg-gray-50 p-4 dark:bg-gray-900"><h3 class="text-xs font-medium text-gray-500 dark:text-gray-400">Catatan internal petugas</h3><p class="mt-2 whitespace-pre-line break-words text-sm">{{ $visit->catatan_petugas }}</p></div>@endif
@@ -51,18 +51,21 @@
                         </form>
                     @endif
                 </div>
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <h2 class="font-semibold">Tanda tangan tamu</h2>
-                    @if($visit->signature_status === 'ready')
-                        <img src="{{ route('buku-tamu.signature', $visit) }}" alt="Dokumentasi tanda tangan tamu" loading="lazy" class="mt-4 w-full rounded-lg border border-gray-200 bg-white">
-                    @elseif($visit->signature_status)
-                        <p class="mt-3 text-sm leading-6 text-amber-800 dark:text-amber-200">Tanda tangan belum tersedia. Status: {{ $visit->signature_status === 'failed' ? 'unggahan gagal' : 'unggahan belum dikonfirmasi' }}. Catatan kunjungan tetap tersimpan.</p>
-                        @if($visit->signature_file_id)<form method="POST" action="{{ route('buku-tamu.signature.recover', $visit) }}" class="mt-3">@csrf<button class="min-h-11 w-full rounded-lg border border-gray-300 px-3 text-sm font-medium dark:border-gray-600">Periksa tanda tangan di Drive</button></form>@endif
-                    @else
-                        <p class="mt-3 text-sm text-gray-500">Tidak ada tanda tangan. Pengisian bersifat opsional.</p>
-                    @endif
-                    <p class="mt-3 text-xs leading-5 text-gray-500">Dokumentasi privat, bukan tanda tangan elektronik tersertifikasi. Tanda tangan tersimpan tidak dapat ditimpa melalui koreksi data kunjungan.</p>
-                </div>
+                @foreach($visit->jenis === 'bk' ? ['signature' => 'Tanda tangan siswa', 'guardian_signature' => 'Tanda tangan wali siswa'] : ['signature' => 'Tanda tangan tamu'] as $signaturePrefix => $signatureLabel)
+                    @php($signatureParameters = ['bukuTamu' => $visit, 'penanda_tangan' => $signaturePrefix === 'guardian_signature' ? 'wali' : 'tamu'])
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <h2 class="font-semibold">{{ $signatureLabel }}</h2>
+                        @if($visit->{$signaturePrefix.'_status'} === 'ready')
+                            <img src="{{ route('buku-tamu.signature', $signaturePrefix === 'signature' ? $visit : $signatureParameters) }}" alt="Dokumentasi {{ strtolower($signatureLabel) }}" loading="lazy" class="mt-4 w-full rounded-lg border border-gray-200 bg-white">
+                        @elseif($visit->{$signaturePrefix.'_status'})
+                            <p class="mt-3 text-sm leading-6 text-amber-800 dark:text-amber-200">Tanda tangan belum tersedia. Status: {{ $visit->{$signaturePrefix.'_status'} === 'failed' ? 'unggahan gagal' : 'unggahan belum dikonfirmasi' }}. Catatan kunjungan tetap tersimpan.</p>
+                            @if($visit->{$signaturePrefix.'_file_id'})<form method="POST" action="{{ route('buku-tamu.signature.recover', $signaturePrefix === 'signature' ? $visit : $signatureParameters) }}" class="mt-3">@csrf<button class="min-h-11 w-full rounded-lg border border-gray-300 px-3 text-sm font-medium dark:border-gray-600">Periksa tanda tangan di Drive</button></form>@endif
+                        @else
+                            <p class="mt-3 text-sm text-gray-500">Tidak ada tanda tangan. Pengisian bersifat opsional.</p>
+                        @endif
+                        <p class="mt-3 text-xs leading-5 text-gray-500">Dokumentasi privat, bukan tanda tangan elektronik tersertifikasi. Tanda tangan tersimpan tidak dapat ditimpa melalui koreksi data kunjungan.</p>
+                    </div>
+                @endforeach
             </div>
         </div>
     </section>

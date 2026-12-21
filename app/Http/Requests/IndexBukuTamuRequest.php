@@ -22,6 +22,7 @@ class IndexBukuTamuRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'jenis' => ['required', \Illuminate\Validation\Rule::in(array_keys(\App\Models\BukuTamu::TYPES))],
             'start_date' => ['nullable', 'date_format:Y-m-d'],
             'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'search' => ['nullable', 'string', 'max:100'],
@@ -34,6 +35,7 @@ class IndexBukuTamuRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
+            'jenis' => $this->input('jenis', 'umum'),
             'start_date' => $this->input('start_date') ?: now()->startOfMonth()->toDateString(),
             'end_date' => $this->input('end_date') ?: now()->toDateString(),
         ]);

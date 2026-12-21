@@ -31,7 +31,7 @@ beforeEach(function () {
 /** @return array<string, mixed> */
 function guestVisitPayload(): array
 {
-    return ['submission_key' => (string) Str::uuid(), 'nama' => 'Tamu Pengujian', 'kategori' => 'wali',
+    return ['jenis' => 'umum', 'penerima' => 'lainnya', 'penerima_lainnya' => 'Tata Usaha', 'submission_key' => (string) Str::uuid(), 'nama' => 'Tamu Pengujian', 'kategori' => 'wali',
         'telepon' => '081234567890', 'asal' => 'Wilayah Sekolah', 'tujuan' => 'Tata Usaha',
         'keperluan' => 'Konsultasi administrasi', 'jumlah_orang' => 1, 'consent' => '1'];
 }
@@ -89,7 +89,7 @@ it('restricts guestbook management and its sidebar menu to active management rol
         expect(Gate::forUser($user)->allows('manage-buku-tamu'))->toBeFalse();
     }
     $operator = User::factory()->create(['role' => 'operator', 'is_active' => 1]);
-    $this->actingAs($operator)->get(route('buku-tamu.index'))->assertOk()->assertSee('Buku Tamu Sekolah')
+    $this->actingAs($operator)->get(route('buku-tamu.index'))->assertOk()->assertSee('Buku Tamu Umum')
         ->assertSee(route('buku-tamu.index'), false)->assertHeader('Cache-Control', 'no-store, private');
     $this->actingAs(User::factory()->create(['role' => 'guru', 'is_active' => 1]));
     $sidebar = view('components.layout.sidebar')->render();
@@ -141,12 +141,12 @@ it('allows public registration without exposing other visitors or the employee d
 it('records a manual visit with the actual operator and prevents duplicate form submissions', function () {
     $actor = User::factory()->create(['role' => 'operator', 'is_active' => 1]);
     $employee = Pegawai::factory()->create(['aktif' => 'Aktif']);
-    $form = $this->actingAs($actor)->get(route('buku-tamu.create'))->assertOk()->assertSee($employee->name);
-    $data = [...guestVisitPayload(), 'submission_key' => $form->viewData('submissionKey'), 'pegawai_id' => $employee->id];
+    $form = $this->actingAs($actor)->get(route('buku-tamu.create'))->assertOk()->assertSee('Penerima tamu')->assertDontSee($employee->name);
+    $data = [...guestVisitPayload(), 'submission_key' => $form->viewData('submissionKey'), 'penerima' => 'kepala_sekolah'];
     $this->post(route('buku-tamu.store'), $data)->assertSessionHasNoErrors()->assertRedirect();
     $this->post(route('buku-tamu.store'), $data)->assertSessionHasNoErrors()->assertRedirect();
     $visit = BukuTamu::firstOrFail();
-    expect($visit->tujuan)->toBe($employee->name);
+    expect($visit->tujuan)->toBe('Kepala Sekolah');
     expect($visit->status)->toBe('diterima');
     expect($visit->created_by)->toBe($actor->id);
     expect($visit->received_by)->toBe($actor->id);
@@ -205,7 +205,7 @@ it('accepts and completes a visit once without changing the original checkout ti
 it('audits corrections and rejects an outdated edit form', function () {
     $actor = User::factory()->create(['role' => 'operator', 'is_active' => 1]);
     $visit = BukuTamu::factory()->create(['nama' => 'Nama Awal']);
-    $data = [...$visit->only(BukuTamu::EDITABLE), 'nama' => 'Nama Dikoreksi', 'version' => 0];
+    $data = [...$visit->only(BukuTamu::EDITABLE), 'jenis' => $visit->jenis, 'nama' => 'Nama Dikoreksi', 'version' => 0];
     $this->actingAs($actor)->put(route('buku-tamu.update', $visit), $data)->assertSessionHasNoErrors();
     $this->assertDatabaseHas('buku_tamus', ['id' => $visit->id, 'nama' => 'Nama Dikoreksi', 'version' => 1]);
     expect($visit->logs()->first()->changes['nama'])->toEqual(['before' => 'Nama Awal', 'after' => 'Nama Dikoreksi']);

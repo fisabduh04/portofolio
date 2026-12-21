@@ -3,7 +3,7 @@
 <x-layout.header title="QR Buku Tamu Sekolah" />
 <body class="min-h-screen bg-gray-100 px-4 py-6 text-gray-900 sm:py-10 print:bg-white print:p-0">
     <div class="mx-auto mb-5 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
-        <a href="{{ route('buku-tamu.index') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-gray-600 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">
+        <a href="{{ route('buku-tamu.index', ['jenis' => $jenis]) }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-gray-600 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">
             <svg class="size-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m12 19-7-7 7-7m-7 7h14" /></svg>
             Kembali ke Buku Tamu
         </a>
@@ -22,7 +22,7 @@
                     <p class="mt-1 max-w-lg text-xs leading-5 text-gray-500">{{ $sekolah->alamat }}</p>
                 @endif
                 <div class="mt-6 w-12 border-t-2 border-blue-700 print:mt-3" aria-hidden="true"></div>
-                <h1 class="mt-5 text-3xl font-bold tracking-tight sm:text-4xl print:mt-3 print:text-3xl">Buku Tamu Digital</h1>
+                <h1 class="mt-5 text-3xl font-bold tracking-tight sm:text-4xl print:mt-3 print:text-3xl">{{ \App\Models\BukuTamu::TYPES[$jenis] }}</h1>
                 <p class="mt-3 max-w-sm text-sm leading-6 text-gray-600">Selamat datang. Silakan pindai kode QR untuk mengisi kunjungan Anda.</p>
             </header>
 

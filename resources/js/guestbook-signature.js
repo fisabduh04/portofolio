@@ -3,8 +3,9 @@ export function initializeGuestbookSignatures(documentRoot = document) {
         if (pad.dataset.initialized) continue;
         pad.dataset.initialized = '1';
         const canvas = pad.querySelector('canvas');
-        const field = pad.querySelector('[name="signature"]');
-        const consent = pad.querySelector('[name="signature_consent"]');
+        const fieldName = pad.dataset.signatureField || 'signature';
+        const field = pad.querySelector(`[name="${fieldName}"]`);
+        const consent = pad.querySelector(`[name="${fieldName}_consent"]`);
         const clear = pad.querySelector('[data-signature-clear]');
         const status = pad.querySelector('[data-signature-status]');
         const form = pad.closest('form');
@@ -127,5 +128,23 @@ export function initializeGuestbookSignatures(documentRoot = document) {
         });
         redraw();
         sync();
+    }
+}
+
+export function initializeGuestbookRecipients(documentRoot = document) {
+    for (const group of documentRoot.querySelectorAll('[data-guest-recipient]')) {
+        if (group.dataset.initialized) continue;
+        group.dataset.initialized = '1';
+        const select = group.querySelector('[name="penerima"]');
+        const container = group.querySelector('[data-recipient-other]');
+        const field = group.querySelector('[name="penerima_lainnya"]');
+        function updateRecipient() {
+            const other = select.value === 'lainnya';
+            container.hidden = !other;
+            field.required = other;
+            field.disabled = !other;
+        }
+        select.addEventListener('change', updateRecipient);
+        updateRecipient();
     }
 }

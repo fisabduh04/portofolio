@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initializeGuestbookSignatures } from '../../resources/js/guestbook-signature.js';
+import { initializeGuestbookSignatures, initializeGuestbookRecipients } from '../../resources/js/guestbook-signature.js';
 
-function signaturePad(supported = true) {
+function signaturePad(supported = true, fieldName = 'signature') {
     const element = () => ({ handlers: {}, value: '', checked: false, textContent: '',
         addEventListener(name, handler) { this.handlers[name] = handler; }, focus() { this.focused = true; } });
     const context = { fillRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {} };
@@ -10,9 +10,9 @@ function signaturePad(supported = true) {
         getBoundingClientRect: () => ({ left: 10, top: 20, width: 400, height: 120 }),
         setPointerCapture() {}, releasePointerCapture() {} };
     const field = element(), consent = element(), clear = element(), status = element(), form = element();
-    const fields = { canvas, '[name="signature"]': field, '[name="signature_consent"]': consent,
+    const fields = { canvas, [`[name="${fieldName}"]`]: field, [`[name="${fieldName}_consent"]`]: consent,
         '[data-signature-clear]': clear, '[data-signature-status]': status };
-    const pad = { dataset: {}, querySelector: selector => fields[selector], closest: () => form };
+    const pad = { dataset: { signatureField: fieldName }, querySelector: selector => fields[selector], closest: () => form };
     const environment = element();
     const root = { querySelectorAll: () => [pad], defaultView: environment };
     initializeGuestbookSignatures(root);
@@ -135,4 +135,40 @@ test('leaving the page clears signature data and ink before the browser can rest
     assert.match(page.status.textContent, /Belum ada/);
     page.draw();
     assert.equal(JSON.parse(page.field.value).length, 1);
+});
+
+test('student and guardian signature pads keep separate strokes and consents', () => {
+    const student = signaturePad(true, 'signature');
+    const guardian = signaturePad(true, 'guardian_signature');
+    student.draw();
+    student.consent.checked = true;
+    assert.equal(guardian.field.value, '');
+    guardian.draw();
+    assert.equal(guardian.submit(), true);
+    guardian.consent.checked = true;
+    assert.equal(guardian.submit(), false);
+    guardian.clear.handlers.click();
+    assert.notEqual(student.field.value, '');
+    assert.equal(student.consent.checked, true);
+    assert.equal(guardian.field.value, '');
+});
+
+test('other recipient input opens only for the other option and restores existing values', () => {
+    const select = { value: 'guru_bk', addEventListener(name, handler) { this[name] = handler; } };
+    const container = {}, field = { value: 'Petugas perpustakaan' };
+    const elements = { '[name="penerima"]': select, '[data-recipient-other]': container, '[name="penerima_lainnya"]': field };
+    const group = { dataset: {}, querySelector: name => elements[name] };
+    initializeGuestbookRecipients({ querySelectorAll: () => [group] });
+    assert.equal(container.hidden, true);
+    assert.equal(field.disabled, true);
+    select.value = 'lainnya';
+    select.change();
+    assert.equal(container.hidden, false);
+    assert.equal(field.required, true);
+    assert.equal(field.disabled, false);
+    assert.equal(field.value, 'Petugas perpustakaan');
+    select.value = 'kepala_sekolah';
+    select.change();
+    assert.equal(container.hidden, true);
+    assert.equal(field.required, false);
 });

@@ -1,0 +1,9 @@
+<fieldset data-guest-signature data-signature-field="{{ $field }}" class="space-y-3 border-t border-gray-200 pt-5 dark:border-gray-700">
+    <legend class="mb-3 text-base font-semibold text-gray-900 dark:text-white">{{ $label }} <span class="text-sm font-normal text-gray-500">Opsional</span></legend>
+    <p id="{{ $field }}-help" class="text-sm leading-6 text-gray-500 dark:text-gray-400">Minta pemilik tanda tangan menggambar sendiri dengan jari, pena layar, atau mouse. Jika formulir gagal divalidasi, gambar ulang tanda tangan.</p>
+    <div class="overflow-hidden rounded-xl border border-gray-300 bg-white dark:border-gray-600"><canvas width="800" height="240" aria-label="Area {{ strtolower($label) }}" aria-describedby="{{ $field }}-help" class="block aspect-[10/3] w-full touch-none cursor-crosshair">Browser tidak mendukung area tanda tangan. Tanda tangan boleh dilewati.</canvas></div>
+    <input type="hidden" name="{{ $field }}" value="">
+    <div class="flex flex-wrap items-center justify-between gap-3"><p data-signature-status role="status" aria-live="polite" class="text-xs text-gray-500 dark:text-gray-400">Belum ada tanda tangan. Boleh dikosongkan.</p><button data-signature-clear type="button" class="min-h-11 shrink-0 rounded-lg border border-gray-300 px-4 text-sm font-medium dark:border-gray-600">Hapus / Ulangi</button></div>
+    <label class="flex items-start gap-3 text-sm leading-6"><input type="checkbox" name="{{ $field }}_consent" value="1" class="mt-1 size-4 shrink-0 rounded border-gray-300 text-blue-600"><span>Pemilik tanda tangan mengetahui dan menyetujui penyimpanan {{ strtolower($label) }} ini sebagai dokumentasi kunjungan.</span></label>
+    <p class="text-xs leading-5 text-gray-500 dark:text-gray-400">Tersimpan privat dan hanya dilihat petugas berwenang. Ini dokumentasi tulisan tangan, bukan tanda tangan elektronik tersertifikasi.</p>
+</fieldset>

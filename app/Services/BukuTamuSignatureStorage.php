@@ -12,9 +12,9 @@ class BukuTamuSignatureStorage
 {
     public function __construct(private GoogleDriveClient $drive) {}
 
-    public function render(string $payload): string
+    public function render(string $payload, string $field = 'signature'): string
     {
-        $error = ['signature' => 'Tanda tangan tidak valid atau kosong. Hapus lalu gambar ulang di area tanda tangan.'];
+        $error = [$field => 'Tanda tangan tidak valid atau kosong. Hapus lalu gambar ulang di area tanda tangan.'];
         if (strlen($payload) > 100000) {
             throw ValidationException::withMessages($error);
         }
@@ -80,26 +80,28 @@ class BukuTamuSignatureStorage
         }
     }
 
-    public function store(BukuTamu $visit, string $contents): void
+    public function store(BukuTamu $visit, string $contents, bool $guardian = false): void
     {
+        $prefix = $guardian ? 'guardian_signature' : 'signature';
         try {
             $id = $this->drive->generateId();
-            $visit->forceFill(['signature_file_id' => $id, 'signature_status' => 'uploading',
-                'signature_size' => strlen($contents), 'signature_sha256' => hash('sha256', $contents)])->save();
-            $this->drive->uploadGuestSignature($id, $visit->reference().'_tanda-tangan.png', $contents);
-            $visit->forceFill(['signature_status' => 'ready'])->save();
+            $visit->forceFill([$prefix.'_file_id' => $id, $prefix.'_status' => 'uploading',
+                $prefix.'_size' => strlen($contents), $prefix.'_sha256' => hash('sha256', $contents)])->save();
+            $this->drive->uploadGuestSignature($id, $visit->reference().($guardian ? '_tanda-tangan-wali.png' : '_tanda-tangan.png'), $contents);
+            $visit->forceFill([$prefix.'_status' => 'ready'])->save();
         } catch (RuntimeException $exception) {
-            $visit->forceFill(['signature_status' => 'failed'])->save();
+            $visit->forceFill([$prefix.'_status' => 'failed'])->save();
             Log::warning('Tanda tangan buku tamu belum tersimpan', ['visit_id' => $visit->public_id, 'exception_type' => $exception::class]);
         }
     }
 
-    public function download(BukuTamu $visit): string
+    public function download(BukuTamu $visit, bool $guardian = false): string
     {
-        if (! $visit->signature_file_id || ! $visit->signature_size || ! $visit->signature_sha256) {
+        $prefix = $guardian ? 'guardian_signature' : 'signature';
+        if (! $visit->{$prefix.'_file_id'} || ! $visit->{$prefix.'_size'} || ! $visit->{$prefix.'_sha256'}) {
             throw new RuntimeException('Dokumentasi tanda tangan belum tersedia.');
         }
 
-        return $this->drive->download($visit->signature_file_id, $visit->signature_size, $visit->signature_sha256);
+        return $this->drive->download($visit->{$prefix.'_file_id'}, $visit->{$prefix.'_size'}, $visit->{$prefix.'_sha256'});
     }
 }

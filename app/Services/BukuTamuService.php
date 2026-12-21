@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\BukuTamu;
-use App\Models\Pegawai;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -44,9 +43,11 @@ class BukuTamuService
             }
             $contents = $file ? $this->photos->normalize($file) : null;
             $signature = filled($data['signature'] ?? null) ? $this->signatures->render($data['signature']) : null;
-            $visit = DB::transaction(function () use ($data, $actor, $file, $signature): BukuTamu {
+            $guardianSignature = filled($data['guardian_signature'] ?? null) ? $this->signatures->render($data['guardian_signature'], 'guardian_signature') : null;
+            $visit = DB::transaction(function () use ($data, $actor, $file, $signature, $guardianSignature): BukuTamu {
                 $visit = new BukuTamu($this->editableData($data));
-                $visit->forceFill(['submission_key' => $data['submission_key'], 'sumber' => $actor ? 'petugas' : 'mandiri',
+                $visit->forceFill(['jenis' => $data['jenis'], 'guardian_signature_consent_at' => $guardianSignature !== null ? now() : null,
+                    'guardian_signature_status' => $guardianSignature !== null ? 'uploading' : null, 'submission_key' => $data['submission_key'], 'sumber' => $actor ? 'petugas' : 'mandiri',
                     'status' => $actor ? 'diterima' : 'menunggu', 'created_by' => $actor?->id,
                     'received_by' => $actor?->id, 'datang_at' => now(), 'diterima_at' => $actor ? now() : null,
                     'consent_at' => now(), 'photo_consent_at' => $file ? now() : null, 'photo_status' => $file ? 'uploading' : null,
@@ -62,6 +63,9 @@ class BukuTamuService
             if ($signature !== null) {
                 $this->signatures->store($visit, $signature);
             }
+            if ($guardianSignature !== null) {
+                $this->signatures->store($visit, $guardianSignature, true);
+            }
             Log::info('Kunjungan buku tamu dicatat', ['visit_id' => $visit->public_id, 'source' => $visit->sumber, 'actor_id' => $actor?->id]);
 
             return $visit;
@@ -72,13 +76,9 @@ class BukuTamuService
     private function editableData(array $data): array
     {
         $fields = Arr::only($data, BukuTamu::EDITABLE);
-        if (! empty($fields['pegawai_id'])) {
-            $pegawai = Pegawai::whereKey($fields['pegawai_id'])->whereRaw('LOWER(TRIM(aktif)) = ?', ['aktif'])->first();
-            if (! $pegawai) {
-                throw ValidationException::withMessages(['pegawai_id' => 'Pegawai tujuan tidak aktif atau tidak tersedia.']);
-            }
-            $fields['tujuan'] = $pegawai->name;
-        }
+        $fields['tujuan'] = $data['penerima'] === 'lainnya' ? $data['penerima_lainnya'] : BukuTamu::RECIPIENTS[$data['penerima']];
+        $fields['penerima_lainnya'] = $data['penerima'] === 'lainnya' ? $data['penerima_lainnya'] : null;
+        $fields['pegawai_id'] = null;
 
         return $fields;
     }
@@ -128,11 +128,11 @@ class BukuTamuService
     /** @param array<string, mixed> $filters */
     public function filtered(array $filters): Builder
     {
-        return BukuTamu::query()->whereBetween('datang_at', [$filters['start_date'].' 00:00:00', $filters['end_date'].' 23:59:59'])
+        return BukuTamu::query()->where('jenis', $filters['jenis'] ?? 'umum')->whereBetween('datang_at', [$filters['start_date'].' 00:00:00', $filters['end_date'].' 23:59:59'])
             ->when($filters['kategori'] ?? null, fn (Builder $query, string $value) => $query->where('kategori', $value))
             ->when($filters['status'] ?? null, fn (Builder $query, string $value) => $query->where('status', $value))
             ->when($filters['search'] ?? null, fn (Builder $query, string $value) => $query->where(fn (Builder $query) => $query
-                ->where('nama', 'like', '%'.$value.'%')->orWhere('asal', 'like', '%'.$value.'%')->orWhere('tujuan', 'like', '%'.$value.'%')))
+                ->where('nama', 'like', '%'.$value.'%')->orWhere('asal', 'like', '%'.$value.'%')->orWhere('tujuan', 'like', '%'.$value.'%')->orWhere('instansi', 'like', '%'.$value.'%')->orWhere('alamat', 'like', '%'.$value.'%')->orWhere('nama_wali', 'like', '%'.$value.'%')->orWhere('kelas_siswa', 'like', '%'.$value.'%')))
             ->orderByDesc('datang_at')->orderByDesc('id');
     }
 }
