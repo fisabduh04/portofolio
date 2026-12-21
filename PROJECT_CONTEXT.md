@@ -1,5 +1,10 @@
 # Konteks bersama proyek
 
+## Penggabungan rilis dan rekap v2 ke main (21 Desember 2026)
+
+- Pengguna meminta langsung merge setelah penjelasan bahwa pemindahan submenu diwarisi branch rekap v2 dari branch rilis. Setelah fetch origin dan working tree bersih, main di-fast-forward dari 94dabc7 ke 7661243 lalu berhasil dipush ke origin/main. Memuat Buku Tamu tiga jenis/mobile, pemulihan tabel, navigasi Mesin Finger/Konfigurasi ke Pengaturan, atribusi sidebar dan responsif rekap v2. Branch fitur/rilis tetap dipertahankan; branch aktif kini main.
+- Verifikasi Git: main identik dengan feature/perbaikan-rekapitulasi-v2 sebelum pembaruan handoff ini; commit menu 199892b dan rekap aa916aa dikonfirmasi sebagai ancestor. Tidak ada konflik atau perubahan kode tambahan, sehingga memakai hasil verifikasi terdahulu (rekap v2: 2 tes/210 assertions, Pint, build dan kompilasi Blade) tanpa mengulang tes/suite penuh. Catatan ini menyertai commit dokumentasi sesudah penggabungan. Belum deployment Hostinger atau verifikasi visual HP. ID sesi aktif tidak tersedia.
+
 ## Responsif rekap v2 dengan tabel tetap dipertahankan (21 Desember 2026)
 
 - Setelah diskusi, pengguna menyetujui implementasi: ringkasan tetap kartu, filter tetap form dan data tetap tabel pada semua ukuran layar. Branch feature/perbaikan-rekapitulasi-v2. Empat view harian/bulanan/tahunan/periode disesuaikan tanpa mengubah perhitungan, controller, route, ekspor atau dependensi.
