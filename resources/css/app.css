@@ -42,4 +42,75 @@
     [data-searchable-select] [hidden] {
         display: none !important;
     }
+
+    .recap-page .recap-table-scroll {
+        @apply relative isolate w-full max-w-full overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600;
+    }
+
+    .recap-page .recap-table {
+        @apply min-w-[40rem] border-separate border-spacing-0;
+    }
+
+    .recap-page .recap-name {
+        @apply sticky left-0 z-10 border-r border-gray-200 bg-white px-3 py-3 text-left align-top font-medium whitespace-normal text-gray-900 sm:px-4 dark:border-gray-600 dark:bg-gray-800 dark:text-white;
+        width: clamp(8rem, 20vw, 12rem);
+        min-width: clamp(8rem, 20vw, 12rem);
+        max-width: clamp(8rem, 20vw, 12rem);
+        overflow-wrap: anywhere;
+    }
+
+    .recap-page thead .recap-name {
+        @apply z-30 bg-gray-100 font-semibold dark:bg-gray-700;
+    }
+
+    .recap-page .recap-name details {
+        @apply max-w-full;
+    }
+
+    .recap-page .recap-table-hint {
+        @apply border-b border-gray-200 bg-gray-50 px-3 py-2 text-xs leading-relaxed text-gray-600 sm:px-4 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400;
+    }
+}
+
+/* Batasi penyesuaian kontrol dan kartu pada rekap, termasuk input dari komponen bersama. */
+.recap-page .recap-filters :is(input, select) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 3rem;
+    font-size: 1rem;
+}
+
+.recap-page .recap-filters :is(button, a),
+.recap-page [data-live-recap-toggle] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+}
+
+.recap-page .recap-filters > *,
+.recap-page .recap-summary > *,
+.recap-page .recap-summary .ml-3 {
+    min-width: 0;
+}
+
+.recap-page .recap-summary .truncate {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+@media (width < 40rem) {
+    .recap-page .recap-summary > * {
+        padding: 0.75rem;
+    }
+
+    .recap-page .recap-summary .w-12 {
+        width: 2rem;
+        height: 2rem;
+        flex-shrink: 0;
+    }
+
+    .recap-page .recap-summary .justify-between {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
 }

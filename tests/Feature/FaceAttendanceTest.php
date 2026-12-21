@@ -148,6 +148,13 @@ it('refreshes report regions with attendance recorded by another signed in devic
     $viewer = User::factory()->create(['role' => 'admin', 'is_active' => true]);
     $filters = ['kelas_id' => $schedule->kelas_id, 'date' => '2026-10-01', 'month' => '10', 'year' => '2026',
         'from' => '2026-10-01', 'to' => '2026-10-01', 'start_date' => '2026-10-01', 'end_date' => '2026-10-01', 'type_guru' => 'mapel'];
+    $assertResponsiveReportStructure = function (DOMXPath $xpath): void {
+        expect($xpath->query('//*[@data-live-recap-content]//table/parent::*[@role="region" and @tabindex="0" and @aria-label]'))->toHaveCount(1);
+        expect($xpath->query('//*[@data-live-recap-content]//table/thead/tr/th[1][contains(@class, "recap-name")]'))->toHaveCount(1);
+        expect($xpath->query('//*[@data-live-recap-content]//form'))->toHaveCount(0);
+        expect($xpath->query('//form[contains(@class, "recap-filters")]'))->toHaveCount(1);
+        expect($xpath->query('//*[@data-live-recap-content]//div[contains(@class, "recap-summary") and not(ancestor::table)]'))->toHaveCount(1);
+    };
     $this->actingAs($viewer)->get(route('absensi.rekap-harian', $filters))
         ->assertSee('data-live-recap', false)->assertViewHas('summaryStats', fn ($stats) => $stats['Hadir'] === 0);
 
@@ -167,6 +174,7 @@ it('refreshes report regions with attendance recorded by another signed in devic
         $xpath = new DOMXPath($document);
         expect($xpath->query('//*[@data-live-recap-content]//table'))->toHaveCount(1);
         expect($xpath->query('//*[@data-live-recap-content]//table//tbody/tr[contains(., "'.$student->nama.'")]')->length)->toBeGreaterThan(0);
+        $assertResponsiveReportStructure($xpath);
     }
     $rangeModes = [
         'absensi.rekap-bulanan' => ['bulanan', ['sederhana', 'detail_harian', 'detail']],
@@ -183,6 +191,7 @@ it('refreshes report regions with attendance recorded by another signed in devic
             $xpath = new DOMXPath($document);
             expect($xpath->query('//*[@data-live-recap-content]//table')->length)->toBeGreaterThan(0);
             expect($xpath->query('//*[@data-live-recap-content]//table//tbody/tr[contains(., "'.$student->nama.'")]')->length)->toBeGreaterThan(0);
+            $assertResponsiveReportStructure($xpath);
         }
     }
     $this->get(route('absensi.rekap', [...$filters, 'view' => 'detail']), ['X-Requested-With' => 'XMLHttpRequest'])

@@ -13,3 +13,6 @@ Perapian UI berlaku pada rekap harian, bulanan, tahunan dan periode: kartu siswa
 
 ## Rekap tetap tabel pada semua ukuran layar
 Menggantikan aturan kartu siswa sebelumnya: pengguna menolak perubahan rekap menjadi card. Harian, bulanan, tahunan dan periode harus tetap tabel termasuk pada ponsel. Perbaikan responsif tidak boleh mengganti tabel menjadi kartu. Pertahankan perhitungan, izin, ekspor dan polling yang ada.
+
+## Responsif rekap mempertahankan komponen sesuai fungsi
+Ringkasan statistik tetap kartu dan filter tetap form; hanya data siswa/presensi berupa tabel. Responsif memakai area geser horizontal berlabel dan dapat difokuskan, kolom nama membungkus dengan lebar terbatas dan tetap terlihat, serta kontrol sentuh yang cukup besar. Pertahankan kelas overflow-x-auto pada area geser karena polling memakai kelas itu untuk memulihkan scrollLeft setelah pembaruan. Gaya bersama dibatasi dalam recap-page agar halaman lain tidak berubah.

@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <div class="space-y-6">
+    <div class="recap-page min-w-0 max-w-full space-y-6">
         {{-- Header --}}
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -22,9 +22,9 @@
                     Filter & Pencarian
                 </h3>
             </div>
-            <form action="{{ route('absensi.rekap-harian') }}" method="GET" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
+            <form action="{{ route('absensi.rekap-harian') }}" method="GET" class="recap-filters grid min-w-0 grid-cols-1 gap-4 items-end sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
                 {{-- Tanggal --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="date" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Tanggal</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
@@ -38,7 +38,7 @@
                 </div>
 
                 {{-- Kelas --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="kelas_id" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Kelas</label>
                     <select id="kelas_id" name="kelas_id" required
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -50,7 +50,7 @@
                 </div>
 
                 {{-- Tipe Guru --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="type_guru" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Tipe Guru</label>
                     <select id="type_guru" name="type_guru"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -61,7 +61,7 @@
                 </div>
 
                 {{-- Guru (Opsional) --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="pegawai_id" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Nama Guru</label>
                     <select id="pegawai_id" name="pegawai_id"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -73,7 +73,7 @@
                 </div>
 
                  {{-- Tampilan (View Mode) --}}
-                 <div class="lg:col-span-1">
+                 <div class="min-w-0">
                     <label for="view_mode" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Mode Tampilan</label>
                     <select id="view_mode" name="view_mode"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -83,7 +83,7 @@
                 </div>
 
                 {{-- Buttons Group --}}
-                <div class="lg:col-span-1 flex gap-2">
+                <div class="min-w-0 flex gap-2">
                     <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5 w-full dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-shadow">
                         <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
@@ -92,10 +92,10 @@
                     </button>
 
                     @if($selectedKelas)
-                    <button id="dropdownExportButton" data-dropdown-toggle="dropdownExport" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm" type="button" title="Export Menu">
+                    <button id="dropdownExportButton" data-dropdown-toggle="dropdownExport" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm" type="button" aria-label="Buka menu ekspor" title="Export Menu">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     </button>
-                    
+
                     <!-- Dropdown menu -->
                     <div id="dropdownExport" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700">
                         <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownExportButton">
@@ -125,7 +125,7 @@
         <x-attendance-live-recap :enabled="(bool) $selectedKelas">
         @if($selectedKelas)
             {{-- Statistik Cards (Modern Design) --}}
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div class="recap-summary grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
                 {{-- Total Siswa --}}
                 <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
                     <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-gray-600 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-gray-300">
@@ -138,7 +138,7 @@
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Total'] }}</h3>
                     </div>
                 </div>
-                
+
                 {{-- Hadir --}}
                 <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
                     <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-green-600 bg-green-100 rounded-lg dark:bg-green-900/30 dark:text-green-300">
@@ -217,7 +217,7 @@
                     <p class="text-gray-600 dark:text-gray-400 max-w-lg mx-auto">
                         Pada hari ini kegiatan belajar mengajar diliburkan sesuai jadwal akademik.
                     </p>
-                    
+
                     @if($summaryStats['Hadir'] > 0)
                         <div class="mt-6 p-4 bg-white rounded-lg border border-gray-200 inline-block text-left dark:bg-gray-800 dark:border-gray-700">
                              <p class="text-sm font-medium text-gray-900 dark:text-white mb-2 flex items-center gap-2">
@@ -244,10 +244,12 @@
                         <h3 class="font-bold text-gray-900 dark:text-white">Rincian Statistik Kehadiran Siswa</h3>
                         <p class="text-xs text-gray-500">Jumlah kehadiran per status (Hadir, Sakit, Izin, Alpha) untuk hari ini.</p>
                     </div>
-                     <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400">
+                     <p class="recap-table-hint">Geser tabel ke samping untuk melihat seluruh kolom. Nama siswa tetap terlihat.</p>
+                     <div class="recap-table-scroll overflow-x-auto" role="region" aria-label="Data rekap presensi, geser untuk melihat seluruh kolom" tabindex="0">
+                     <table class="recap-table w-full text-sm text-center text-gray-500 dark:text-gray-400">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
                             <tr>
-                                <th scope="col" class="px-6 py-4 text-left font-semibold tracking-wider">Siswa</th>
+                                <th scope="col" class="recap-name">Siswa</th>
                                 <th scope="col" class="px-4 py-4 font-semibold tracking-wider w-20">Hadir</th>
                                 <th scope="col" class="px-4 py-4 font-semibold tracking-wider w-20">Sakit</th>
                                 <th scope="col" class="px-4 py-4 font-semibold tracking-wider w-20">Izin</th>
@@ -260,7 +262,7 @@
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                             @forelse($rekapData as $data)
                                 <tr class="bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700 transition-colors duration-200">
-                                     <th scope="row" class="px-6 py-4 text-left font-medium text-gray-900 whitespace-nowrap dark:text-white uppercase">
+                                     <th scope="row" class="recap-name">
                                         {{ $data->nama }}
                                     </th>
                                     <td class="px-4 py-4">
@@ -383,15 +385,18 @@
                             @endforelse
                         </tbody>
                     </table>
+                    </div>
                 </div>
 
             @else
                 {{-- MODE SEDERHANA: VISUAL TIMELINE TABLE (Flowbite v4 Premium Style) --}}
                 <div class="relative overflow-hidden bg-white border border-gray-200 shadow-sm sm:rounded-lg dark:bg-gray-800 dark:border-gray-700">
-                    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                    <p class="recap-table-hint">Geser tabel ke samping untuk melihat seluruh kolom. Nama siswa tetap terlihat.</p>
+                    <div class="recap-table-scroll overflow-x-auto" role="region" aria-label="Data rekap presensi, geser untuk melihat seluruh kolom" tabindex="0">
+                    <table class="recap-table w-full text-sm text-left text-gray-500 dark:text-gray-400">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
                             <tr>
-                                <th scope="col" class="px-6 py-4 font-semibold tracking-wider">Siswa</th>
+                                <th scope="col" class="recap-name">Siswa</th>
                                 <th scope="col" class="px-6 py-4 font-semibold tracking-wider text-center w-32">Status</th>
                                 <th scope="col" class="px-6 py-4 font-semibold tracking-wider">Timeline Aktivitas</th>
                                 <th scope="col" class="px-6 py-4 font-semibold tracking-wider text-right">Resume</th>
@@ -401,7 +406,7 @@
                             @forelse($rekapData as $data)
                                 <tr class="bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700 transition-colors duration-200">
                                     {{-- Nama Siswa --}}
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                    <th scope="row" class="recap-name">
                                         <div class="flex items-center gap-3">
                                             <div class="flex flex-col">
                                                 <span class="text-sm font-semibold">{{ $data->nama }}</span>
@@ -414,7 +419,7 @@
                                             </div>
                                         </div>
                                     </th>
-                                    
+
                                      {{-- Status Verdict Badge --}}
                                     <td class="px-6 py-4 text-center">
                                          @php
@@ -450,7 +455,7 @@
                                                     // Unique ID for Tooltip
                                                     $tooltipId = 'tooltip-'.$data->id.'-'.$index;
                                                 @endphp
-                                                
+
                                                 {{-- Interactive Dot/Block --}}
                                                 <div data-tooltip-target="{{ $tooltipId }}" class="group relative cursor-pointer"
                                                      onclick="showSessionDetail('{{ addslashes($log->mapel) }}', '{{ addslashes($log->guru) }}', '{{ $log->jam_ke }}', '{{ $log->status }}', '{{ addslashes(str_replace(["\r", "\n"], ' ', $log->catatan ?? '')) }}', '{{ rawurlencode($log->foto ?? '') }}')">
@@ -496,22 +501,22 @@
                                             @if($data->keterangan ?? '')
                                                 <span class="max-w-64 text-left leading-5 text-red-700 dark:text-red-300">{{ $data->keterangan }}</span>
                                             @endif
-                                            @if($data->stats['Alpha'] > 0) 
+                                            @if($data->stats['Alpha'] > 0)
                                                 <span class="px-2 py-0.5 bg-red-50 text-red-600 rounded border border-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-900">
                                                     {{ $data->stats['Alpha'] }} Alpha
                                                 </span>
                                             @endif
-                                            @if($data->stats['Sakit'] > 0) 
+                                            @if($data->stats['Sakit'] > 0)
                                                 <span class="px-2 py-0.5 bg-orange-50 text-orange-600 rounded border border-orange-100 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-900">
                                                     {{ $data->stats['Sakit'] }} Sakit
                                                 </span>
                                             @endif
-                                            @if($data->stats['Izin'] > 0) 
+                                            @if($data->stats['Izin'] > 0)
                                                 <span class="px-2 py-0.5 bg-yellow-50 text-yellow-600 rounded border border-yellow-100 dark:bg-yellow-900/20 dark:text-yellow-400 dark:border-yellow-900">
                                                     {{ $data->stats['Izin'] }} Izin
                                                  </span>
                                             @endif
-                                            @if($data->stats['Pulang'] > 0) 
+                                            @if($data->stats['Pulang'] > 0)
                                                 <span class="px-2 py-0.5 bg-purple-50 text-purple-600 rounded border border-purple-100 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-900">
                                                     {{ $data->stats['Pulang'] }} Pulang
                                                  </span>
@@ -541,6 +546,7 @@
                             @endforelse
                         </tbody>
                     </table>
+                    </div>
                 </div>
 
                 <div class="mt-4 flex flex-wrap justify-end gap-x-6 gap-y-2 text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -559,14 +565,14 @@
         function openSessionDetailModal(encodedFoto) {
              const gallery = document.getElementById('modalFotoGallery');
              const noPhotos = document.getElementById('modalNoFoto');
-             
+
              if (gallery) gallery.innerHTML = '';
-             
+
              if (encodedFoto) {
                  try {
                      const fotoStr = decodeURIComponent(encodedFoto);
                      const fotos = JSON.parse(fotoStr);
-                     
+
                      if (Array.isArray(fotos) && fotos.length > 0) {
                          noPhotos.classList.add('hidden');
                          gallery.classList.remove('hidden');
@@ -575,7 +581,7 @@
                              const div = document.createElement('div');
                              div.className = 'relative aspect-square rounded-xl overflow-hidden border border-gray-100 dark:border-gray-700 cursor-pointer shadow-sm hover:scale-105 transition-all duration-200 group';
                              div.onclick = function() { openGlobalLightbox(path); };
-                             
+
                              div.innerHTML = `
                                  <img src="${path}" class="w-full h-full object-cover animate-fade-in">
                                  <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">

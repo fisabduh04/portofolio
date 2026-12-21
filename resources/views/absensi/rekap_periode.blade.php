@@ -1,4 +1,5 @@
-<x-layout.layout>   
+<x-layout.layout>
+    <div class="recap-page min-w-0 max-w-full">
 
     <div class="p-4 bg-white block sm:flex items-center justify-between border-b border-gray-200 lg:mt-1.5 dark:bg-gray-800 dark:border-gray-700">
         <div class="w-full mb-1">
@@ -12,12 +13,12 @@
                     Rekapitulasi kehadiran siswa dalam rentang tanggal tertentu.
                 </p>
             </div>
-            
+
             {{-- Filter Section --}}
             <div class="items-center justify-between block sm:flex md:divide-x md:divide-gray-100 dark:divide-gray-700 mb-4">
-                <form method="GET" action="{{ route('absensi.rekap-periode') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 w-full items-end">
+                <form method="GET" action="{{ route('absensi.rekap-periode') }}" class="recap-filters grid min-w-0 grid-cols-1 gap-4 items-end sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
                     {{-- Kelas --}}
-                    <div class="lg:col-span-1">
+                    <div class="min-w-0">
                         <label for="kelas_id" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Pilih Kelas</label>
                         <select id="kelas_id" name="kelas_id"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -29,17 +30,17 @@
                     </div>
 
                     {{-- Tanggal Awal --}}
-                    <div class="lg:col-span-1">
+                    <div class="min-w-0">
                         <x-form.input type="date" id="start_date" name="start_date" label="Tanggal Awal" :value="$startDate" />
                     </div>
 
                     {{-- Tanggal Akhir --}}
-                    <div class="lg:col-span-1">
+                    <div class="min-w-0">
                         <x-form.input type="date" id="end_date" name="end_date" label="Tanggal Akhir" :value="$endDate" />
                     </div>
 
                     {{-- Type Guru --}}
-                    <div class="lg:col-span-1">
+                    <div class="min-w-0">
                         <label for="type_guru" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Jenis Laporan</label>
                         <select id="type_guru" name="type_guru"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -49,7 +50,7 @@
                     </div>
 
                     {{-- Mode Tampilan --}}
-                    <div class="lg:col-span-1">
+                    <div class="min-w-0">
                         <label for="view_mode" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Mode Tampilan</label>
                         <select id="view_mode" name="view_mode"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -62,14 +63,14 @@
                     </div>
 
                     {{-- Buttons Group --}}
-                    <div class="lg:col-span-1 flex gap-2">
+                    <div class="min-w-0 flex gap-2">
                          <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5 w-full dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-shadow">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             Tampilkan
                         </button>
-                        
+
                         @if($kelasId)
-                        <a href="{{ route('absensi.export-periode', ['kelas_id' => $kelasId, 'start_date' => $startDate, 'end_date' => $endDate, 'type_guru' => $typeGuru ?? 'mapel', 'view_mode' => $viewMode]) }}" target="_blank" title="Export Excel" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm">
+                        <a href="{{ route('absensi.export-periode', ['kelas_id' => $kelasId, 'start_date' => $startDate, 'end_date' => $endDate, 'type_guru' => $typeGuru ?? 'mapel', 'view_mode' => $viewMode]) }}" target="_blank" aria-label="Export Excel" title="Export Excel" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm">
                              <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2m-8 1V4m0 12-4-4m4 4 4-4"/>
                             </svg>
@@ -96,7 +97,7 @@
             </div>
         @else
             {{-- Stats Cards --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4 mb-6">
+            <div class="recap-summary grid grid-cols-2 gap-3 mb-6 md:grid-cols-3 2xl:grid-cols-7">
                 <!-- Total Siswa -->
                 <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
                     <div class="flex items-center justify-between mb-2">
@@ -175,11 +176,12 @@
                     <div class="px-4 py-3 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
                          <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">Ringkasan Berdasarkan Sesi Mata Pelajaran</h3>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400">
+                    <p class="recap-table-hint">Geser tabel ke samping untuk melihat seluruh kolom. Nama siswa tetap terlihat.</p>
+                    <div class="recap-table-scroll overflow-x-auto" role="region" aria-label="Data rekap presensi, geser untuk melihat seluruh kolom" tabindex="0">
+                        <table class="recap-table w-full text-sm text-center text-gray-500 dark:text-gray-400">
                             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                 <tr>
-                                    <th scope="col" class="px-6 py-3 text-left w-64">Nama Siswa</th>
+                                    <th scope="col" class="recap-name">Nama Siswa</th>
                                     <th scope="col" class="px-4 py-3 text-blue-700">Hadir</th>
                                     <th scope="col" class="px-4 py-3 text-orange-700">Sakit</th>
                                     <th scope="col" class="px-4 py-3 text-yellow-700">Izin</th>
@@ -191,7 +193,7 @@
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @forelse($rekapData as $student)
                                 <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white text-left">
+                                    <th scope="row" class="recap-name">
                                         {{ $student->nama }}
                                     </th>
                                     <td class="px-4 py-4 font-bold text-blue-600">{{ ($student->total['H'] ?? 0) + ($student->total['T'] ?? 0) }}</td>
@@ -219,11 +221,12 @@
                     <div class="px-4 py-3 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
                          <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">Ringkasan Berdasarkan Jumlah Hari</h3>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400">
+                    <p class="recap-table-hint">Geser tabel ke samping untuk melihat seluruh kolom. Nama siswa tetap terlihat.</p>
+                    <div class="recap-table-scroll overflow-x-auto" role="region" aria-label="Data rekap presensi, geser untuk melihat seluruh kolom" tabindex="0">
+                        <table class="recap-table w-full text-sm text-center text-gray-500 dark:text-gray-400">
                             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                 <tr>
-                                    <th scope="col" class="px-6 py-3 text-left w-64">Nama Siswa</th>
+                                    <th scope="col" class="recap-name">Nama Siswa</th>
                                     <th scope="col" class="px-4 py-3 text-blue-700">Hari Hadir</th>
                                     <th scope="col" class="px-4 py-3 text-orange-700">Hari Sakit</th>
                                     <th scope="col" class="px-4 py-3 text-yellow-700">Hari Izin</th>
@@ -235,7 +238,7 @@
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @forelse($rekapData as $student)
                                 <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white text-left">
+                                    <th scope="row" class="recap-name">
                                         {{ $student->nama }}
                                     </th>
                                     <td class="px-4 py-4 font-bold text-blue-600">{{ ($student->daily_total['H'] ?? 0) + ($student->daily_total['T'] ?? 0) }}</td>
@@ -260,11 +263,12 @@
             @elseif($viewMode == 'detail_harian' || $viewMode == 'detail_harian_sesi')
                  {{-- Mode Detail Harian (Status & Sesi) --}}
                  <div class="relative overflow-hidden bg-white shadow-md dark:bg-gray-800 sm:rounded-lg border border-gray-200 dark:border-gray-700">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400">
+                    <p class="recap-table-hint">Geser tabel ke samping untuk melihat seluruh kolom. Nama siswa tetap terlihat.</p>
+                    <div class="recap-table-scroll overflow-x-auto" role="region" aria-label="Data rekap presensi, geser untuk melihat seluruh kolom" tabindex="0">
+                        <table class="recap-table w-full text-sm text-center text-gray-500 dark:text-gray-400">
                             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                 <tr>
-                                    <th scope="col" class="px-3 py-3 text-left sticky left-0 bg-gray-50 dark:bg-gray-700 z-10 w-48 border-r dark:border-gray-600">Nama Siswa</th>
+                                    <th scope="col" class="recap-name">Nama Siswa</th>
                                     @foreach($dates as $dateStr)
                                         @php
                                             $date = \Carbon\Carbon::parse($dateStr);
@@ -286,20 +290,20 @@
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @forelse($rekapData as $student)
                                     <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                        <th scope="row" class="px-3 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-white text-left sticky left-0 bg-white dark:bg-gray-800 z-10 border-r dark:border-gray-600">
+                                        <th scope="row" class="recap-name">
                                             {{ $student->nama }}
                                         </th>
-                                        
+
                                         @foreach($dates as $dateStr)
                                             @php
                                                 $log = $student->daily_logs[$dateStr] ?? ['code' => '-', 'is_libur' => false, 'counts' => []];
                                                 $code = $log['code'];
                                                 $isLibur = $log['is_libur'];
-                                                
+
                                                 // Determine Cell Color
                                                 $cellClass = '';
                                                 $textClass = 'text-gray-300';
-                                                
+
                                                 if ($code == 'H') { $cellClass = 'bg-blue-50 dark:bg-blue-900/20'; $textClass = 'text-blue-600 font-bold'; }
                                                 elseif ($code == 'S') { $cellClass = 'bg-orange-50 dark:bg-orange-900/20'; $textClass = 'text-orange-600 font-bold'; }
                                                 elseif ($code == 'I') { $cellClass = 'bg-yellow-50 dark:bg-yellow-900/20'; $textClass = 'text-yellow-600 font-bold'; }
@@ -307,7 +311,7 @@
                                                 elseif ($code == 'P') { $cellClass = 'bg-purple-50 dark:bg-purple-900/20'; $textClass = 'text-purple-600 font-bold'; }
                                                 elseif ($code == 'T') { $cellClass = 'bg-indigo-50 dark:bg-indigo-900/20'; $textClass = 'text-indigo-600 font-bold'; }
                                                 elseif ($code == 'L' || $isLibur) { $cellClass = 'bg-gray-200 dark:bg-gray-600'; $textClass = 'text-gray-500'; $code = ''; }
-                                                
+
                                                 // Prepare Content
                                                 $content = $code;
                                                 if ($viewMode == 'detail_harian_sesi' && isset($log['counts'])) {
@@ -319,7 +323,7 @@
                                                      if (($counts['A'] ?? 0) > 0) $summary[] = $counts['A'] . 'A';
                                                      if (($counts['P'] ?? 0) > 0) $summary[] = $counts['P'] . 'P';
                                                      if (($counts['T'] ?? 0) > 0) $summary[] = $counts['T'] . 'T';
-                                                     
+
                                                      if (!empty($summary)) {
                                                          $content = implode(' ', $summary);
                                                          $textClass .= ' text-[10px]'; // Smaller font for session details
@@ -354,18 +358,19 @@
                           <h3 class="font-bold text-gray-900 dark:text-white">Rincian Ketidakhadiran Berdasarkan Mata Pelajaran</h3>
                           <span class="text-xs text-gray-500 dark:text-gray-400 italic">Periode: {{ \Carbon\Carbon::parse($startDate)->format('d M') }} - {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}</span>
                       </div>
-                      <div class="overflow-x-auto">
-                         <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                      <p class="recap-table-hint">Geser tabel ke samping untuk melihat seluruh kolom. Nama siswa tetap terlihat.</p>
+                    <div class="recap-table-scroll overflow-x-auto" role="region" aria-label="Data rekap presensi, geser untuk melihat seluruh kolom" tabindex="0">
+                         <table class="recap-table w-full text-sm text-left text-gray-500 dark:text-gray-400">
                              <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-400">
                                  <tr>
-                                     <th scope="col" class="px-6 py-4 w-64">Nama Siswa</th>
+                                     <th scope="col" class="recap-name">Nama Siswa</th>
                                      <th scope="col" class="px-6 py-4">Daftar Ketidakhadiran (Mapel : Status & Tanggal)</th>
                                  </tr>
                              </thead>
                              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                                  @forelse($rekapData as $student)
                                      <tr class="bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700">
-                                         <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white align-top">
+                                         <th scope="row" class="recap-name">
                                              {{ $student->nama }}
                                          </th>
                                          <td class="px-6 py-4">
@@ -374,7 +379,7 @@
                                                      @php
                                                          $groupedDetails = collect($student->details)->groupBy('mapel');
                                                      @endphp
-                                                     
+
                                                      @foreach($groupedDetails as $mapelName => $mapelLogs)
                                                          <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-4">
                                                              <span class="text-xs font-bold text-gray-700 dark:text-gray-300 min-w-[150px]">{{ $mapelName }} :</span>
@@ -428,4 +433,5 @@
         @endif
     </div>
     </x-attendance-live-recap>
+    </div>
 </x-layout.layout>

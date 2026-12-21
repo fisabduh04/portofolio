@@ -1,5 +1,16 @@
 # Konteks bersama proyek
 
+## Responsif rekap v2 dengan tabel tetap dipertahankan (21 Desember 2026)
+
+- Setelah diskusi, pengguna menyetujui implementasi: ringkasan tetap kartu, filter tetap form dan data tetap tabel pada semua ukuran layar. Branch feature/perbaikan-rekapitulasi-v2. Empat view harian/bulanan/tahunan/periode disesuaikan tanpa mengubah perhitungan, controller, route, ekspor atau dependensi.
+- Semua mode memakai area tabel bergeser yang berlabel/dapat difokuskan, petunjuk geser dan kolom nama tetap terlihat dengan lebar 128–192px serta teks membungkus. Form mulai satu kolom, kontrol 16px/tinggi 48px, tombol minimal 44px; ringkasan tetap kartu dengan grid/ukuran yang menyesuaikan layar. Gaya bersama terbatas dalam recap-page pada resources/css/app.css. Kelas overflow-x-auto dipertahankan agar polling lama tetap memulihkan posisi geser.
+- Verifikasi: dua tes regresi laporan/data/scan-pair lulus (210 assertions), mencakup render seluruh 13 mode dan struktur tabel/region/filter/kartu. Pint, build Vite dan kompilasi Blade berhasil. Diff whitespace bersih; tidak ada perubahan app/, routes/, database/, config/ atau dependensi. Browser tidak terhubung sehingga tampilan visual HP/desktop dan pengujian sentuh belum diverifikasi. Aturan dicatat lewat Boost RecordRule. Belum commit/push/deploy atau menjalankan suite penuh. ID sesi aktif tidak tersedia.
+
+## Branch perbaikan rekap v2 (21 Desember 2026)
+
+- Atas permintaan pengguna, branch lokal `feature/perbaikan-rekapitulasi-v2` dibuat dan diaktifkan dari rilis `release/uji-client-buku-tamu-rekap` pada `1a18dcd`, commit pemulihan tabel yang sudah berhasil dipush. Working tree bersih sebelum pembuatan branch; branch baru tidak memiliki upstream agar tidak menargetkan branch rilis saat push.
+- Belum mengubah kode aplikasi, belum push branch v2, dan tes tidak diulang karena hanya persiapan branch. Hanya handoff ini diperbarui. Rancangan perbaikan berikutnya harus dibahas dahulu sesuai GEMINI.md; tabel tetap dipertahankan pada ponsel. ID sesi aktif tidak tersedia.
+
 ## Pembatalan tampilan card rekap (21 Desember 2026)
 
 - Pengguna menolak perubahan tabel menjadi card dan meminta pembatalan; menegaskan GEMINI.md wajib diskusi sebelum implementasi desain. Empat view rekap harian/bulanan/tahunan/periode dipulihkan persis dari sebelum commit 16542aa pada branch release/uji-client-buku-tamu-rekap. Perubahan Buku Tamu, navigasi Pengaturan dan atribusi sidebar dipertahankan. Belum membuat desain responsif pengganti, commit, push atau deployment.

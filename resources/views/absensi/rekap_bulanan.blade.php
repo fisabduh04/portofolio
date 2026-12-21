@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <div class="space-y-6">
+    <div class="recap-page min-w-0 max-w-full space-y-6">
         {{-- Header --}}
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -8,7 +8,7 @@
                     ['name' => 'Rekapitulasi', 'href' => '#'],
                     ['name' => 'Laporan Presensi Bulanan', 'href' => route('absensi.rekap-bulanan')],
                 ]" />
-               
+
                 <p class="text-gray-500 dark:text-gray-400">
                     Rekapitulasi kehadiran siswa dalam satu bulan penuh.
                 </p>
@@ -23,9 +23,9 @@
                     Filter & Pencarian
                 </h3>
             </div>
-            <form action="{{ route('absensi.rekap-bulanan') }}" method="GET" class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-6 gap-4 items-end">
+            <form action="{{ route('absensi.rekap-bulanan') }}" method="GET" class="recap-filters grid min-w-0 grid-cols-1 gap-4 items-end sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
                 {{-- Kelas --}}
-                <div class="lg:col-span-2">
+                <div class="min-w-0">
                     <label for="kelas_id" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Kelas</label>
                     <select id="kelas_id" name="kelas_id" required
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -37,7 +37,7 @@
                 </div>
 
                 {{-- Bulan --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="month" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Bulan</label>
                     <select id="month" name="month"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -48,7 +48,7 @@
                 </div>
 
                 {{-- Tahun --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="year" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Tahun</label>
                     <select id="year" name="year"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -59,7 +59,7 @@
                 </div>
 
                 {{-- Type Guru --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="type_guru" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Jenis Laporan</label>
                     <select id="type_guru" name="type_guru"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -69,7 +69,7 @@
                 </div>
 
                 {{-- Mode Tampilan --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="view_mode" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Mode Tampilan</label>
                     <select id="view_mode" name="view_mode"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
@@ -80,19 +80,19 @@
                 </div>
 
                 {{-- Buttons Group --}}
-                <div class="lg:col-span-1 flex gap-2">
+                <div class="min-w-0 flex gap-2">
                      <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5 w-full dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-shadow">
                         <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
                         </svg>
                         Tampilkan
                     </button>
-                    
+
                     @if($selectedKelas)
-                    <button id="dropdownExportButton" data-dropdown-toggle="dropdownExport" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm" type="button" title="Export Menu">
+                    <button id="dropdownExportButton" data-dropdown-toggle="dropdownExport" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm" type="button" aria-label="Buka menu ekspor" title="Export Menu">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     </button>
-                    
+
                     <!-- Dropdown menu -->
                     <div id="dropdownExport" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700">
                         <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownExportButton">
@@ -122,7 +122,7 @@
         <x-attendance-live-recap :enabled="(bool) $selectedKelas">
         @if($selectedKelas)
             {{-- Stats Cards --}}
-             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-4">
+             <div class="recap-summary grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-7">
                  {{-- Total --}}
                 <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
                     <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-gray-600 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-gray-300">
@@ -208,11 +208,12 @@
 
                 {{-- Table (Simple Mode - Dot Matrix) --}}
                 <div class="relative overflow-hidden bg-white shadow-sm dark:bg-gray-800 sm:rounded-lg border border-gray-200 dark:border-gray-700">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400 border-collapse">
+                    <p class="recap-table-hint">Geser tabel ke samping untuk melihat seluruh kolom. Nama siswa tetap terlihat.</p>
+                    <div class="recap-table-scroll overflow-x-auto" role="region" aria-label="Data rekap presensi, geser untuk melihat seluruh kolom" tabindex="0">
+                        <table class="recap-table w-full text-sm text-center text-gray-500 dark:text-gray-400">
                             <thead class="text-xs text-center text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-400 sticky top-0 z-20 shadow-sm">
                                 <tr>
-                                    <th scope="col" class="px-3 py-3 text-left sticky left-0 bg-gray-100 dark:bg-gray-700 z-30 w-48 border-r border-gray-200 dark:border-gray-600 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
+                                    <th scope="col" class="recap-name">
                                         Nama Siswa
                                     </th>
                                     @foreach($dates as $d)
@@ -230,7 +231,7 @@
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @forelse($rekapData as $student)
                                 <tr class="bg-white dark:bg-gray-800 hover:bg-slate-50 dark:hover:bg-gray-700 transition-colors">
-                                    <th scope="row" class="px-3 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-white sticky left-0 bg-white dark:bg-gray-800 z-20 border-r border-gray-200 dark:border-gray-600 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] group-hover:bg-slate-50 dark:group-hover:bg-gray-700">
+                                    <th scope="row" class="recap-name">
                                         {{ $student->nama }}
                                         @if(collect($student->statuses)->contains(fn ($status) => !empty($status['reason'])))
                                             <details class="mt-1 max-w-64 whitespace-normal text-xs font-normal text-red-700 dark:text-red-400">
@@ -249,34 +250,34 @@
                                             $status = $dayData['code'];
                                             $dotClass = 'bg-gray-100 border border-gray-200'; // Default empty
                                             $tooltipText = "Tgl $d: Tidak Ada Data";
-                                            
+
                                             if($dayData['is_libur']) {
                                                 $dotClass = 'bg-gray-300 border-gray-400 opacity-50';
                                                 $tooltipText = "Tgl $d: Libur";
                                             }
 
                                             if($status == 'H') {
-                                                $dotClass = 'bg-blue-500 border-blue-500 shadow-sm shadow-blue-200'; 
+                                                $dotClass = 'bg-blue-500 border-blue-500 shadow-sm shadow-blue-200';
                                                 $tooltipText = "Tgl $d: Hadir";
                                             }
                                             elseif($status == 'S') {
-                                                $dotClass = 'bg-orange-400 border-orange-400 shadow-sm shadow-orange-200'; 
+                                                $dotClass = 'bg-orange-400 border-orange-400 shadow-sm shadow-orange-200';
                                                 $tooltipText = "Tgl $d: Sakit";
                                             }
                                             elseif($status == 'I') {
-                                                $dotClass = 'bg-yellow-400 border-yellow-400 shadow-sm shadow-yellow-200'; 
+                                                $dotClass = 'bg-yellow-400 border-yellow-400 shadow-sm shadow-yellow-200';
                                                 $tooltipText = "Tgl $d: Izin";
                                             }
                                             elseif($status == 'A') {
-                                                $dotClass = 'bg-red-500 border-red-500 shadow-sm shadow-red-200 animate-pulse'; 
+                                                $dotClass = 'bg-red-500 border-red-500 shadow-sm shadow-red-200 animate-pulse';
                                                 $tooltipText = "Tgl $d: Alpha";
                                             }
                                             elseif($status == 'P') {
-                                                $dotClass = 'bg-purple-500 border-purple-500 shadow-sm shadow-purple-200'; 
+                                                $dotClass = 'bg-purple-500 border-purple-500 shadow-sm shadow-purple-200';
                                                 $tooltipText = "Tgl $d: Pulang";
                                             }
                                             elseif($status == 'T') {
-                                                $dotClass = 'bg-blue-500 border-blue-500 shadow-sm shadow-blue-200'; 
+                                                $dotClass = 'bg-blue-500 border-blue-500 shadow-sm shadow-blue-200';
                                                 $tooltipText = "Tgl $d: Telat (Terhitung Hadir)";
                                             }
                                             if (!empty($dayData['reason'])) {
@@ -316,11 +317,12 @@
                     <p class="border-b border-gray-200 px-4 py-3 text-xs leading-5 text-gray-600 dark:border-gray-700 dark:text-gray-300">
                         Angka pada badge menunjukkan jumlah sesi. H: Hadir, S: Sakit, I: Izin, A: Alpha, P: Pulang, T: Telat. L: Libur.
                     </p>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400 border-collapse">
+                    <p class="recap-table-hint">Geser tabel ke samping untuk melihat seluruh kolom. Nama siswa tetap terlihat.</p>
+                    <div class="recap-table-scroll overflow-x-auto" role="region" aria-label="Data rekap presensi, geser untuk melihat seluruh kolom" tabindex="0">
+                        <table class="recap-table w-full text-sm text-center text-gray-500 dark:text-gray-400">
                             <thead class="text-xs text-center text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-400 sticky top-0 z-20 shadow-sm">
                                 <tr>
-                                    <th scope="col" class="px-3 py-3 text-left sticky left-0 bg-gray-100 dark:bg-gray-700 z-30 w-48 border-r border-gray-200 dark:border-gray-600 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
+                                    <th scope="col" class="recap-name">
                                         Nama Siswa
                                     </th>
                                     @foreach($dates as $d)
@@ -338,7 +340,7 @@
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @forelse($rekapData as $student)
                                 <tr class="bg-white dark:bg-gray-800 hover:bg-slate-50 dark:hover:bg-gray-700 transition-colors">
-                                    <th scope="row" class="px-3 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-white sticky left-0 bg-white dark:bg-gray-800 z-20 border-r border-gray-200 dark:border-gray-600 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
+                                    <th scope="row" class="recap-name">
                                         {{ $student->nama }}
                                     </th>
                                     @foreach($dates as $d)
@@ -405,11 +407,12 @@
                             <p class="text-xs text-gray-500">Menampilkan detail tanggal dan alasan ketidakhadiran.</p>
                         </div>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                    <p class="recap-table-hint">Geser tabel ke samping untuk melihat seluruh kolom. Nama siswa tetap terlihat.</p>
+                    <div class="recap-table-scroll overflow-x-auto" role="region" aria-label="Data rekap presensi, geser untuk melihat seluruh kolom" tabindex="0">
+                        <table class="recap-table w-full text-sm text-left text-gray-500 dark:text-gray-400">
                              <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-400 text-center">
                                 <tr>
-                                    <th scope="col" class="px-6 py-4 text-left font-semibold tracking-wider">Siswa</th>
+                                    <th scope="col" class="recap-name">Siswa</th>
                                     <th scope="col" class="px-4 py-4 font-semibold tracking-wider w-20 text-blue-700">Hadir</th>
                                     <th scope="col" class="px-4 py-4 font-semibold tracking-wider w-20 text-orange-700">Sakit</th>
                                     <th scope="col" class="px-4 py-4 font-semibold tracking-wider w-20 text-yellow-700">Izin</th>
@@ -422,7 +425,7 @@
                             <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                                 @forelse($rekapData as $student)
                                     <tr class="bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700 transition-colors duration-200">
-                                         <th scope="row" class="px-6 py-4 text-left font-medium text-gray-900 whitespace-nowrap dark:text-white uppercase">
+                                         <th scope="row" class="recap-name">
                                             {{ $student->nama }}
                                         </th>
                                         <td class="px-4 py-4 text-center font-bold text-blue-700">{{ $student->stats['H'] > 0 ? $student->stats['H'] : '-' }}</td>
@@ -441,7 +444,7 @@
                                                     }
                                                 }
                                             @endphp
-                                            
+
                                             @if(count($absentDates) > 0)
                                                 <div class="flex flex-wrap gap-2">
                                                     @foreach($absentDates as $log)
