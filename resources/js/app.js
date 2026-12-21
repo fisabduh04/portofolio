@@ -1,10 +1,15 @@
 import './bootstrap';
+import { initializeDailyRecap } from './daily-recap';
 import { initializeGuestbookSignatures } from './guestbook-signature';
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => initializeGuestbookSignatures(), { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+        initializeGuestbookSignatures();
+        initializeDailyRecap();
+    }, { once: true });
 } else {
     initializeGuestbookSignatures();
+    initializeDailyRecap();
 }
 let documentUploadModule;
 async function loadDocumentUploadModals(root = document) {
