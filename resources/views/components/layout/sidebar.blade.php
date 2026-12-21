@@ -1,7 +1,7 @@
 <aside id="top-bar-sidebar"
     class="fixed top-0 left-0 z-50 sm:z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0"
     aria-label="Sidebar">
-    <div class="h-full px-3 py-4 overflow-y-auto bg-neutral-primary-soft border-e border-default">
+    <div class="flex h-full flex-col px-3 py-4 overflow-y-auto bg-neutral-primary-soft border-e border-default">
         <div class="flex items-center justify-between mb-5">
             <a href="{{ route('dashboard.index') }}" class="flex items-center ps-2.5">
                 <img src="{{ $sekolah->logo_url }}" class="h-6 me-3"
@@ -19,7 +19,7 @@
                 <span class="sr-only">Close menu</span>
             </button>
         </div>
-        <ul class="space-y-2 font-medium">
+        <ul class="shrink-0 space-y-2 font-medium">
             @if(auth()->user()->role->isPayrollOnly() && auth()->user()->pegawai_id && auth()->user()->can('view', auth()->user()->pegawai))
                 <li><a href="{{ route('pegawai.edit', auth()->user()->pegawai_id) }}" class="flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand">Data Pegawai Saya</a></li>
             @endif
@@ -362,5 +362,11 @@
             @endif
         </ul>
 
+        <footer class="mt-auto shrink-0 px-2 pt-6 pb-2">
+            <p class="border-t border-default pt-3 text-xs leading-relaxed text-body-subtle">
+                Luaran Pengabdian kepada Masyarakat
+                <span class="block font-medium text-body">Politeknik Negeri Madura</span>
+            </p>
+        </footer>
     </div>
 </aside>

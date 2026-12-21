@@ -1,5 +1,10 @@
 # Konteks bersama proyek
 
+## Atribusi kecil pengabdian pada sidebar (21 Desember 2026)
+
+- Pengguna menyetujui keterangan kecil profesional pada bagian bawah sidebar: Luaran Pengabdian kepada Masyarakat / Politeknik Negeri Madura. Sidebar memakai kolom flex dengan footer margin otomatis, teks kecil netral membungkus dan garis pemisah tipis, tanpa logo tambahan. Menu panjang tetap bergulir dalam sidebar; identitas sekolah tetap di atas. Tidak mengubah izin atau logika aplikasi.
+- Verifikasi: empat tes render menu lintas peran lulus (16 assertions), kompilasi Blade, build Vite dan diff whitespace berhasil. Aset CSS/manifest diperbarui. Tampilan browser/HP belum diverifikasi. Rule atribusi dicatat lewat Boost RecordRule. Disiapkan commit/push pada release/uji-client-buku-tamu-rekap mengikuti permintaan push untuk uji client; deployment masih perlu pull Hostinger. ID sesi aktif tidak tersedia.
+
 ## Navigasi mesin dan konfigurasi dipindah ke Pengaturan (21 Desember 2026)
 
 - Output SSH pengguna mengonfirmasi rilis gabungan e5c9b62 sudah terpasang di Hostinger dan aplikasi live. Pengguna kemudian meminta Mesin Finger dan Konfigurasi hanya masuk melalui Pengaturan serta langsung push untuk client. Branch tetap release/uji-client-buku-tamu-rekap.
