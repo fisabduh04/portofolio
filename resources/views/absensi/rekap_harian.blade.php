@@ -1,14 +1,14 @@
 <x-layout.layout>
-    <div class="min-w-0 space-y-4 sm:space-y-6">
+    <div class="space-y-6">
         {{-- Header --}}
-        <div class="flex min-w-0 flex-col gap-3 [&_nav_ol]:max-w-full [&_nav_ol]:flex-wrap [&_nav_ol]:gap-y-2">
-            <div class="min-w-0">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
                 <x-breadcrumb :title="'Rekapitulasi Presensi Harian'" :breadcrumbs="[
                     ['name' => 'Home', 'href' => route('dashboard.index')],
                     ['name' => 'Rekapitulasi', 'href' => '#'],
                     ['name' => 'Presensi Harian', 'href' => route('absensi.rekap-harian')],
                 ]" />
-                <p class="text-sm leading-6 text-gray-500 dark:text-gray-400">
+                <p class="text-gray-500 dark:text-gray-400">
                     Monitoring kehadiran siswa dengan tampilan timeline visual.
                 </p>
             </div>
@@ -22,9 +22,9 @@
                     Filter & Pencarian
                 </h3>
             </div>
-            <form action="{{ route('absensi.rekap-harian') }}" method="GET" class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2">
+            <form action="{{ route('absensi.rekap-harian') }}" method="GET" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
                 {{-- Tanggal --}}
-                <div class="min-w-0">
+                <div class="lg:col-span-1">
                     <label for="date" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Tanggal</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
@@ -33,15 +33,15 @@
                             </svg>
                         </div>
                         <input type="date" name="date" id="date" value="{{ $date }}" required
-                            class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                     </div>
                 </div>
 
                 {{-- Kelas --}}
-                <div class="min-w-0">
+                <div class="lg:col-span-1">
                     <label for="kelas_id" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Kelas</label>
                     <select id="kelas_id" name="kelas_id" required
-                        class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                         <option value="">-- Pilih Kelas --</option>
                         @foreach($listKelas as $lk)
                             <option value="{{ $lk->id }}" @selected($kelasId == $lk->id)>{{ $lk->kelas }}</option>
@@ -49,14 +49,11 @@
                     </select>
                 </div>
 
-                <details class="min-w-0 rounded-lg border border-gray-200 p-3 dark:border-gray-700 md:col-span-2" @if($typeGuru || $pegawaiId || $viewMode !== 'sederhana') open @endif>
-                    <summary class="min-h-11 cursor-pointer py-3 text-sm font-medium text-gray-700 dark:text-gray-200">Filter lanjutan: tipe guru, nama guru, dan mode tampilan</summary>
-                    <div class="mt-3 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
                 {{-- Tipe Guru --}}
-                <div class="min-w-0">
+                <div class="lg:col-span-1">
                     <label for="type_guru" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Tipe Guru</label>
                     <select id="type_guru" name="type_guru"
-                        class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                         <option value="">Semua Tipe</option>
                         <option value="mapel" @selected($typeGuru == 'mapel')>Guru Mata Pelajaran</option>
                         <option value="piket" @selected($typeGuru == 'piket')>Guru Piket Harian</option>
@@ -64,10 +61,10 @@
                 </div>
 
                 {{-- Guru (Opsional) --}}
-                <div class="min-w-0">
+                <div class="lg:col-span-1">
                     <label for="pegawai_id" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Nama Guru</label>
                     <select id="pegawai_id" name="pegawai_id"
-                        class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                         <option value="">-- Semua Guru --</option>
                         @foreach($listPegawai as $lp)
                             <option value="{{ $lp->id }}" @selected($pegawaiId == $lp->id)>{{ $lp->name }}</option>
@@ -76,21 +73,18 @@
                 </div>
 
                  {{-- Tampilan (View Mode) --}}
-                 <div class="min-w-0">
+                 <div class="lg:col-span-1">
                     <label for="view_mode" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Mode Tampilan</label>
                     <select id="view_mode" name="view_mode"
-                        class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                         <option value="sederhana" @selected($viewMode == 'sederhana')>Sederhana (Visual)</option>
                         <option value="detail" @selected($viewMode == 'detail')>Detail (Statistik Siswa)</option>
                     </select>
                 </div>
 
-                    </div>
-                </details>
-
                 {{-- Buttons Group --}}
-                <div class="flex min-w-0 gap-2 md:col-span-2 sm:justify-end">
-                    <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg min-h-12 text-sm px-4 py-2.5 flex-1 sm:flex-none sm:min-w-40 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-shadow">
+                <div class="lg:col-span-1 flex gap-2">
+                    <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5 w-full dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-shadow">
                         <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
                         </svg>
@@ -98,7 +92,7 @@
                     </button>
 
                     @if($selectedKelas)
-                    <button id="dropdownExportButton" data-dropdown-toggle="dropdownExport" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg min-h-12 min-w-12 text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm" type="button" title="Ekspor laporan" aria-label="Buka menu ekspor laporan">
+                    <button id="dropdownExportButton" data-dropdown-toggle="dropdownExport" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm" type="button" title="Export Menu">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     </button>
                     
@@ -131,82 +125,82 @@
         <x-attendance-live-recap :enabled="(bool) $selectedKelas">
         @if($selectedKelas)
             {{-- Statistik Cards (Modern Design) --}}
-            <div class="grid min-w-0 grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6 sm:gap-3">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                 {{-- Total Siswa --}}
-                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-gray-600 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-gray-300">
+                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-gray-600 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-gray-300">
                         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path></svg>
                     </div>
-                    <div class="min-w-0">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">
+                    <div class="ml-3">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">
                             Total Siswa
                         </p>
-                        <h3 class="text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ $summaryStats['Total'] }}</h3>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Total'] }}</h3>
                     </div>
                 </div>
                 
                 {{-- Hadir --}}
-                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-green-600 bg-green-100 rounded-lg dark:bg-green-900/30 dark:text-green-300">
+                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-green-600 bg-green-100 rounded-lg dark:bg-green-900/30 dark:text-green-300">
                         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
                     </div>
-                    <div class="min-w-0">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">
+                    <div class="ml-3">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">
                             Hadir
                         </p>
-                        <h3 class="text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ $summaryStats['Hadir'] }}</h3>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Hadir'] }}</h3>
                     </div>
                 </div>
 
                 {{-- Sakit --}}
-                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-yellow-600 bg-yellow-100 rounded-lg dark:bg-yellow-900/30 dark:text-yellow-300">
+                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-yellow-600 bg-yellow-100 rounded-lg dark:bg-yellow-900/30 dark:text-yellow-300">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
-                    <div class="min-w-0">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">
+                    <div class="ml-3">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">
                             Sakit
                         </p>
-                        <h3 class="text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ $summaryStats['Sakit'] }}</h3>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Sakit'] }}</h3>
                     </div>
                 </div>
 
                 {{-- Izin --}}
-                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-blue-600 bg-blue-100 rounded-lg dark:bg-blue-900/30 dark:text-blue-300">
+                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-blue-600 bg-blue-100 rounded-lg dark:bg-blue-900/30 dark:text-blue-300">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
                     </div>
-                    <div class="min-w-0">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">
+                    <div class="ml-3">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">
                             Izin
                         </p>
-                        <h3 class="text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ $summaryStats['Izin'] }}</h3>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Izin'] }}</h3>
                     </div>
                 </div>
 
                 {{-- Alpha --}}
-                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-red-600 bg-red-100 rounded-lg dark:bg-red-900/30 dark:text-red-300">
+                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-red-600 bg-red-100 rounded-lg dark:bg-red-900/30 dark:text-red-300">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
-                    <div class="min-w-0">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">
+                    <div class="ml-3">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">
                             Alpha
                         </p>
-                        <h3 class="text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ $summaryStats['Alpha'] }}</h3>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Alpha'] }}</h3>
                     </div>
                 </div>
 
                 {{-- Pulang --}}
-                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-purple-600 bg-purple-100 rounded-lg dark:bg-purple-900/30 dark:text-purple-300">
+                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-purple-600 bg-purple-100 rounded-lg dark:bg-purple-900/30 dark:text-purple-300">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     </div>
-                    <div class="min-w-0">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">
+                    <div class="ml-3">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">
                             Pulang
                         </p>
-                        <h3 class="text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ $summaryStats['Pulang'] ?? 0 }}</h3>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Pulang'] ?? 0 }}</h3>
                     </div>
                 </div>
             </div>
@@ -242,17 +236,15 @@
             {{-- Main Content Wrapper --}}
             <div id="main-rekap-content" class="{{ ($holiday && $summaryStats['Hadir'] == 0) ? 'hidden' : '' }}">
 
-            @include('absensi._rekap-harian-mobile')
-
             {{-- VIEW CONDITIONAL --}}
             @if($viewMode == 'detail')
                  {{-- MODE DETAIL: TABEL STATISTIK SISWA (Quantifiable) --}}
-                 <div class="relative hidden min-w-0 w-full overflow-x-auto rounded-lg bg-white border border-gray-200 shadow-sm xl:block dark:bg-gray-800 dark:border-gray-700">
+                 <div class="relative overflow-hidden bg-white border border-gray-200 shadow-sm sm:rounded-lg dark:bg-gray-800 dark:border-gray-700">
                     <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
                         <h3 class="font-bold text-gray-900 dark:text-white">Rincian Statistik Kehadiran Siswa</h3>
                         <p class="text-xs text-gray-500">Jumlah kehadiran per status (Hadir, Sakit, Izin, Alpha) untuk hari ini.</p>
                     </div>
-                     <table class="min-w-[900px] w-full text-sm text-center text-gray-500 dark:text-gray-400">
+                     <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
                             <tr>
                                 <th scope="col" class="px-6 py-4 text-left font-semibold tracking-wider">Siswa</th>
@@ -384,7 +376,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="px-6 py-12 text-center text-gray-500 bg-white dark:bg-gray-800">
+                                    <td colspan="7" class="px-6 py-12 text-center text-gray-500 bg-white dark:bg-gray-800">
                                         Tidak ada data siswa.
                                     </td>
                                 </tr>
@@ -395,8 +387,8 @@
 
             @else
                 {{-- MODE SEDERHANA: VISUAL TIMELINE TABLE (Flowbite v4 Premium Style) --}}
-                <div class="relative hidden min-w-0 w-full overflow-x-auto rounded-lg bg-white border border-gray-200 shadow-sm xl:block dark:bg-gray-800 dark:border-gray-700">
-                    <table class="min-w-[800px] w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                <div class="relative overflow-hidden bg-white border border-gray-200 shadow-sm sm:rounded-lg dark:bg-gray-800 dark:border-gray-700">
+                    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
                             <tr>
                                 <th scope="col" class="px-6 py-4 font-semibold tracking-wider">Siswa</th>
@@ -444,7 +436,7 @@
                                     {{-- Visual Timeline --}}
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center gap-1.5">
-                                            @forelse($data->details as $log)
+                                            @forelse($data->details as $index => $log)
                                                 @php
                                                      $sessionColor = match($log->status) {
                                                          'Hadir' => 'bg-blue-500 hover:bg-blue-600 shadow-blue-200',
@@ -455,13 +447,40 @@
                                                          'Telat' => 'bg-indigo-500 hover:bg-indigo-600 shadow-indigo-200',
                                                          default => 'bg-gray-400'
                                                      };
+                                                    // Unique ID for Tooltip
+                                                    $tooltipId = 'tooltip-'.$data->id.'-'.$index;
                                                 @endphp
                                                 
                                                 {{-- Interactive Dot/Block --}}
-                                                <button type="button" data-recap-session="{{ json_encode([$log->mapel, $log->guru, $log->jam_ke, $log->status, $log->catatan ?? '', $log->foto ?? '']) }}" aria-label="{{ 'Lihat sesi '.$log->mapel.' - '.$log->status }}" class="relative flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-xs font-bold text-white {{ $sessionColor }} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                                                    {{ substr($log->status, 0, 1) }}
-                                                </button>
+                                                <div data-tooltip-target="{{ $tooltipId }}" class="group relative cursor-pointer"
+                                                     onclick="showSessionDetail('{{ addslashes($log->mapel) }}', '{{ addslashes($log->guru) }}', '{{ $log->jam_ke }}', '{{ $log->status }}', '{{ addslashes(str_replace(["\r", "\n"], ' ', $log->catatan ?? '')) }}', '{{ rawurlencode($log->foto ?? '') }}')">
+                                                    <div class="h-8 w-2 md:w-8 md:h-8 rounded-md {{ $sessionColor }} flex items-center justify-center text-white text-[10px] font-bold shadow-sm transition-all duration-200 ease-in-out hover:scale-110 hover:shadow-md ring-1 ring-white/20">
+                                                        <span class="hidden md:inline">{{ substr($log->status, 0, 1) }}</span>
+                                                        @if(isset($log->foto) && !empty(json_decode($log->foto)))
+                                                            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-white dark:border-gray-800" title="Ada dokumentasi foto"></span>
+                                                        @endif
+                                                    </div>
+                                                </div>
 
+                                                {{-- Tooltip Content --}}
+                                                <div id="{{ $tooltipId }}" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
+                                                    <div class="font-bold border-b border-gray-600 pb-1 mb-1">{{ $log->mapel }}</div>
+                                                    <div class="text-xs space-y-0.5">
+                                                        <p class="opacity-90">Guru: {{ $log->guru }}</p>
+                                                        <p class="opacity-90">Jam: {{ $log->jam_ke }}</p>
+                                                        <p>Status: <span class="font-bold {{ $log->status == 'Alpha' ? 'text-red-300' : 'text-blue-300' }}">{{ $log->status }}</span></p>
+                                                        @if($log->is_piket_sub)
+                                                            <p class="text-purple-300 mt-1 italic text-[10px]">Note: Guru Pengganti</p>
+                                                        @endif
+                                                        @if(isset($log->foto) && !empty(json_decode($log->foto)))
+                                                            <div class="pt-1.5 border-t border-gray-600 mt-1.5 flex items-center gap-1 text-emerald-300 font-semibold text-[10px] uppercase tracking-wider">
+                                                                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 012 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                                                {{ count(json_decode($log->foto)) }} Foto Dokumentasi (Klik detail)
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                    <div class="tooltip-arrow" data-popper-arrow></div>
+                                                </div>
                                             @empty
                                                 <div class="flex items-center gap-2 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-md text-gray-400 text-xs dark:bg-gray-700/50 dark:border-gray-600">
                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -524,7 +543,7 @@
                     </table>
                 </div>
 
-                <div class="mt-4 hidden flex-wrap justify-end xl:flex gap-x-6 gap-y-2 text-xs font-medium text-gray-500 dark:text-gray-400">
+                <div class="mt-4 flex flex-wrap justify-end gap-x-6 gap-y-2 text-xs font-medium text-gray-500 dark:text-gray-400">
                      <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-blue-500 rounded-sm"></span> Hadir</div>
                      <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-red-500 rounded-sm"></span> Alpha</div>
                      <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-orange-400 rounded-sm"></span> Sakit</div>
@@ -536,5 +555,103 @@
         @endif
         </x-attendance-live-recap>
     </div>
-    @include('absensi._rekap-harian-dialog')
-</x-layout.layout>
+    <script>
+        function openSessionDetailModal(encodedFoto) {
+             const gallery = document.getElementById('modalFotoGallery');
+             const noPhotos = document.getElementById('modalNoFoto');
+             
+             if (gallery) gallery.innerHTML = '';
+             
+             if (encodedFoto) {
+                 try {
+                     const fotoStr = decodeURIComponent(encodedFoto);
+                     const fotos = JSON.parse(fotoStr);
+                     
+                     if (Array.isArray(fotos) && fotos.length > 0) {
+                         noPhotos.classList.add('hidden');
+                         gallery.classList.remove('hidden');
+                         fotos.forEach(foto => {
+                             const path = "{{ asset('storage') }}/" + foto;
+                             const div = document.createElement('div');
+                             div.className = 'relative aspect-square rounded-xl overflow-hidden border border-gray-100 dark:border-gray-700 cursor-pointer shadow-sm hover:scale-105 transition-all duration-200 group';
+                             div.onclick = function() { openGlobalLightbox(path); };
+                             
+                             div.innerHTML = `
+                                 <img src="${path}" class="w-full h-full object-cover animate-fade-in">
+                                 <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"></path></svg>
+                                 </div>
+                             `;
+                             gallery.appendChild(div);
+                         });
+                     } else {
+                         gallery.classList.add('hidden');
+                         noPhotos.classList.remove('hidden');
+                     }
+                 } catch (e) {
+                     console.error('Failed to parse photos json', e);
+                     gallery.classList.add('hidden');
+                     noPhotos.classList.remove('hidden');
+                 }
+             } else {
+                 gallery.classList.add('hidden');
+                 noPhotos.classList.remove('hidden');
+             }
+
+             // Open modal
+             const modal = document.getElementById('sessionDetailModal');
+             modal.classList.remove('hidden');
+             modal.classList.add('flex');
+             setTimeout(() => {
+                 modal.classList.remove('opacity-0');
+                 modal.classList.add('opacity-100');
+             }, 10);
+         }
+
+         function closeSessionDetailModal() {
+             const modal = document.getElementById('sessionDetailModal');
+             if (modal) {
+                 modal.classList.remove('opacity-100');
+                 modal.classList.add('opacity-0');
+                 setTimeout(() => {
+                     modal.classList.remove('flex');
+                     modal.classList.add('hidden');
+                 }, 300);
+             }
+         }
+
+         // Lightbox modal functions
+         function openGlobalLightbox(src) {
+             const lightbox = document.getElementById('globalLightbox');
+             const img = document.getElementById('lightboxImage');
+             if (lightbox && img) {
+                 img.src = src;
+                 lightbox.classList.remove('hidden');
+                 lightbox.classList.add('flex');
+                 setTimeout(() => {
+                     lightbox.classList.remove('opacity-0');
+                     lightbox.classList.add('opacity-100');
+                 }, 10);
+             }
+         }
+
+         function closeGlobalLightbox() {
+             const lightbox = document.getElementById('globalLightbox');
+             if (lightbox) {
+                 lightbox.classList.remove('opacity-100');
+                 lightbox.classList.add('opacity-0');
+                 setTimeout(() => {
+                     lightbox.classList.remove('flex');
+                     lightbox.classList.add('hidden');
+                 }, 300);
+             }
+         }
+
+         document.addEventListener('keydown', function(e) {
+             if (e.key === 'Escape') {
+                 closeSessionDetailModal();
+                 closeGlobalLightbox();
+             }
+         });
+     </script>
+ </x-layout.layout>

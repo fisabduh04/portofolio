@@ -1,8 +1,7 @@
-<x-layout.layout>
-    <div class="min-w-0 [&_nav_ol]:max-w-full [&_nav_ol]:flex-wrap [&_nav_ol]:gap-y-2">
+<x-layout.layout>   
 
-    <div class="min-w-0 rounded-xl p-4 bg-white block sm:flex items-center justify-between border-b border-gray-200 lg:mt-1.5 dark:bg-gray-800 dark:border-gray-700">
-        <div class="w-full min-w-0 mb-1">
+    <div class="p-4 bg-white block sm:flex items-center justify-between border-b border-gray-200 lg:mt-1.5 dark:bg-gray-800 dark:border-gray-700">
+        <div class="w-full mb-1">
             <div class="mb-4">
                 <x-breadcrumb :title="'Laporan Presensi Periode'" :breadcrumbs="[
                     ['name' => 'Home', 'href' => route('dashboard.index')],
@@ -16,12 +15,12 @@
             
             {{-- Filter Section --}}
             <div class="items-center justify-between block sm:flex md:divide-x md:divide-gray-100 dark:divide-gray-700 mb-4">
-                <form method="GET" action="{{ route('absensi.rekap-periode') }}" class="[&_input]:min-h-12 [&_input]:min-w-0 [&_input]:max-w-full [&_input]:text-base grid min-w-0 grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full items-end">
+                <form method="GET" action="{{ route('absensi.rekap-periode') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 w-full items-end">
                     {{-- Kelas --}}
-                    <div class="min-w-0">
+                    <div class="lg:col-span-1">
                         <label for="kelas_id" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Pilih Kelas</label>
                         <select id="kelas_id" name="kelas_id"
-                            class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                             <option value="" disabled selected>-- Pilih Kelas --</option>
                             @foreach($listKelas as $k)
                                 <option value="{{ $k->id }}" @selected($kelasId == $k->id)>{{ $k->kelas }}</option>
@@ -30,33 +29,30 @@
                     </div>
 
                     {{-- Tanggal Awal --}}
-                    <div class="min-w-0">
+                    <div class="lg:col-span-1">
                         <x-form.input type="date" id="start_date" name="start_date" label="Tanggal Awal" :value="$startDate" />
                     </div>
 
                     {{-- Tanggal Akhir --}}
-                    <div class="min-w-0">
+                    <div class="lg:col-span-1">
                         <x-form.input type="date" id="end_date" name="end_date" label="Tanggal Akhir" :value="$endDate" />
                     </div>
 
-                <details class="min-w-0 rounded-lg border border-gray-200 p-3 dark:border-gray-700 md:col-span-2 xl:col-span-3" @if(request()->filled('view_mode') || $typeGuru === 'piket') open @endif>
-                    <summary class="min-h-11 cursor-pointer py-3 text-sm font-medium text-gray-700 dark:text-gray-200">Jenis laporan dan mode tampilan / {{ $typeGuru === 'piket' ? 'Guru Piket' : 'Mata Pelajaran' }}</summary>
-                    <div class="mt-3 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
                     {{-- Type Guru --}}
-                    <div class="min-w-0">
+                    <div class="lg:col-span-1">
                         <label for="type_guru" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Jenis Laporan</label>
                         <select id="type_guru" name="type_guru"
-                            class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                             <option value="mapel" @selected(($typeGuru ?? 'mapel') == 'mapel')>Guru Mata Pelajaran</option>
                             <option value="piket" @selected(($typeGuru ?? 'mapel') == 'piket')>Guru Piket</option>
                         </select>
                     </div>
 
                     {{-- Mode Tampilan --}}
-                    <div class="min-w-0">
+                    <div class="lg:col-span-1">
                         <label for="view_mode" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Mode Tampilan</label>
                         <select id="view_mode" name="view_mode"
-                            class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                             <option value="ringkasan" @selected($viewMode == 'ringkasan')>Ringkasan (Sesi)</option>
                             <option value="ringkasan_harian" @selected($viewMode == 'ringkasan_harian')>Ringkasan (Harian)</option>
                             <option value="detail" @selected($viewMode == 'detail')>Rincian (Log Absensi)</option>
@@ -65,17 +61,15 @@
                         </select>
                     </div>
 
-                    </div>
-                </details>
                     {{-- Buttons Group --}}
-                    <div class="flex min-w-0 gap-2 sm:justify-end md:col-span-2 xl:col-span-3">
-                         <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg min-h-12 text-sm px-4 py-2.5 flex-1 sm:flex-none sm:min-w-40 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-shadow">
+                    <div class="lg:col-span-1 flex gap-2">
+                         <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5 w-full dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-shadow">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             Tampilkan
                         </button>
                         
                         @if($kelasId)
-                        <a href="{{ route('absensi.export-periode', ['kelas_id' => $kelasId, 'start_date' => $startDate, 'end_date' => $endDate, 'type_guru' => $typeGuru ?? 'mapel', 'view_mode' => $viewMode]) }}" target="_blank" title="Ekspor Excel" aria-label="Ekspor laporan Excel" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg min-h-12 min-w-12 text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm">
+                        <a href="{{ route('absensi.export-periode', ['kelas_id' => $kelasId, 'start_date' => $startDate, 'end_date' => $endDate, 'type_guru' => $typeGuru ?? 'mapel', 'view_mode' => $viewMode]) }}" target="_blank" title="Export Excel" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm">
                              <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2m-8 1V4m0 12-4-4m4 4 4-4"/>
                             </svg>
@@ -89,7 +83,7 @@
 
     {{-- Content --}}
     <x-attendance-live-recap :enabled="(bool) $kelasId">
-    <div class="min-w-0 py-4">
+    <div class="p-4">
         @if(!$kelasId)
             <div class="flex items-center p-4 mb-4 text-sm text-blue-800 border border-blue-300 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400 dark:border-blue-800" role="alert">
                 <svg class="flex-shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
@@ -102,72 +96,72 @@
             </div>
         @else
             {{-- Stats Cards --}}
-            <div class="grid min-w-0 grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-7 sm:gap-3 mb-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4 mb-6">
                 <!-- Total Siswa -->
-                <div class="min-w-0 p-3 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-4 dark:bg-gray-800">
+                <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
                     <div class="flex items-center justify-between mb-2">
                          <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">Total Siswa</h3>
-                         <span class="hidden p-2 sm:inline-flex text-blue-500 rounded-lg bg-blue-50 dark:bg-blue-900/20">
+                         <span class="p-2 text-blue-500 rounded-lg bg-blue-50 dark:bg-blue-900/20">
                              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                          </span>
                     </div>
                     <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white">{{ $summaryStats['Total'] }}</span>
                 </div>
                 <!-- Hadir -->
-                <div class="min-w-0 p-3 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-4 dark:bg-gray-800">
+                <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">Total Hadir</h3>
-                        <span class="hidden p-2 sm:inline-flex text-green-500 rounded-lg bg-green-50 dark:bg-green-900/20">
+                        <span class="p-2 text-green-500 rounded-lg bg-green-50 dark:bg-green-900/20">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </span>
                     </div>
                     <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white">{{ $summaryStats['Hadir'] }}</span>
                 </div>
                  <!-- Sakit -->
-                 <div class="min-w-0 p-3 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-4 dark:bg-gray-800">
+                 <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">Total Sakit</h3>
-                        <span class="hidden p-2 sm:inline-flex text-orange-500 rounded-lg bg-orange-50 dark:bg-orange-900/20">
+                        <span class="p-2 text-orange-500 rounded-lg bg-orange-50 dark:bg-orange-900/20">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </span>
                     </div>
                     <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white">{{ $summaryStats['Sakit'] }}</span>
                 </div>
                 <!-- Izin -->
-                <div class="min-w-0 p-3 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-4 dark:bg-gray-800">
+                <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">Total Izin</h3>
-                        <span class="hidden p-2 sm:inline-flex text-yellow-500 rounded-lg bg-yellow-50 dark:bg-yellow-900/20">
+                        <span class="p-2 text-yellow-500 rounded-lg bg-yellow-50 dark:bg-yellow-900/20">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         </span>
                     </div>
                     <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white">{{ $summaryStats['Izin'] }}</span>
                 </div>
                 <!-- Alpha -->
-                <div class="min-w-0 p-3 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-4 dark:bg-gray-800">
+                <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">Total Alpha</h3>
-                        <span class="hidden p-2 sm:inline-flex text-red-500 rounded-lg bg-red-50 dark:bg-red-900/20">
+                        <span class="p-2 text-red-500 rounded-lg bg-red-50 dark:bg-red-900/20">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </span>
                     </div>
                     <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white">{{ $summaryStats['Alpha'] }}</span>
                 </div>
                 <!-- Pulang -->
-                <div class="min-w-0 p-3 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-4 dark:bg-gray-800">
+                <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">Total Pulang</h3>
-                        <span class="hidden p-2 sm:inline-flex text-purple-500 rounded-lg bg-purple-50 dark:bg-purple-900/20">
+                        <span class="p-2 text-purple-500 rounded-lg bg-purple-50 dark:bg-purple-900/20">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                         </span>
                     </div>
                     <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white">{{ $summaryStats['Pulang'] ?? 0 }}</span>
                 </div>
                 <!-- Telat -->
-                <div class="min-w-0 p-3 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-4 dark:bg-gray-800">
+                <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">Total Telat</h3>
-                        <span class="hidden p-2 sm:inline-flex text-indigo-500 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
+                        <span class="p-2 text-indigo-500 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </span>
                     </div>
@@ -175,16 +169,14 @@
                 </div>
             </div>
 
-            @include('absensi._rekap-range-mobile', ['rangeKind' => 'periode'])
-            <div class="hidden min-w-0 xl:block">
             @if($viewMode == 'ringkasan')
                 {{-- Mode Ringkasan (Sesi) --}}
                 <div class="relative overflow-hidden bg-white shadow-md dark:bg-gray-800 sm:rounded-lg border border-gray-200 dark:border-gray-700">
                     <div class="px-4 py-3 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
                          <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">Ringkasan Berdasarkan Sesi Mata Pelajaran</h3>
                     </div>
-                    <div class="w-full min-w-0 overflow-x-auto">
-                        <table class="min-w-[900px] w-full text-sm text-center text-gray-500 dark:text-gray-400">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400">
                             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                 <tr>
                                     <th scope="col" class="px-6 py-3 text-left w-64">Nama Siswa</th>
@@ -227,8 +219,8 @@
                     <div class="px-4 py-3 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
                          <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">Ringkasan Berdasarkan Jumlah Hari</h3>
                     </div>
-                    <div class="w-full min-w-0 overflow-x-auto">
-                        <table class="min-w-[900px] w-full text-sm text-center text-gray-500 dark:text-gray-400">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400">
                             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                 <tr>
                                     <th scope="col" class="px-6 py-3 text-left w-64">Nama Siswa</th>
@@ -268,8 +260,8 @@
             @elseif($viewMode == 'detail_harian' || $viewMode == 'detail_harian_sesi')
                  {{-- Mode Detail Harian (Status & Sesi) --}}
                  <div class="relative overflow-hidden bg-white shadow-md dark:bg-gray-800 sm:rounded-lg border border-gray-200 dark:border-gray-700">
-                    <div class="w-full min-w-0 overflow-x-auto">
-                        <table class="min-w-[900px] w-full text-sm text-center text-gray-500 dark:text-gray-400">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400">
                             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                 <tr>
                                     <th scope="col" class="px-3 py-3 text-left sticky left-0 bg-gray-50 dark:bg-gray-700 z-10 w-48 border-r dark:border-gray-600">Nama Siswa</th>
@@ -362,8 +354,8 @@
                           <h3 class="font-bold text-gray-900 dark:text-white">Rincian Ketidakhadiran Berdasarkan Mata Pelajaran</h3>
                           <span class="text-xs text-gray-500 dark:text-gray-400 italic">Periode: {{ \Carbon\Carbon::parse($startDate)->format('d M') }} - {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}</span>
                       </div>
-                      <div class="w-full min-w-0 overflow-x-auto">
-                         <table class="min-w-[900px] w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                      <div class="overflow-x-auto">
+                         <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                              <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-400">
                                  <tr>
                                      <th scope="col" class="px-6 py-4 w-64">Nama Siswa</th>
@@ -424,9 +416,7 @@
                       </div>
                   </div>
              @endif
-            </div>
         @endif
-        <div class="hidden xl:block">
         @if(in_array($viewMode, ['sederhana', 'ringkasan_harian', 'detail_harian'], true))
             @foreach($rekapData as $student)
                 @foreach($student->daily_logs as $date => $day)
@@ -436,8 +426,6 @@
                 @endforeach
             @endforeach
         @endif
-        </div>
     </div>
     </x-attendance-live-recap>
-    </div>
 </x-layout.layout>

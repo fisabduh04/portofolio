@@ -160,14 +160,13 @@ it('refreshes report regions with attendance recorded by another signed in devic
     }
     foreach (['sederhana', 'detail'] as $mode) {
         $response = $this->get(route('absensi.rekap-harian', [...$filters, 'view_mode' => $mode]))->assertOk()
-            ->assertSee('data-daily-recap-mobile', false)->assertSee('data-recap-session', false)
-            ->assertDontSee($sessionTitle, false)->assertDontSee('onclick="showSessionDetail', false);
+            ->assertDontSee('data-daily-recap-mobile', false)
+            ->assertDontSee($sessionTitle, false);
         $document = new DOMDocument;
         @$document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
         $xpath = new DOMXPath($document);
-        expect($xpath->query('//dialog[@id="daily-recap-session-dialog"]'))->toHaveCount(1);
-        expect($xpath->query('//*[@data-live-recap-content]//dialog'))->toHaveCount(0);
-        expect(json_decode($xpath->query('//*[@data-recap-session]')->item(0)->getAttribute('data-recap-session'), true)[0])->toBe($sessionTitle);
+        expect($xpath->query('//*[@data-live-recap-content]//table'))->toHaveCount(1);
+        expect($xpath->query('//*[@data-live-recap-content]//table//tbody/tr[contains(., "'.$student->nama.'")]')->length)->toBeGreaterThan(0);
     }
     $rangeModes = [
         'absensi.rekap-bulanan' => ['bulanan', ['sederhana', 'detail_harian', 'detail']],
@@ -177,12 +176,13 @@ it('refreshes report regions with attendance recorded by another signed in devic
     foreach ($rangeModes as $route => [$kind, $modes]) {
         foreach ($modes as $mode) {
             $response = $this->get(route($route, [...$filters, 'view_mode' => $mode]))->assertOk()
-                ->assertSee('data-range-recap-mobile="'.$kind.'"', false)
+                ->assertDontSee('data-range-recap-mobile="'.$kind.'"', false)
                 ->assertViewHas('summaryStats', fn ($stats) => $stats['Hadir'] === 1);
             $document = new DOMDocument;
             @$document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
             $xpath = new DOMXPath($document);
-            expect($xpath->query('//*[@data-live-recap-content]//*[@data-range-recap-mobile]'))->toHaveCount(1);
+            expect($xpath->query('//*[@data-live-recap-content]//table')->length)->toBeGreaterThan(0);
+            expect($xpath->query('//*[@data-live-recap-content]//table//tbody/tr[contains(., "'.$student->nama.'")]')->length)->toBeGreaterThan(0);
         }
     }
     $this->get(route('absensi.rekap', [...$filters, 'view' => 'detail']), ['X-Requested-With' => 'XMLHttpRequest'])

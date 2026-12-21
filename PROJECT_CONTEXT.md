@@ -1,5 +1,12 @@
 # Konteks bersama proyek
 
+## Pembatalan tampilan card rekap (21 Desember 2026)
+
+- Pengguna menolak perubahan tabel menjadi card dan meminta pembatalan; menegaskan GEMINI.md wajib diskusi sebelum implementasi desain. Empat view rekap harian/bulanan/tahunan/periode dipulihkan persis dari sebelum commit 16542aa pada branch release/uji-client-buku-tamu-rekap. Perubahan Buku Tamu, navigasi Pengaturan dan atribusi sidebar dipertahankan. Belum membuat desain responsif pengganti, commit, push atau deployment.
+- Tes regresi render disesuaikan untuk memeriksa tabel dan siswa pada seluruh mode, tanpa card. Dua tes terkait dicoba tetapi terhenti sebelum assertions karena MySQL 127.0.0.1:3306 menolak koneksi; belum terbukti lulus. Pint, build Vite dan kompilasi Blade berhasil. Tampilan browser/HP belum diverifikasi. Aturan tabel pada semua ukuran layar dicatat lewat Boost RecordRule dan menggantikan aturan card terdahulu. Modul/partial card lama masih tersimpan tetapi tidak dipanggil empat view yang dipulihkan. ID sesi aktif tidak tersedia.
+- Setelah pengguna mengaktifkan Laragon, dua tes terkait dijalankan ulang dan lulus (145 assertions). Pemeriksaan nama siswa diperbaiki agar membaca baris tabel, termasuk nama pada th, bukan hanya td. Pint lulus. Tidak ada perubahan desain tambahan, commit atau push pada verifikasi ini.
+- Pengguna kemudian meminta push. Pemulihan tabel, tes regresi, aturan dan aset CSS hasil build disiapkan untuk commit/push pada branch rilis yang sama. Empat view diverifikasi identik dengan versi sebelum 16542aa; whitespace bawaan versi lama ikut dipertahankan. Penerapan Hostinger tetap memerlukan pull dan pembersihan cache view; push bukan deployment.
+
 ## Atribusi kecil pengabdian pada sidebar (21 Desember 2026)
 
 - Pengguna menyetujui keterangan kecil profesional pada bagian bawah sidebar: Luaran Pengabdian kepada Masyarakat / Politeknik Negeri Madura. Sidebar memakai kolom flex dengan footer margin otomatis, teks kecil netral membungkus dan garis pemisah tipis, tanpa logo tambahan. Menu panjang tetap bergulir dalam sidebar; identitas sekolah tetap di atas. Tidak mengubah izin atau logika aplikasi.
