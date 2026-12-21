@@ -1,5 +1,10 @@
 # Konteks bersama proyek
 
+## Branch perbaikan rekapitulasi presensi (21 Desember 2026)
+
+- Pengguna meminta branch terpisah untuk perbaikan halaman rekapitulasi presensi. Setelah fetch origin dan memastikan working tree bersih, branch aktif `feature/perbaikan-rekapitulasi-presensi` dibuat dari `origin/main` pada `94dabc7`. Upstream origin/main yang diwariskan otomatis sudah dilepas agar push berikutnya tidak menargetkan main. Belum mengubah kode presensi, belum push branch baru, belum ada rincian perbaikan; tes aplikasi tidak dijalankan karena hanya persiapan branch dan handoff.
+- Fitur tiga jenis Buku Tamu dan perapian mobile tetap tersimpan/dipush pada branch terpisah `feature/buku-tamu-jenis-kunjungan` (terakhir `5a0fd16`, implementasi mobile `d669d36`). Belum masuk main sehingga tidak ikut branch presensi ini. Hostinger sudah dikonfirmasi menjalankan branch Buku Tamu dan migrasi jenis berhasil; pull perapian mobile belum dikonfirmasi pengguna. Tidak mengubah hosting. Konteks lengkap Buku Tamu tersedia pada PROJECT_CONTEXT.md branch tersebut. ID sesi aktif tidak tersedia.
+
 ## Penggabungan rilis terbaru ke main (21 Desember 2026)
 
 - Pengguna meminta merge setelah seluruh perubahan dipush. Setelah fetch origin dan pemeriksaan working tree bersih, `main` di-fast-forward dari `eb7343e` ke `eec0c79`, mencakup Buku Tamu/tanda tangan, Pengaturan Google Drive, halaman publik, audit judul dan poster QR berlogo sekolah. Tanpa konflik; diff main terhadap branch fitur kosong dan ancestry Buku Tamu terkonfirmasi. Tidak menggabungkan branch eksperimen atau pekerjaan lama lainnya, dan tidak menghapus branch.
