@@ -1,5 +1,11 @@
 # Konteks bersama proyek
 
+## Perbaikan timeline harian pada ponsel (21 Desember 2026)
+
+- Screenshot hosting memperlihatkan timeline hanya berupa garis kecil; kode lama memakai w-2 dan menyembunyikan huruf status pada ponsel. Setelah penjelasan, pengguna menyetujui perbaikan terbatas dan meminta langsung push ke main. Timeline kini tombol sesi minimal 44px dengan jam/status lengkap, tersusun membungkus di dalam sel tabel. Tabel, ringkasan dan filter dipertahankan.
+- Tombol menggunakan JSON ter-escape data-recap-session untuk membuka dialog/modul yang sudah ada; dialog di luar region polling. Tooltip/handler inline lama yang memanggil showSessionDetail tanpa definisi, serta skrip galeri yang menunjuk modal tidak tersedia, diganti integrasi dialog yang ada. Tidak mengubah backend, query, perhitungan atau dependensi.
+- Verifikasi: tes render laporan lintas mode lulus (165 assertions) setelah ekspektasi diperbaiki sesuai waktu mulai 09:00:00; tes scan-pair lulus pada eksekusi sebelumnya, 4 tes JavaScript dialog/galeri/delegation lulus. Pint, build Vite, cache Blade dan diff whitespace lulus. Browser/ketukan HP belum diverifikasi langsung. Aset CSS diperbarui, JS yang dipakai sudah ada pada build sebelumnya. Aturan dicatat melalui Boost RecordRule. Push diizinkan pada main; belum deployment perbaikan ini. ID sesi aktif tidak tersedia.
+
 ## Penggabungan rilis dan rekap v2 ke main (21 Desember 2026)
 
 - Pengguna meminta langsung merge setelah penjelasan bahwa pemindahan submenu diwarisi branch rekap v2 dari branch rilis. Setelah fetch origin dan working tree bersih, main di-fast-forward dari 94dabc7 ke 7661243 lalu berhasil dipush ke origin/main. Memuat Buku Tamu tiga jenis/mobile, pemulihan tabel, navigasi Mesin Finger/Konfigurasi ke Pengaturan, atribusi sidebar dan responsif rekap v2. Branch fitur/rilis tetap dipertahankan; branch aktif kini main.

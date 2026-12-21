@@ -175,6 +175,15 @@ it('refreshes report regions with attendance recorded by another signed in devic
         expect($xpath->query('//*[@data-live-recap-content]//table'))->toHaveCount(1);
         expect($xpath->query('//*[@data-live-recap-content]//table//tbody/tr[contains(., "'.$student->nama.'")]')->length)->toBeGreaterThan(0);
         $assertResponsiveReportStructure($xpath);
+        expect($xpath->query('//dialog[@id="daily-recap-session-dialog"]'))->toHaveCount(1);
+        expect($xpath->query('//*[@data-live-recap-content]//dialog'))->toHaveCount(0);
+        if ($mode === 'sederhana') {
+            $sessionButton = $xpath->query('//table//button[@data-recap-session and @aria-haspopup="dialog" and @aria-controls="daily-recap-session-dialog"]')->item(0);
+            expect($sessionButton)->not->toBeNull();
+            expect(preg_replace('/\s+/u', ' ', trim($sessionButton->textContent)))->toBe('Jam 09:00:00 · Hadir');
+            expect(json_decode($sessionButton->getAttribute('data-recap-session'), true)[0])->toBe($sessionTitle);
+            $response->assertSee('Ketuk sesi untuk melihat rincian')->assertDontSee('onclick="showSessionDetail', false);
+        }
     }
     $rangeModes = [
         'absensi.rekap-bulanan' => ['bulanan', ['sederhana', 'detail_harian', 'detail']],

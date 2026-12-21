@@ -398,7 +398,7 @@
                             <tr>
                                 <th scope="col" class="recap-name">Siswa</th>
                                 <th scope="col" class="px-6 py-4 font-semibold tracking-wider text-center w-32">Status</th>
-                                <th scope="col" class="px-6 py-4 font-semibold tracking-wider">Timeline Aktivitas</th>
+                                <th scope="col" class="px-6 py-4 font-semibold tracking-wider">Timeline Aktivitas<span class="mt-1 block text-[11px] font-normal normal-case tracking-normal text-gray-500 dark:text-gray-400">Ketuk sesi untuk melihat rincian</span></th>
                                 <th scope="col" class="px-6 py-4 font-semibold tracking-wider text-right">Resume</th>
                             </tr>
                         </thead>
@@ -439,58 +439,29 @@
                                     </td>
 
                                     {{-- Visual Timeline --}}
-                                    <td class="px-6 py-4">
-                                        <div class="flex flex-wrap items-center gap-1.5">
-                                            @forelse($data->details as $index => $log)
+                                    <td class="min-w-[16rem] px-4 py-4">
+                                        <div class="flex max-w-sm flex-wrap gap-2">
+                                            @forelse($data->details as $log)
                                                 @php
-                                                     $sessionColor = match($log->status) {
-                                                         'Hadir' => 'bg-blue-500 hover:bg-blue-600 shadow-blue-200',
-                                                         'Alpha' => 'bg-red-500 hover:bg-red-600 shadow-red-200',
-                                                         'Sakit' => 'bg-orange-400 hover:bg-orange-500 shadow-orange-200',
-                                                         'Izin' => 'bg-yellow-400 hover:bg-yellow-500 shadow-yellow-200',
-                                                         'Pulang' => 'bg-purple-500 hover:bg-purple-600 shadow-purple-200',
-                                                         'Telat' => 'bg-indigo-500 hover:bg-indigo-600 shadow-indigo-200',
-                                                         default => 'bg-gray-400'
-                                                     };
-                                                    // Unique ID for Tooltip
-                                                    $tooltipId = 'tooltip-'.$data->id.'-'.$index;
+                                                    $sessionColor = match($log->status) {
+                                                        'Hadir' => 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200',
+                                                        'Alpha' => 'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/30 dark:text-red-200',
+                                                        'Sakit' => 'border-orange-200 bg-orange-50 text-orange-800 dark:border-orange-800 dark:bg-orange-900/30 dark:text-orange-200',
+                                                        'Izin' => 'border-yellow-200 bg-yellow-50 text-yellow-800 dark:border-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200',
+                                                        'Pulang' => 'border-purple-200 bg-purple-50 text-purple-800 dark:border-purple-800 dark:bg-purple-900/30 dark:text-purple-200',
+                                                        'Telat' => 'border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-200',
+                                                        default => 'border-gray-200 bg-gray-50 text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200',
+                                                    };
                                                 @endphp
-
-                                                {{-- Interactive Dot/Block --}}
-                                                <div data-tooltip-target="{{ $tooltipId }}" class="group relative cursor-pointer"
-                                                     onclick="showSessionDetail('{{ addslashes($log->mapel) }}', '{{ addslashes($log->guru) }}', '{{ $log->jam_ke }}', '{{ $log->status }}', '{{ addslashes(str_replace(["\r", "\n"], ' ', $log->catatan ?? '')) }}', '{{ rawurlencode($log->foto ?? '') }}')">
-                                                    <div class="h-8 w-2 md:w-8 md:h-8 rounded-md {{ $sessionColor }} flex items-center justify-center text-white text-[10px] font-bold shadow-sm transition-all duration-200 ease-in-out hover:scale-110 hover:shadow-md ring-1 ring-white/20">
-                                                        <span class="hidden md:inline">{{ substr($log->status, 0, 1) }}</span>
-                                                        @if(isset($log->foto) && !empty(json_decode($log->foto)))
-                                                            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-white dark:border-gray-800" title="Ada dokumentasi foto"></span>
-                                                        @endif
-                                                    </div>
-                                                </div>
-
-                                                {{-- Tooltip Content --}}
-                                                <div id="{{ $tooltipId }}" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                                                    <div class="font-bold border-b border-gray-600 pb-1 mb-1">{{ $log->mapel }}</div>
-                                                    <div class="text-xs space-y-0.5">
-                                                        <p class="opacity-90">Guru: {{ $log->guru }}</p>
-                                                        <p class="opacity-90">Jam: {{ $log->jam_ke }}</p>
-                                                        <p>Status: <span class="font-bold {{ $log->status == 'Alpha' ? 'text-red-300' : 'text-blue-300' }}">{{ $log->status }}</span></p>
-                                                        @if($log->is_piket_sub)
-                                                            <p class="text-purple-300 mt-1 italic text-[10px]">Note: Guru Pengganti</p>
-                                                        @endif
-                                                        @if(isset($log->foto) && !empty(json_decode($log->foto)))
-                                                            <div class="pt-1.5 border-t border-gray-600 mt-1.5 flex items-center gap-1 text-emerald-300 font-semibold text-[10px] uppercase tracking-wider">
-                                                                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 012 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                                                {{ count(json_decode($log->foto)) }} Foto Dokumentasi (Klik detail)
-                                                            </div>
-                                                        @endif
-                                                    </div>
-                                                    <div class="tooltip-arrow" data-popper-arrow></div>
-                                                </div>
+                                                <button type="button"
+                                                    data-recap-session="{{ json_encode([$log->mapel, $log->guru, $log->jam_ke, $log->status, $log->catatan ?? '', $log->foto ?? '']) }}"
+                                                    aria-haspopup="dialog" aria-controls="daily-recap-session-dialog"
+                                                    aria-label="Detail {{ $log->mapel }}, jam {{ $log->jam_ke }}, {{ $log->status }}"
+                                                    class="inline-flex min-h-11 min-w-36 shrink-0 items-center justify-center rounded-lg border px-3 py-2 text-xs font-semibold whitespace-nowrap shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 {{ $sessionColor }}">
+                                                    Jam {{ $log->jam_ke ?: '-' }} &middot; {{ $log->status }}
+                                                </button>
                                             @empty
-                                                <div class="flex items-center gap-2 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-md text-gray-400 text-xs dark:bg-gray-700/50 dark:border-gray-600">
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                    <span>Belum ada sesi</span>
-                                                </div>
+                                                <span class="text-xs text-gray-500 dark:text-gray-400">Belum ada sesi</span>
                                             @endforelse
                                         </div>
                                     </td>
@@ -560,104 +531,6 @@
             </div>
         @endif
         </x-attendance-live-recap>
+        @include('absensi._rekap-harian-dialog')
     </div>
-    <script>
-        function openSessionDetailModal(encodedFoto) {
-             const gallery = document.getElementById('modalFotoGallery');
-             const noPhotos = document.getElementById('modalNoFoto');
-
-             if (gallery) gallery.innerHTML = '';
-
-             if (encodedFoto) {
-                 try {
-                     const fotoStr = decodeURIComponent(encodedFoto);
-                     const fotos = JSON.parse(fotoStr);
-
-                     if (Array.isArray(fotos) && fotos.length > 0) {
-                         noPhotos.classList.add('hidden');
-                         gallery.classList.remove('hidden');
-                         fotos.forEach(foto => {
-                             const path = "{{ asset('storage') }}/" + foto;
-                             const div = document.createElement('div');
-                             div.className = 'relative aspect-square rounded-xl overflow-hidden border border-gray-100 dark:border-gray-700 cursor-pointer shadow-sm hover:scale-105 transition-all duration-200 group';
-                             div.onclick = function() { openGlobalLightbox(path); };
-
-                             div.innerHTML = `
-                                 <img src="${path}" class="w-full h-full object-cover animate-fade-in">
-                                 <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"></path></svg>
-                                 </div>
-                             `;
-                             gallery.appendChild(div);
-                         });
-                     } else {
-                         gallery.classList.add('hidden');
-                         noPhotos.classList.remove('hidden');
-                     }
-                 } catch (e) {
-                     console.error('Failed to parse photos json', e);
-                     gallery.classList.add('hidden');
-                     noPhotos.classList.remove('hidden');
-                 }
-             } else {
-                 gallery.classList.add('hidden');
-                 noPhotos.classList.remove('hidden');
-             }
-
-             // Open modal
-             const modal = document.getElementById('sessionDetailModal');
-             modal.classList.remove('hidden');
-             modal.classList.add('flex');
-             setTimeout(() => {
-                 modal.classList.remove('opacity-0');
-                 modal.classList.add('opacity-100');
-             }, 10);
-         }
-
-         function closeSessionDetailModal() {
-             const modal = document.getElementById('sessionDetailModal');
-             if (modal) {
-                 modal.classList.remove('opacity-100');
-                 modal.classList.add('opacity-0');
-                 setTimeout(() => {
-                     modal.classList.remove('flex');
-                     modal.classList.add('hidden');
-                 }, 300);
-             }
-         }
-
-         // Lightbox modal functions
-         function openGlobalLightbox(src) {
-             const lightbox = document.getElementById('globalLightbox');
-             const img = document.getElementById('lightboxImage');
-             if (lightbox && img) {
-                 img.src = src;
-                 lightbox.classList.remove('hidden');
-                 lightbox.classList.add('flex');
-                 setTimeout(() => {
-                     lightbox.classList.remove('opacity-0');
-                     lightbox.classList.add('opacity-100');
-                 }, 10);
-             }
-         }
-
-         function closeGlobalLightbox() {
-             const lightbox = document.getElementById('globalLightbox');
-             if (lightbox) {
-                 lightbox.classList.remove('opacity-100');
-                 lightbox.classList.add('opacity-0');
-                 setTimeout(() => {
-                     lightbox.classList.remove('flex');
-                     lightbox.classList.add('hidden');
-                 }, 300);
-             }
-         }
-
-         document.addEventListener('keydown', function(e) {
-             if (e.key === 'Escape') {
-                 closeSessionDetailModal();
-                 closeGlobalLightbox();
-             }
-         });
-     </script>
- </x-layout.layout>
+</x-layout.layout>

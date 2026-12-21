@@ -16,3 +16,6 @@ Menggantikan aturan kartu siswa sebelumnya: pengguna menolak perubahan rekap men
 
 ## Responsif rekap mempertahankan komponen sesuai fungsi
 Ringkasan statistik tetap kartu dan filter tetap form; hanya data siswa/presensi berupa tabel. Responsif memakai area geser horizontal berlabel dan dapat difokuskan, kolom nama membungkus dengan lebar terbatas dan tetap terlihat, serta kontrol sentuh yang cukup besar. Pertahankan kelas overflow-x-auto pada area geser karena polling memakai kelas itu untuk memulihkan scrollLeft setelah pembaruan. Gaya bersama dibatasi dalam recap-page agar halaman lain tidak berubah.
+
+## Timeline harian memakai tombol sesi yang terbaca di ponsel
+Jangan gunakan garis w-2 dan teks status tersembunyi untuk timeline di ponsel. Tampilkan jam dari data sesi dan status lengkap dalam tombol minimal 44px di dalam sel tabel. Ketukan membuka dialog sesi yang sudah ada melalui data-recap-session dengan JSON ter-escape; hindari handler onclick dengan interpolasi teks. Dialog berada di luar region polling agar tetap terbuka saat data diperbarui.
