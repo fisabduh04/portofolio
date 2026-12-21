@@ -1,5 +1,9 @@
 # Konteks bersama proyek
 
+## Push perapian UI dan poster QR (21 Desember 2026)
+
+- Atas permintaan pengguna, audit judul/breadcrumb, perapian Google Drive, poster QR berlogo sekolah, tes, aturan dan aset build di-commit sebagai `f900233` lalu berhasil dipush ke `origin/feature/pengaturan-google-drive`. Pengguna diberi penjelasan bahwa perubahan Buku Tamu ikut branch ini karena branch dibuat dari Buku Tamu dan hosting kini menggunakannya. Tidak merge main atau deploy Hostinger; hosting masih perlu pull dan pembersihan cache view. Pemeriksaan status/diff dilakukan sebelum commit, tanpa mengulang tes implementasi yang sudah lulus di bawah. Pembaruan handoff ini menyertai commit dokumentasi berikutnya. ID sesi aktif tidak tersedia.
+
 ## Poster QR Buku Tamu dengan identitas sekolah (21 Desember 2026)
 
 - Atas permintaan pengguna, halaman standalone `buku-tamu/qr.blade.php` dirapikan menjadi poster responsif: logo dari accessor `Sekolah::logo_url` (mendukung path storage/URL dan fallback bawaan), nama serta alamat dari Identitas Sekolah, QR di bidang putih terpisah, langkah singkat dan bantuan petugas. Tombol unduh QR/cetak tetap ada dan disembunyikan saat cetak; margin/ukuran poster dipadatkan untuk cetak. Tidak mengubah tujuan QR, endpoint, otorisasi, database atau dependensi. Poster tetap memakai layout khusus sesuai aturan breadcrumb.
