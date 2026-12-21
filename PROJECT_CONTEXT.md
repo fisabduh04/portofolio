@@ -1,5 +1,11 @@
 # Konteks bersama proyek
 
+## Navigasi mesin dan konfigurasi dipindah ke Pengaturan (21 Desember 2026)
+
+- Output SSH pengguna mengonfirmasi rilis gabungan e5c9b62 sudah terpasang di Hostinger dan aplikasi live. Pengguna kemudian meminta Mesin Finger dan Konfigurasi hanya masuk melalui Pengaturan serta langsung push untuk client. Branch tetap release/uji-client-buku-tamu-rekap.
+- Kedua tautan dipindahkan dari sidebar Kepegawaian ke Pengaturan dengan gate view-kepegawaian yang sama. Tautan/tab pada sembilan halaman Kepegawaian dibuang; tab silang Kepegawaian pada mesin/konfigurasi dihapus. Breadcrumb mesin (index/tambah/edit) dan konfigurasi memakai Pengaturan; route mesin mengaktifkan Pengaturan dan tidak membuka Kepegawaian. Tombol operasional tambah/edit/batal mesin tetap tersedia dalam modulnya, label sumber scan Mesin Finger pada riwayat tetap ada. Tidak mengubah controller, route, izin, database, dependensi atau proses presensi.
+- Verifikasi: 9 tes navigasi/role/render empat halaman/konvensi tautan lulus (70 assertions), tes konvensi breadcrumb lulus (193 assertions). Setup render tes diperbaiki untuk menyediakan error bag, ID mesin dan route bound sebelum hasil akhir lulus. Pint, build Vite dan diff whitespace berhasil; build menghasilkan aset identik sehingga tidak ada perubahan public/build. Pemeriksaan visual HP/browser dan deployment perubahan menu ini belum dilakukan. Aturan navigasi dicatat melalui Boost RecordRule pada resources-views.md. ID sesi aktif tidak tersedia.
+
 ## Rilis gabungan untuk Hostinger (21 Desember 2026)
 
 - Pengguna meminta pemasangan ke Hostinger setelah meminta push perbaikan UI laporan. Disiapkan branch `release/uji-client-buku-tamu-rekap` dari Buku Tamu `5a0fd16`, menggabungkan rekap `a70e62a` agar kedua fitur tetap tersedia. Kedua branch fitur dan main tidak diubah. Konflik entrypoint JavaScript diselesaikan dengan mempertahankan inisialisasi tanda tangan, penerima Lainnya dan dialog rekap; aset Vite dibangun ulang. Riwayat handoff kedua branch dipertahankan di bawah.

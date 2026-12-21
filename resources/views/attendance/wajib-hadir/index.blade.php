@@ -8,8 +8,6 @@
     <x-layout.sidebar.sub-menu :items="[
         ['name' => 'Dashboard', 'href' => route('attendance.index')],
         ['name' => 'Aturan & Jam Kerja', 'href' => route('attendance.rules.index')],
-        ['name' => 'Mesin Fingerprint', 'href' => route('attendance.fingerprint.index')],
-        ['name' => 'Konfigurasi', 'href' => route('attendance.setting')],
         ['name' => 'Laporan Bulanan', 'href' => route('attendance.report')],
         ['name' => 'Payroll', 'href' => route('attendance.payroll.index')]
     ]" />

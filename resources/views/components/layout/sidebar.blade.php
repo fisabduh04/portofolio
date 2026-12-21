@@ -141,10 +141,10 @@
                     <!-- Menu Kepegawaian Baru -->
                     <li>
                         <button type="button"
-                            class="flex items-center w-full px-2 py-1.5 transition duration-75 rounded-base group {{ request()->routeIs('attendance.*') && !request()->routeIs('attendance.payroll.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}"
+                            class="flex items-center w-full px-2 py-1.5 transition duration-75 rounded-base group {{ request()->routeIs('attendance.*') && !request()->routeIs('attendance.payroll.*', 'attendance.fingerprint.*', 'attendance.setting') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}"
                             aria-controls="dropdown-kepegawaian" data-collapse-toggle="dropdown-kepegawaian"
-                            aria-expanded="{{ request()->routeIs('attendance.*') && !request()->routeIs('attendance.payroll.*') ? 'true' : 'false' }}">
-                            <svg class="w-5 h-5 transition duration-75 {{ request()->routeIs('attendance.*') && !request()->routeIs('attendance.payroll.*') ? 'text-fg-brand' : 'group-hover:text-fg-brand' }}"
+                            aria-expanded="{{ request()->routeIs('attendance.*') && !request()->routeIs('attendance.payroll.*', 'attendance.fingerprint.*', 'attendance.setting') ? 'true' : 'false' }}">
+                            <svg class="w-5 h-5 transition duration-75 {{ request()->routeIs('attendance.*') && !request()->routeIs('attendance.payroll.*', 'attendance.fingerprint.*', 'attendance.setting') ? 'text-fg-brand' : 'group-hover:text-fg-brand' }}"
                                 aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -154,14 +154,14 @@
                                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                             </svg>
                             <span class="flex-1 text-left ms-3 rtl:text-right whitespace-nowrap">Kepegawaian</span>
-                            <svg class="w-3 h-3 {{ request()->routeIs('attendance.*') && !request()->routeIs('attendance.payroll.*') ? 'text-fg-brand' : 'group-hover:text-fg-brand' }}"
+                            <svg class="w-3 h-3 {{ request()->routeIs('attendance.*') && !request()->routeIs('attendance.payroll.*', 'attendance.fingerprint.*', 'attendance.setting') ? 'text-fg-brand' : 'group-hover:text-fg-brand' }}"
                                 aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
                                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="m1 1 4 4 4-4" />
                             </svg>
                         </button>
                         <ul id="dropdown-kepegawaian"
-                            class="{{ request()->routeIs('attendance.*') && !request()->routeIs('attendance.payroll.*') ? '' : 'hidden' }} py-2 space-y-2">
+                            class="{{ request()->routeIs('attendance.*') && !request()->routeIs('attendance.payroll.*', 'attendance.fingerprint.*', 'attendance.setting') ? '' : 'hidden' }} py-2 space-y-2">
                             <li>
                                 <a href="{{ route('attendance.create') }}"
                                     class="flex items-center w-full px-2 py-1.5 transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand {{ request()->routeIs('attendance.create') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body' }}">Presensi
@@ -200,15 +200,6 @@
                             <li>
                                 <a href="{{ route('attendance.izin.index') }}"
                                     class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Izin/Cuti</a>
-                            </li>
-                            <li>
-                                <a href="{{ route('attendance.fingerprint.index') }}"
-                                    class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Mesin
-                                    Fingerprint</a>
-                            </li>
-                            <li>
-                                <a href="{{ route('attendance.setting') }}"
-                                    class="flex items-center w-full px-2 py-1.5 text-body transition duration-75 rounded-base pl-11 group hover:bg-neutral-tertiary hover:text-fg-brand">Konfigurasi</a>
                             </li>
                         </ul>
                     </li>
@@ -343,8 +334,8 @@
                     </li>
                 @endcan
             @endcan
-            @if(auth()->user()->can('manage-sekolah') || auth()->user()->can('manage-data-master') || auth()->user()->can('manage-google-drive-settings'))
-                @php($settingsMenuActive = request()->routeIs('sekolah.*', 'operator.users.*', 'settings.google-drive.*', 'google-drive.*'))
+            @if(auth()->user()->can('manage-sekolah') || auth()->user()->can('manage-data-master') || auth()->user()->can('manage-google-drive-settings') || auth()->user()->can('view-kepegawaian'))
+                @php($settingsMenuActive = request()->routeIs('sekolah.*', 'operator.users.*', 'settings.google-drive.*', 'google-drive.*', 'attendance.fingerprint.*', 'attendance.setting'))
                 <li>
                     <button type="button" aria-controls="dropdown-pengaturan" data-collapse-toggle="dropdown-pengaturan" aria-expanded="{{ $settingsMenuActive ? 'true' : 'false' }}"
                         class="flex min-h-11 w-full items-center rounded-base px-2 py-1.5 group {{ $settingsMenuActive ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">
@@ -361,6 +352,10 @@
                         @endcan
                         @can('manage-google-drive-settings')
                             <li><a href="{{ route('settings.google-drive.edit') }}" class="flex min-h-11 items-center rounded-base px-2 py-1.5 pl-11 {{ request()->routeIs('settings.google-drive.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">Google Drive</a></li>
+                        @endcan
+                        @can('view-kepegawaian')
+                            <li><a href="{{ route('attendance.fingerprint.index') }}" class="flex min-h-11 items-center rounded-base px-2 py-1.5 pl-11 {{ request()->routeIs('attendance.fingerprint.*') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">Mesin Finger</a></li>
+                            <li><a href="{{ route('attendance.setting') }}" class="flex min-h-11 items-center rounded-base px-2 py-1.5 pl-11 {{ request()->routeIs('attendance.setting') ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">Konfigurasi</a></li>
                         @endcan
                     </ul>
                 </li>

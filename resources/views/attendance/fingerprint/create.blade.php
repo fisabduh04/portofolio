@@ -1,7 +1,7 @@
 <x-layout.layout>
     <x-breadcrumb :breadcrumbs="[
         ['name' => 'Home', 'href' => route('dashboard.index')],
-        ['name' => 'Absensi', 'href' => route('attendance.index')],
+        ['name' => 'Pengaturan', 'href' => '#'],
         ['name' => 'Mesin Fingerprint', 'href' => route('attendance.fingerprint.index')],
         ['name' => 'Tambah Mesin', 'href' => '']
     ]" />

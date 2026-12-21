@@ -9,8 +9,6 @@
         ['name' => 'Dashboard', 'href' => route('attendance.index')],
         ['name' => 'Rekap Per Pegawai', 'href' => route('attendance.rekap-pegawai'), 'active' => true],
         ['name' => 'Aturan & Jam Kerja', 'href' => route('attendance.rules.index')],
-        ['name' => 'Mesin Fingerprint', 'href' => route('attendance.fingerprint.index')],
-        ['name' => 'Konfigurasi', 'href' => route('attendance.setting')],
         ['name' => 'Laporan Bulanan', 'href' => route('attendance.report')],
     ]" />
 

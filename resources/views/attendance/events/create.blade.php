@@ -11,9 +11,7 @@
         ['name' => 'Laporan Bulanan', 'href' => route('attendance.report')],
         ['name' => 'Laporan Individu', 'href' => route('attendance.report.employee')],
         ['name' => 'Aturan & Jam Kerja', 'href' => route('attendance.rules.index')],
-        ['name' => 'Mesin Fingerprint', 'href' => route('attendance.fingerprint.index')],
         ['name' => 'Events', 'href' => route('attendance.events.index'), 'active' => true],
-        ['name' => 'Konfigurasi', 'href' => route('attendance.setting')],
         ['name' => 'Payroll', 'href' => route('attendance.payroll.index')]
     ]" />
 
