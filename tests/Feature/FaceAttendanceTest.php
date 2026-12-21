@@ -143,6 +143,8 @@ it('preserves an existing manual status instead of replacing it with a face scan
 
 it('refreshes report regions with attendance recorded by another signed in device', function () {
     [$actor, $schedule, $student, $payload] = faceAttendanceFixture();
+    $sessionTitle = "O'Reilly <script>alert(1)</script>";
+    $schedule->mapel->update(['mapel' => $sessionTitle]);
     $viewer = User::factory()->create(['role' => 'admin', 'is_active' => true]);
     $filters = ['kelas_id' => $schedule->kelas_id, 'date' => '2026-10-01', 'month' => '10', 'year' => '2026',
         'from' => '2026-10-01', 'to' => '2026-10-01', 'start_date' => '2026-10-01', 'end_date' => '2026-10-01', 'type_guru' => 'mapel'];
@@ -155,6 +157,33 @@ it('refreshes report regions with attendance recorded by another signed in devic
         $this->get(route($route, $filters), ['X-Requested-With' => 'XMLHttpRequest'])
             ->assertOk()->assertSee('data-live-recap-content', false)->assertSee('data-enabled="1"', false)
             ->assertViewHas($route === 'absensi.rekap' ? 'stats' : 'summaryStats', fn ($stats) => $stats['Hadir'] === 1);
+    }
+    foreach (['sederhana', 'detail'] as $mode) {
+        $response = $this->get(route('absensi.rekap-harian', [...$filters, 'view_mode' => $mode]))->assertOk()
+            ->assertSee('data-daily-recap-mobile', false)->assertSee('data-recap-session', false)
+            ->assertDontSee($sessionTitle, false)->assertDontSee('onclick="showSessionDetail', false);
+        $document = new DOMDocument;
+        @$document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
+        $xpath = new DOMXPath($document);
+        expect($xpath->query('//dialog[@id="daily-recap-session-dialog"]'))->toHaveCount(1);
+        expect($xpath->query('//*[@data-live-recap-content]//dialog'))->toHaveCount(0);
+        expect(json_decode($xpath->query('//*[@data-recap-session]')->item(0)->getAttribute('data-recap-session'), true)[0])->toBe($sessionTitle);
+    }
+    $rangeModes = [
+        'absensi.rekap-bulanan' => ['bulanan', ['sederhana', 'detail_harian', 'detail']],
+        'absensi.rekap-tahunan' => ['tahunan', ['sederhana', 'detail_harian', 'detail']],
+        'absensi.rekap-periode' => ['periode', ['ringkasan', 'ringkasan_harian', 'detail', 'detail_harian', 'detail_harian_sesi']],
+    ];
+    foreach ($rangeModes as $route => [$kind, $modes]) {
+        foreach ($modes as $mode) {
+            $response = $this->get(route($route, [...$filters, 'view_mode' => $mode]))->assertOk()
+                ->assertSee('data-range-recap-mobile="'.$kind.'"', false)
+                ->assertViewHas('summaryStats', fn ($stats) => $stats['Hadir'] === 1);
+            $document = new DOMDocument;
+            @$document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
+            $xpath = new DOMXPath($document);
+            expect($xpath->query('//*[@data-live-recap-content]//*[@data-range-recap-mobile]'))->toHaveCount(1);
+        }
     }
     $this->get(route('absensi.rekap', [...$filters, 'view' => 'detail']), ['X-Requested-With' => 'XMLHttpRequest'])
         ->assertOk()->assertSee('data-live-recap-content', false)->assertSee('Latihan kelas');

@@ -1,0 +1,12 @@
+---
+paths:
+  - 'resources/views/absensi/rekap*.blade.php'
+---
+
+# Views Absensi
+
+## UI rekap harian memakai data yang sudah dihitung Laravel
+Perapian rekap harian hanya pada presentasi: kartu siswa di layar kecil, tabel desktop, filter form dan dialog sesi. Gunakan daily_status, stats, details dan keterangan yang disiapkan Laravel tanpa menghitung ulang verdict atau mengubah query, izin maupun ekspor. Dialog sesi berada di luar data-live-recap-content; tombol data-recap-session memakai event delegation agar tetap bekerja setelah polling. Tetap tampilkan jumlah sesi dan keterangan presensi yang relevan di mode sederhana maupun detail.
+
+## UI rekap harian memakai data yang sudah dihitung Laravel
+Perapian UI berlaku pada rekap harian, bulanan, tahunan dan periode: kartu siswa untuk layar kecil, tabel desktop, filter form dan rincian yang dapat diperluas. Gunakan daily_status, stats, total, daily_total, statuses, months, daily_logs dan details dari Laravel; jangan mengubah verdict, query, izin atau ekspor untuk perubahan tampilan. Penjumlahan Hadir/Telat pada tampilan mengikuti formula tabel lama per mode. Dialog sesi harian berada di luar data-live-recap-content dengan event delegation. Pertahankan polling dan rincian alasan status.

@@ -1,5 +1,6 @@
 <x-layout.layout>
-    <div class="space-y-6">
+    <div class="min-w-0 [&_nav_ol]:max-w-full [&_nav_ol]:flex-wrap [&_nav_ol]:gap-y-2">
+    <div class="min-w-0 space-y-4 sm:space-y-6">
         {{-- Header --}}
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -23,12 +24,12 @@
                     Filter & Pencarian
                 </h3>
             </div>
-            <form action="{{ route('absensi.rekap-bulanan') }}" method="GET" class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-6 gap-4 items-end">
+            <form action="{{ route('absensi.rekap-bulanan') }}" method="GET" class="grid min-w-0 grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-end">
                 {{-- Kelas --}}
-                <div class="lg:col-span-2">
+                <div class="min-w-0">
                     <label for="kelas_id" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Kelas</label>
                     <select id="kelas_id" name="kelas_id" required
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                         <option value="">-- Pilih Kelas --</option>
                         @foreach($listKelas as $lk)
                             <option value="{{ $lk->id }}" @selected($kelasId == $lk->id)>{{ $lk->kelas }}</option>
@@ -37,10 +38,10 @@
                 </div>
 
                 {{-- Bulan --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="month" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Bulan</label>
                     <select id="month" name="month"
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                         @foreach($months as $k => $v)
                             <option value="{{ $k }}" @selected($month == $k)>{{ $v }}</option>
                         @endforeach
@@ -48,40 +49,45 @@
                 </div>
 
                 {{-- Tahun --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="year" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Tahun</label>
                     <select id="year" name="year"
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                         @foreach($years as $y)
                             <option value="{{ $y }}" @selected($year == $y)>{{ $y }}</option>
                         @endforeach
                     </select>
                 </div>
 
+                <details class="min-w-0 rounded-lg border border-gray-200 p-3 dark:border-gray-700 md:col-span-2 xl:col-span-3" @if(request()->filled('view_mode') || $typeGuru === 'piket') open @endif>
+                    <summary class="min-h-11 cursor-pointer py-3 text-sm font-medium text-gray-700 dark:text-gray-200">Jenis laporan dan mode tampilan / {{ $typeGuru === 'piket' ? 'Guru Piket' : 'Mata Pelajaran' }}</summary>
+                    <div class="mt-3 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
                 {{-- Type Guru --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="type_guru" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Jenis Laporan</label>
                     <select id="type_guru" name="type_guru"
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                         <option value="mapel" @selected(($typeGuru ?? 'mapel') == 'mapel')>Guru Mata Pelajaran</option>
                         <option value="piket" @selected(($typeGuru ?? 'mapel') == 'piket')>Guru Piket</option>
                     </select>
                 </div>
 
                 {{-- Mode Tampilan --}}
-                <div class="lg:col-span-1">
+                <div class="min-w-0">
                     <label for="view_mode" class="block mb-2 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Mode Tampilan</label>
                     <select id="view_mode" name="view_mode"
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        class="bg-gray-50 border border-gray-300 min-h-12 min-w-0 max-w-full text-gray-900 text-base rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
                         <option value="sederhana" @selected($viewMode == 'sederhana')>Sederhana (Matrix)</option>
                         <option value="detail" @selected($viewMode == 'detail')>Detail (Rincian Absensi)</option>
                         <option value="detail_harian" @selected($viewMode == 'detail_harian')>Detail Harian (Sesi)</option>
                     </select>
                 </div>
 
+                    </div>
+                </details>
                 {{-- Buttons Group --}}
-                <div class="lg:col-span-1 flex gap-2">
-                     <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5 w-full dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-shadow">
+                <div class="flex min-w-0 gap-2 sm:justify-end md:col-span-2 xl:col-span-3">
+                     <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg min-h-12 text-sm px-4 py-2.5 flex-1 sm:flex-none sm:min-w-40 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-shadow">
                         <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
                         </svg>
@@ -89,7 +95,7 @@
                     </button>
                     
                     @if($selectedKelas)
-                    <button id="dropdownExportButton" data-dropdown-toggle="dropdownExport" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm" type="button" title="Export Menu">
+                    <button id="dropdownExportButton" data-dropdown-toggle="dropdownExport" class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg min-h-12 min-w-12 text-sm px-3 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800 flex items-center justify-center shadow-sm" type="button" title="Ekspor laporan" aria-label="Buka menu ekspor laporan">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     </button>
                     
@@ -122,79 +128,81 @@
         <x-attendance-live-recap :enabled="(bool) $selectedKelas">
         @if($selectedKelas)
             {{-- Stats Cards --}}
-             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-4">
+             <div class="grid min-w-0 grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-7 sm:gap-3">
                  {{-- Total --}}
-                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-gray-600 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-gray-300">
+                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-gray-600 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-gray-300">
                         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path></svg>
                     </div>
-                     <div class="ml-3">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">Total Siswa</p>
+                     <div class="min-w-0">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">Total Siswa</p>
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Total'] }}</h3>
                     </div>
                 </div>
                  {{-- Hadir --}}
-                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-blue-600 bg-blue-100 rounded-lg dark:bg-blue-900/30 dark:text-blue-300">
+                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-blue-600 bg-blue-100 rounded-lg dark:bg-blue-900/30 dark:text-blue-300">
                         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
                     </div>
-                     <div class="ml-3">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">Hadir</p>
+                     <div class="min-w-0">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">Hadir</p>
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Hadir'] }}</h3>
                     </div>
                 </div>
                  {{-- Sakit --}}
-                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-orange-600 bg-orange-100 rounded-lg dark:bg-orange-900/30 dark:text-orange-300">
+                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-orange-600 bg-orange-100 rounded-lg dark:bg-orange-900/30 dark:text-orange-300">
                          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
-                     <div class="ml-3">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">Sakit</p>
+                     <div class="min-w-0">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">Sakit</p>
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Sakit'] }}</h3>
                     </div>
                 </div>
                  {{-- Izin --}}
-                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-yellow-600 bg-yellow-100 rounded-lg dark:bg-yellow-900/30 dark:text-yellow-300">
+                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-yellow-600 bg-yellow-100 rounded-lg dark:bg-yellow-900/30 dark:text-yellow-300">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
                     </div>
-                     <div class="ml-3">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">Izin</p>
+                     <div class="min-w-0">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">Izin</p>
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Izin'] }}</h3>
                     </div>
                 </div>
                  {{-- Alpha --}}
-                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-red-600 bg-red-100 rounded-lg dark:bg-red-900/30 dark:text-red-300">
+                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-red-600 bg-red-100 rounded-lg dark:bg-red-900/30 dark:text-red-300">
                          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
-                     <div class="ml-3">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">Alpha</p>
+                     <div class="min-w-0">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">Alpha</p>
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Alpha'] }}</h3>
                     </div>
                 </div>
                  {{-- Pulang --}}
-                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-purple-600 bg-purple-100 rounded-lg dark:bg-purple-900/30 dark:text-purple-300">
+                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-purple-600 bg-purple-100 rounded-lg dark:bg-purple-900/30 dark:text-purple-300">
                          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     </div>
-                     <div class="ml-3">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">Pulang</p>
+                     <div class="min-w-0">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">Pulang</p>
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Pulang'] ?? 0 }}</h3>
                     </div>
                 </div>
                  {{-- Telat --}}
-                <div class="flex items-center p-4 bg-white rounded-lg border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                    <div class="inline-flex flex-shrink-0 justify-center items-center w-12 h-12 text-indigo-600 bg-indigo-100 rounded-lg dark:bg-indigo-900/30 dark:text-indigo-300">
+                <div class="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-white p-3 sm:p-4 border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <div class="hidden shrink-0 justify-center items-center w-9 h-9 sm:inline-flex text-indigo-600 bg-indigo-100 rounded-lg dark:bg-indigo-900/30 dark:text-indigo-300">
                          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
-                     <div class="ml-3">
-                        <p class="mb-0.5 text-sm font-medium text-gray-500 truncate dark:text-gray-400">Telat</p>
+                     <div class="min-w-0">
+                        <p class="mb-0.5 text-sm font-medium text-gray-500 break-words dark:text-gray-400">Telat</p>
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $summaryStats['Telat'] ?? 0 }}</h3>
                     </div>
                 </div>
             </div>
 
+            @include('absensi._rekap-range-mobile', ['rangeKind' => 'bulanan'])
+            <div class="hidden min-w-0 xl:block">
             @if($viewMode == 'sederhana')
                 {{-- Legend (Simple Mode) --}}
                 <div class="flex flex-wrap items-center justify-end gap-4 mb-2 text-xs text-gray-600 dark:text-gray-400">
@@ -208,8 +216,8 @@
 
                 {{-- Table (Simple Mode - Dot Matrix) --}}
                 <div class="relative overflow-hidden bg-white shadow-sm dark:bg-gray-800 sm:rounded-lg border border-gray-200 dark:border-gray-700">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400 border-collapse">
+                    <div class="w-full min-w-0 overflow-x-auto">
+                        <table class="min-w-[900px] w-full text-sm text-center text-gray-500 dark:text-gray-400 border-collapse">
                             <thead class="text-xs text-center text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-400 sticky top-0 z-20 shadow-sm">
                                 <tr>
                                     <th scope="col" class="px-3 py-3 text-left sticky left-0 bg-gray-100 dark:bg-gray-700 z-30 w-48 border-r border-gray-200 dark:border-gray-600 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
@@ -316,8 +324,8 @@
                     <p class="border-b border-gray-200 px-4 py-3 text-xs leading-5 text-gray-600 dark:border-gray-700 dark:text-gray-300">
                         Angka pada badge menunjukkan jumlah sesi. H: Hadir, S: Sakit, I: Izin, A: Alpha, P: Pulang, T: Telat. L: Libur.
                     </p>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-center text-gray-500 dark:text-gray-400 border-collapse">
+                    <div class="w-full min-w-0 overflow-x-auto">
+                        <table class="min-w-[900px] w-full text-sm text-center text-gray-500 dark:text-gray-400 border-collapse">
                             <thead class="text-xs text-center text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-400 sticky top-0 z-20 shadow-sm">
                                 <tr>
                                     <th scope="col" class="px-3 py-3 text-left sticky left-0 bg-gray-100 dark:bg-gray-700 z-30 w-48 border-r border-gray-200 dark:border-gray-600 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
@@ -405,8 +413,8 @@
                             <p class="text-xs text-gray-500">Menampilkan detail tanggal dan alasan ketidakhadiran.</p>
                         </div>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                    <div class="w-full min-w-0 overflow-x-auto">
+                        <table class="min-w-[900px] w-full text-sm text-left text-gray-500 dark:text-gray-400">
                              <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-400 text-center">
                                 <tr>
                                     <th scope="col" class="px-6 py-4 text-left font-semibold tracking-wider">Siswa</th>
@@ -475,7 +483,9 @@
                     </div>
                 </div>
             @endif
+            </div>
         @endif
     </x-attendance-live-recap>
+    </div>
     </div>
 </x-layout.layout>

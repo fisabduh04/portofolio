@@ -1,0 +1,7 @@
+<dialog id="daily-recap-session-dialog" role="dialog" aria-modal="true" aria-labelledby="daily-session-title" data-storage-url="{{ asset('storage') }}" class="fixed inset-0 m-auto hidden max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-xl backdrop:bg-black/50 dark:border-gray-700 dark:bg-gray-800 dark:text-white sm:p-6">
+    <header class="flex items-start justify-between gap-3"><h2 id="daily-session-title" class="min-w-0 break-words text-lg font-semibold">Detail sesi presensi</h2><button type="button" data-daily-session-close aria-label="Tutup detail sesi" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-xl dark:border-gray-600">&times;</button></header>
+    <dl class="mt-4 space-y-3 text-sm">
+        @foreach(['mapel' => 'Mata pelajaran / sesi', 'guru' => 'Guru', 'jam' => 'Jam ke', 'status' => 'Status', 'catatan' => 'Keterangan'] as $field => $label)<div><dt class="text-xs text-gray-500 dark:text-gray-400">{{ $label }}</dt><dd data-session-field="{{ $field }}" class="mt-1 break-words whitespace-pre-line leading-6"></dd></div>@endforeach
+    </dl>
+    <section class="mt-5 border-t border-gray-200 pt-4 dark:border-gray-700"><h3 class="text-sm font-semibold">Dokumentasi</h3><p data-daily-session-empty class="mt-2 text-sm text-gray-500 dark:text-gray-400">Tidak ada foto dokumentasi.</p><div data-daily-session-photos class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2"></div></section>
+</dialog>
