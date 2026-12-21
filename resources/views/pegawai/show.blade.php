@@ -25,7 +25,7 @@
                     <div class="flex-1 pt-6 md:pt-2">
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div>
-                                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ $pegawai->name }}</h1>
+                                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{{ $pegawai->name }}</h2>
                                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-2">
                                     <span>{{ $pegawai->nuptk }}</span>
                                     <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
@@ -55,7 +55,7 @@
                     </div>
                 </div>
             </div>
-            
+
             {{-- Tabs --}}
             <div class="border-t border-gray-200 dark:border-gray-700">
                 <ul class="flex flex-wrap -mb-px text-sm font-medium text-center" id="default-tab" data-tabs-toggle="#default-tab-content" role="tablist">
@@ -164,7 +164,7 @@
                                 </li>
                             </ul>
                         </div>
-                         
+
                         <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm">
                             <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-4">Administrasi</h3>
                             <ul class="space-y-4">

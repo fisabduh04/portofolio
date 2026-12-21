@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[
+    <x-breadcrumb title="Rekap Absensi Per Pegawai" :breadcrumbs="[
         ['name' => 'Home', 'href' => route('dashboard.index')],
         ['name' => 'Absensi', 'href' => route('attendance.index')],
         ['name' => 'Rekap Pegawai', 'href' => '']
@@ -16,7 +16,6 @@
 
     <div class="mt-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
         <div class="p-6">
-            <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Rekap Absensi Per Pegawai</h2>
 
             {{-- Filter Form --}}
             <form action="{{ route('attendance.rekap-pegawai') }}" method="GET" class="flex flex-col md:flex-row gap-4 mb-6">

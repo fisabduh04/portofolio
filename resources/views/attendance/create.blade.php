@@ -34,7 +34,7 @@
             <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                     <div>
-                        <h1 class="text-xl font-bold text-gray-900 dark:text-white">Daftar Kehadiran Guru</h1>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Daftar Kehadiran Guru</h2>
                         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ \Carbon\Carbon::parse($date)->locale('id')->translatedFormat('l, d F Y') }} &middot; {{ $pegawais->count() }} guru wajib hadir</p>
                         <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Sesuai centang manual, jadwal mengajar, dan piket pada tahun ajaran aktif di <a href="{{ route('attendance.wajib-hadir.index') }}" class="text-blue-700 hover:underline dark:text-blue-400">Jadwal Wajib Hadir</a>.</p>
                     </div>

@@ -4,12 +4,12 @@
         $queryFilters = array_intersect_key($filters, array_flip(['search', 'owner_type', 'kategori']));
         $hasFilters = filled($filters['search'] ?? null) || filled($filters['owner_type'] ?? null) || filled($filters['kategori'] ?? null);
     @endphp
-    <x-breadcrumb :hideTitle="true" :breadcrumbs="[['name' => 'Home', 'href' => route('dashboard.index')], ['name' => 'Arsip Dokumen', 'href' => route('dokumen.index')]]" />
+    <x-breadcrumb :breadcrumbs="[['name' => 'Home', 'href' => route('dashboard.index')], ['name' => 'Arsip Dokumen', 'href' => route('dokumen.index')]]" />
 
     <div class="space-y-5 text-heading">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-xl font-semibold sm:text-2xl">Arsip Dokumen</h1>
+
                 <p class="mt-1 text-sm text-body">Kelola dan temukan dokumen siswa serta pegawai.</p>
             </div>
             @can('create', \App\Models\Dokumen::class)

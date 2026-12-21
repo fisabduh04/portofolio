@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[
+    <x-breadcrumb :title="'Absensi Harian: ' . ucfirst($type)" :breadcrumbs="[
         ['name' => 'Home', 'href' => route('dashboard.index')],
         ['name' => 'Presensi', 'href' => '#'],
         ['name' => 'Harian', 'href' => route('absensi.harian.index', ['date' => $date])],
@@ -38,7 +38,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Absensi Harian: {{ ucfirst($type) }}</h2>
+
                         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500 dark:text-gray-400 mt-1">
                             <span class="flex items-center gap-1">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
@@ -201,7 +201,7 @@
                         <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 012 2H5a2 2 0 01-2-2V9z"></path><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                         Dokumentasi Absensi
                     </h3>
-                    
+
                     @if(isset($existingLogbook) && $existingLogbook->foto)
                     <div class="mb-4">
                         <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Foto Tersimpan:</p>
@@ -282,7 +282,7 @@
             reader.onload = function(e) {
                 const div = document.createElement('div');
                 div.className = 'relative aspect-square rounded-lg overflow-hidden border border-gray-200 shadow-sm group';
-                
+
                 div.innerHTML = `
                     <img src="${e.target.result}" class="w-full h-full object-cover cursor-pointer" onclick="openGlobalLightbox('${e.target.result}')">
                     <button type="button" onclick="removeSelectedFile(${index})" class="absolute top-1.5 right-1.5 bg-red-600/80 hover:bg-red-700 text-white rounded-full p-1 shadow transition-colors z-10 cursor-pointer">
@@ -309,7 +309,7 @@
     function updateFileInput() {
         const fileInput = document.getElementById('dropzone-file');
         if (!fileInput) return;
-        
+
         const dt = new DataTransfer();
         selectedFiles.forEach(file => dt.items.add(file));
         fileInput.files = dt.files;
@@ -377,7 +377,7 @@
             if (element) {
                 element.remove();
             }
-            
+
             const container = document.getElementById('deleted-photos-container');
             if (container) {
                 const input = document.createElement('input');

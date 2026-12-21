@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[
+    <x-breadcrumb :title="'Atur Jadwal Wajib Pegawai'" :breadcrumbs="[
         ['name' => 'Home', 'href' => route('dashboard.index')],
         ['name' => 'Absensi', 'href' => route('attendance.index')],
         ['name' => 'Jadwal Wajib', 'href' => '']
@@ -12,7 +12,7 @@
 
     <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-base shadow-sm">
         <div class="p-4 sm:p-6">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Atur Jadwal Wajib Pegawai</h2>
+
             <p class="text-sm text-gray-500 mb-6">
                 Tentukan hari-hari wajib hadir untuk setiap pegawai. 
                 <br>

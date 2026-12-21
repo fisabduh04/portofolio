@@ -1,7 +1,7 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[['name' => 'Home', 'href' => route('dashboard.index')], ['name' => 'Arsip Dokumen', 'href' => route('dokumen.index')], ['name' => $dokumen ? 'Ubah informasi' : 'Unggah dokumen', 'href' => '#']]" />
+    <x-breadcrumb :title="$dokumen ? 'Ubah informasi dokumen' : 'Unggah dokumen privat'" :breadcrumbs="[['name' => 'Home', 'href' => route('dashboard.index')], ['name' => 'Arsip Dokumen', 'href' => route('dokumen.index')], ['name' => $dokumen ? 'Ubah informasi' : 'Unggah dokumen', 'href' => '#']]" />
     <section class="mx-auto max-w-3xl rounded-lg border border-gray-200 bg-white p-5 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white sm:p-6">
-        <h1 class="text-xl font-bold">{{ $dokumen ? 'Ubah informasi dokumen' : 'Unggah dokumen privat' }}</h1>
+
         <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">{{ $dokumen ? 'Pemilik dan isi berkas tetap. Untuk berkas pengganti, unggah sebagai dokumen baru agar arsip lama tetap tersedia.' : 'Pilih pemilik yang benar. Satu dokumen hanya boleh dimiliki satu siswa atau satu pegawai.' }}</p>
         @if($errors->any())<div role="alert" class="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
         <form method="POST" action="{{ $dokumen ? route('dokumen.update', $dokumen) : route('dokumen.store') }}" enctype="multipart/form-data" class="mt-6 space-y-5" @if(!$dokumen) data-document-upload data-owner-url="{{ route('dokumen.owners') }}" @endif>

@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[
+    <x-breadcrumb title="Alokasi Aturan Per Tahun" :breadcrumbs="[
         ['name' => 'Home', 'href' => route('dashboard.index')],
         ['name' => 'Absensi', 'href' => route('attendance.index')],
         ['name' => 'Alokasi Aturan', 'href' => '']
@@ -29,7 +29,6 @@
         <div class="p-4 sm:p-6">
             <div class="flex justify-between items-center mb-6">
                 <div>
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Alokasi Aturan Per Tahun</h2>
                     <p class="text-sm text-gray-500 mt-1">
                         Aturan yang dipilih di sini akan berlaku <strong>Khusus untuk Tahun Ajaran {{ $selectedYear->tahun ?? '' }} {{ $selectedYear->semester ?? '' }}</strong>.
                     </p>

@@ -1,7 +1,7 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[['name' => 'Data Siswa', 'href' => route('siswa.index')], ['name' => 'Kartu Siswa', 'href' => '#']]" />
+    <x-breadcrumb :title="'Generate & Cetak Kartu Siswa'" :breadcrumbs="[['name' => 'Data Siswa', 'href' => route('siswa.index')], ['name' => 'Kartu Siswa', 'href' => '#']]" />
     <div class="my-5 space-y-4">
-        <h1 class="text-xl font-bold text-gray-900 dark:text-white">Generate & Cetak Kartu Siswa</h1>
+
         <p class="text-sm text-gray-600 dark:text-gray-300">Pilih kelas dan periode. Kartu berisi foto profil dan QR bertanda tangan; mencetak ulang tidak mengganti kode. Maksimal 200 kartu per batch.</p>
         @if($errors->any())<div role="alert" class="rounded-lg bg-red-50 p-4 text-red-700">{{ $errors->first() }}</div>@endif
         <form method="GET" class="flex flex-wrap items-end gap-3">

@@ -18,7 +18,7 @@
         <div class="p-4 sm:p-6">
             <div class="flex justify-between items-center mb-4">
                 <div>
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Jadwal Wajib Hadir</h2>
+
                     <p class="text-sm text-gray-500 dark:text-gray-400">{{ $activeYear->tahun }} · {{ $activeYear->semester }}</p>
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
                         Hari yang <span class="font-medium text-blue-600">terkunci</span> otomatis dari jadwal mengajar/piket.

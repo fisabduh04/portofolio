@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[
+    <x-breadcrumb :title="'Rekapitulasi Jam Mengajar'" :breadcrumbs="[
         ['name' => 'Home', 'href' => ''],
         ['name' => 'Akademik', 'href' => ''],
         ['name' => 'Jadwal', 'href' => route('jadwal.index')],
@@ -12,7 +12,7 @@
             {{-- Header Section --}}
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
                 <div>
-                    <h1 class="text-xl font-bold text-gray-900 dark:text-white">Rekapitulasi Jam Mengajar</h1>
+
                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                         Total jam mengajar efektif berdasarkan jadwal aktif.
                     </p>

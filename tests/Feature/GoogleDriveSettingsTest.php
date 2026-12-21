@@ -69,6 +69,15 @@ it('shows environment settings without displaying secrets or claiming an uncheck
         ->assertSee('school@example.com')->assertSee('test-client')
         ->assertSee('https://school.test/integrations/google-drive/callback', false)
         ->assertDontSee('private-test-secret')->assertDontSee('private-test-access')->assertDontSee('private-test-refresh');
+
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
+    $xpath = new DOMXPath($document);
+
+    expect($xpath->query('//h1'))->toHaveCount(1);
+    expect(trim($xpath->query('//h1')->item(0)->textContent))->toBe('Google Drive');
+    expect($xpath->query('//details[summary[normalize-space(.)="Panduan pemasangan"] and not(@open)]'))->toHaveCount(1);
+    $response->assertSeeInOrder(['<span>Periksa koneksi</span>', '<span>Hubungkan ulang</span>'], false);
     Http::assertNothingSent();
 });
 

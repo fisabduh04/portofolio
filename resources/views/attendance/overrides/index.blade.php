@@ -13,7 +13,7 @@
         <div class="p-4 sm:p-6">
             <div class="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                     <h2 class="text-lg font-medium text-gray-900 dark:text-white">Jadwal Khusus (Manual Exception)</h2>
+
                      <p class="text-sm text-gray-500">Atur jadwal khusus untuk pegawai tertentu pada tanggal tertentu.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">

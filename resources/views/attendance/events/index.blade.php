@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[
+    <x-breadcrumb :title="'Event Khusus'" :breadcrumbs="[
         ['name' => 'Home', 'href' => route('dashboard.index')],
         ['name' => 'Absensi', 'href' => route('attendance.index')],
         ['name' => 'Events', 'href' => '']
@@ -20,7 +20,7 @@
         <div class="p-4 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
                 <div>
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Event Khusus</h2>
+
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Kelola kegiatan di luar jadwal rutin dan hitung otomatis absensi peserta.</p>
                 </div>
                 <a href="{{ route('attendance.events.create') }}" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-base hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 shadow-sm whitespace-nowrap">

@@ -1,5 +1,17 @@
 # Konteks bersama proyek
 
+## Poster QR Buku Tamu dengan identitas sekolah (21 Desember 2026)
+
+- Atas permintaan pengguna, halaman standalone `buku-tamu/qr.blade.php` dirapikan menjadi poster responsif: logo dari accessor `Sekolah::logo_url` (mendukung path storage/URL dan fallback bawaan), nama serta alamat dari Identitas Sekolah, QR di bidang putih terpisah, langkah singkat dan bantuan petugas. Tombol unduh QR/cetak tetap ada dan disembunyikan saat cetak; margin/ukuran poster dipadatkan untuk cetak. Tidak mengubah tujuan QR, endpoint, otorisasi, database atau dependensi. Poster tetap memakai layout khusus sesuai aturan breadcrumb.
+- Verifikasi: 3 skenario logo unggahan/URL/default lulus (33 assertions), Drive tidak dihubungi, Pint dan Vite build berhasil, diff whitespace bersih. Kompilasi Blade berhasil. Pratinjau browser/HP/cetak fisik dan pindai QR belum diuji. Perubahan masih lokal bersama audit judul sebelumnya, belum commit/push/deploy. ID sesi aktif tidak tersedia.
+
+## Audit judul halaman dan perapian pengaturan Drive (21 Desember 2026)
+
+- Pengguna meminta judul Google Drive tunggal dan UI lebih rapi, lalu memperluas pemeriksaan ke seluruh halaman serta mewajibkan komponen breadcrumb. Audit statis mencakup 64 halaman `x-layout.layout`; hanya halaman bermasalah diubah. Judul halaman memakai breadcrumb/title, judul berulang dihapus, nama orang dan judul bagian tetap sebagai h2. Halaman publik/login/error/cetak/poster memakai layout khusus. Aturan dicatat melalui Boost RecordRule di `.ai/rules/resources-views.md`.
+- Halaman Google Drive dirapikan: lebar/alignment bersama breadcrumb, ringkasan status dengan indikator dan teks, tombol responsif dengan pemeriksaan mendahului hubungkan ulang, panduan pemasangan dilipat. Tidak mengubah layanan, kredensial, izin, dependensi atau database.
+- Verifikasi: GoogleDriveSettings 25 tes lulus (157 assertions); setelah perbaikan assertion, tes tampilan terkait lulus ulang (16 assertions). Tes konvensi 64 halaman lulus (193 assertions), regresi tampilan detail/cetak Buku Tamu lulus (15 assertions), Pint dan Vite build berhasil. Kompilasi seluruh Blade berhasil. Belum verifikasi visual browser/HP dan belum commit/push/deploy perubahan UI. ID sesi aktif tidak tersedia.
+- Deployment sebelumnya dikonfirmasi melalui output SSH pengguna: Hostinger pada `feature/pengaturan-google-drive` commit `fff87e1`; web root domain adalah symlink ke `portofolio/public`. Folder `portofolio/public_html/` untracked berbeda dari web root domain; jangan dihapus. Screenshot pengguna mengonfirmasi halaman pengaturan baru tampil, belum membuktikan cek koneksi atau unggah/unduh berfungsi.
+
 ## Konfirmasi OAuth produksi dan akses hosting (20 Desember 2026)
 
 - Pengguna mengonfirmasi Publishing status Google Cloud sudah In production. Screenshot hosting menunjukkan Hubungkan ulang berhasil dan pratinjau PDF lama tampil. Ini verifikasi melalui tindakan/screenshot pengguna, bukan akses langsung agen; unggah dan unduh setelah perubahan status belum dikonfirmasi terpisah. Tidak mencatat isi dokumen atau identitas pribadi dari screenshot.

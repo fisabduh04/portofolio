@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[
+    <x-breadcrumb :title="'Scan Kartu Siswa'" :breadcrumbs="[
         ['name' => 'Home', 'href' => route('dashboard.index')],
         ['name' => 'Guru Piket', 'href' => route('absensi.piket')],
         ['name' => 'Scan Barcode', 'href' => '#'],
@@ -10,7 +10,7 @@
         data-type="{{ $type }}" data-date="{{ $date }}" data-timezone="{{ config('app.timezone') }}"
         data-fallback-url="{{ asset('js/vendor/zxing-0.21.3.min.js') }}" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <div><h1 class="text-xl font-bold text-gray-900 dark:text-white">Scan Kartu Siswa</h1><p class="text-sm text-gray-500 dark:text-gray-400">{{ now()->locale('id')->translatedFormat('l, d F Y') }} · {{ config('app.timezone') }} · Barcode</p></div>
+            <div><p class="text-sm text-gray-500 dark:text-gray-400">{{ now()->locale('id')->translatedFormat('l, d F Y') }} · {{ config('app.timezone') }} · Barcode</p></div>
             <div class="flex gap-2" aria-label="Sesi absensi">
                 @foreach(['masuk' => 'Masuk', 'pulang' => 'Pulang'] as $session => $label)
                     <a href="{{ route('barcode-attendance.index', ['type' => $session]) }}" @if($type === $session) aria-current="page" @endif class="rounded-lg border px-4 py-2 text-sm font-semibold {{ $type === $session ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-300 text-gray-700 dark:text-gray-200' }}">{{ $label }}</a>

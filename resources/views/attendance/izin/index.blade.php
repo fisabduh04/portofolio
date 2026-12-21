@@ -1,5 +1,5 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[
+    <x-breadcrumb :title="'Daftar Izin & Cuti'" :breadcrumbs="[
         ['name' => 'Home', 'href' => route('dashboard.index')],
         ['name' => 'Absensi', 'href' => route('attendance.index')],
         ['name' => 'Perizinan', 'href' => '']
@@ -23,7 +23,7 @@
             <!-- Top Controls -->
             <div class="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                     <h2 class="text-lg font-bold text-gray-900 dark:text-white">Daftar Izin & Cuti</h2>
+
                      <p class="text-sm text-gray-500 dark:text-gray-400">Kelola perizinan, sakit, dan cuti pegawai.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">

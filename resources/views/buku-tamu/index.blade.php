@@ -1,8 +1,8 @@
 <x-layout.layout>
-    <x-breadcrumb :breadcrumbs="[['name' => 'Home', 'href' => route('dashboard.index')], ['name' => 'Buku Tamu', 'href' => '#']]" />
+    <x-breadcrumb :title="'Buku Tamu Sekolah'" :breadcrumbs="[['name' => 'Home', 'href' => route('dashboard.index')], ['name' => 'Buku Tamu', 'href' => '#']]" />
     <section class="mt-6 space-y-5 text-gray-900 dark:text-white">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><h1 class="text-2xl font-bold">Buku Tamu Sekolah</h1><p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Sambut, arahkan, dan catat kunjungan dengan tertib.</p></div>
+            <div><p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Sambut, arahkan, dan catat kunjungan dengan tertib.</p></div>
             <div class="grid grid-cols-2 gap-2 sm:flex">
                 <a href="{{ route('buku-tamu.qr') }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold dark:border-gray-600 dark:bg-gray-800">QR Formulir</a>
                 <a href="{{ route('buku-tamu.create') }}" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800">+ Tambah Tamu</a>

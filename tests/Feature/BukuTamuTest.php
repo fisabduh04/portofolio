@@ -236,12 +236,25 @@ it('exports actual Excel cells as text to prevent spreadsheet formula injection'
     $spreadsheet->disconnectWorksheets();
 });
 
-it('provides a printable reusable QR containing only the public form address', function () {
+it('provides a printable reusable QR with the school identity and configured logo', function (?string $logo) {
     $actor = User::factory()->create(['role' => 'operator', 'is_active' => 1]);
-    $this->actingAs($actor)->get(route('buku-tamu.qr'))->assertOk()
+    $school = new Sekolah(['nama_sekolah' => 'Sekolah QR & Pengujian', 'alamat' => 'Jalan Pendidikan 12', 'logo' => $logo]);
+    View::share('sekolah', $school);
+
+    $response = $this->actingAs($actor)->get(route('buku-tamu.qr'));
+
+    $response->assertOk()
         ->assertSee(route('buku-tamu.public.create'), false)->assertSee('data:image/svg+xml;base64,', false)
-        ->assertSee('Tidak membawa HP?');
-});
+        ->assertSee('Tidak membawa HP?')->assertSee('Sekolah QR & Pengujian')->assertSee('Jalan Pendidikan 12')
+        ->assertSee('src="'.$school->logo_url.'"', false)
+        ->assertSee('alt="Logo Sekolah QR &amp; Pengujian"', false)
+        ->assertSee('download="qr-buku-tamu.svg"', false)->assertSee('window.print()', false);
+    Http::assertNothingSent();
+})->with([
+    'uploaded logo' => 'sekolah/logo-pengujian.png',
+    'external logo' => 'https://school.example/logo.png',
+    'default logo' => null,
+]);
 
 it('keeps documentation private in a dedicated Drive folder and verifies downloaded bytes', function () {
     $state = fakeGuestDrive();
